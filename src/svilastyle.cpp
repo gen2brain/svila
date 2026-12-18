@@ -784,9 +784,13 @@ void SvilaStyle::polish(QWidget *widget)
         && !widget->testAttribute(Qt::WA_WState_Created) && compositing()) {
         widget->setAttribute(Qt::WA_TranslucentBackground);
         widget->setProperty("_svila_translucent", true);
-        if (shadowMargin(widget) && !widget->testAttribute(Qt::WA_WState_Visible) && !(widget->windowFlags() & Qt::NoDropShadowWindowHint)) {
-            widget->setWindowFlag(Qt::NoDropShadowWindowHint);
-            widget->setProperty("_svila_noshadow", true);
+        Qt::WindowFlags added = Qt::FramelessWindowHint;
+        if (shadowMargin(widget))
+            added |= Qt::NoDropShadowWindowHint;
+        added &= ~widget->windowFlags();
+        if (added) {
+            widget->setWindowFlags(widget->windowFlags() | added);
+            widget->setProperty("_svila_flags", added.toInt());
         }
     }
     QCommonStyle::polish(widget);
@@ -985,9 +989,9 @@ void SvilaStyle::unpolish(QWidget *widget)
         widget->setAttribute(Qt::WA_TranslucentBackground, false);
         widget->setProperty("_svila_translucent", QVariant());
     }
-    if (widget->property("_svila_noshadow").toBool()) {
-        widget->setWindowFlag(Qt::NoDropShadowWindowHint, false);
-        widget->setProperty("_svila_noshadow", QVariant());
+    if (const int added = widget->property("_svila_flags").toInt()) {
+        widget->setWindowFlags(widget->windowFlags() & ~Qt::WindowFlags::fromInt(added));
+        widget->setProperty("_svila_flags", QVariant());
     }
     if (widget->property("_svila_autofill").toBool()) {
         widget->setAutoFillBackground(true);
