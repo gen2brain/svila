@@ -86,6 +86,7 @@ private:
     QTimer *m_sheetTimer;
     QColor m_accent;
     bool m_systemPalette = false;
+    bool m_polishingClasses = false;
     QPalette m_themePalette;
     bool m_mnemonics = false;
     bool m_animationsEnabled = true;

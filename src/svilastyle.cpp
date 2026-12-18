@@ -6,7 +6,6 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QCursor>
-#include <QDir>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QGroupBox>
@@ -14,6 +13,7 @@
 #include <QHeaderView>
 #include <QKeyEvent>
 #include <QIconEngine>
+#include <QLibraryInfo>
 #include <QLineEdit>
 #include <QMdiSubWindow>
 #include <QMenu>
@@ -21,7 +21,8 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QProgressBar>
-#include <QScrollBar>
+#include <QPushButton>
+#include <QScopedValueRollback>
 #include <QSettings>
 #include <QSlider>
 #include <QSplitterHandle>
@@ -99,12 +100,12 @@ QColor buttonFill(const QPalette &pal, qreal level)
 
 QColor menuBackground(const QPalette &pal)
 {
-    return isDark(pal) ? mix(pal.color(QPalette::Window), Qt::white, 0.07) : pal.color(QPalette::Base);
+    return isDark(pal) ? mix(pal.color(QPalette::Window), pal.color(QPalette::WindowText), 0.07) : pal.color(QPalette::Base);
 }
 
 QColor cardColor(const QPalette &pal)
 {
-    return isDark(pal) ? mix(pal.color(QPalette::Window), Qt::white, 0.04) : mix(pal.color(QPalette::Window), Qt::white, 0.65);
+    return mix(pal.color(QPalette::Window), pal.color(isDark(pal) ? QPalette::WindowText : QPalette::Base), isDark(pal) ? 0.04 : 0.65);
 }
 
 bool verticalTabs(QTabBar::Shape shape)
@@ -341,11 +342,16 @@ public:
 
     QPixmap scaledPixmap(const QSize &size, QIcon::Mode mode, QIcon::State state, qreal scale) override
     {
-        QPixmap pm(QSize(qCeil(size.width() * scale), qCeil(size.height() * scale)));
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+        const QSize logical = size;
+#else
+        const QSize logical = (QSizeF(size) / scale).toSize();
+#endif
+        QPixmap pm(QSize(qCeil(logical.width() * scale), qCeil(logical.height() * scale)));
         pm.setDevicePixelRatio(scale);
         pm.fill(Qt::transparent);
         QPainter p(&pm);
-        paint(&p, QRect(QPoint(0, 0), size), mode, state);
+        paint(&p, QRect(QPoint(0, 0), logical), mode, state);
         return pm;
     }
 
@@ -386,11 +392,11 @@ int shadowMargin(const QWidget *w)
 
 void drawShadow(QPainter *p, const QRectF &panel, qreal radius, int margin, const QPalette &pal)
 {
-    const qreal alpha = isDark(pal) ? 0.035 : 0.014;
+    const qreal alpha = isDark(pal) ? 0.035 : 0.023;
     p->save();
     p->setRenderHint(QPainter::Antialiasing);
     p->setPen(Qt::NoPen);
-    p->setBrush(QColor::fromRgbF(0, 0, 0, alpha));
+    p->setBrush(withAlpha(pal.color(QPalette::Shadow), alpha));
     const QRectF base = panel.translated(0, 2);
     for (int i = margin; i >= 1; --i)
         p->drawRoundedRect(base.adjusted(-i, -i, i, i), radius + i, radius + i);
@@ -417,18 +423,68 @@ bool comboPopupView(const QWidget *w)
     return w && w->parentWidget() && w->parentWidget()->inherits("QComboBoxPrivateContainer");
 }
 
+void setHover(QWidget *widget)
+{
+    if (!widget->testAttribute(Qt::WA_Hover)) {
+        widget->setAttribute(Qt::WA_Hover);
+        widget->setProperty("_svila_hover", true);
+    }
+}
+
+void clearHover(QWidget *widget)
+{
+    if (widget->property("_svila_hover").toBool()) {
+        widget->setAttribute(Qt::WA_Hover, false);
+        widget->setProperty("_svila_hover", QVariant());
+    }
+}
+
+QRect waylandControlRect(const QWidget *popup)
+{
+    if (auto menu = qobject_cast<const QMenu *>(popup)) {
+        QAction *action = menu->menuAction();
+        const QList<QObject *> objects = action->associatedObjects();
+        for (QObject *object : objects) {
+            if (auto bar = qobject_cast<QMenuBar *>(object); bar && bar->activeAction() == action)
+                return bar->actionGeometry(action).translated(bar->mapTo(bar->window(), QPoint()));
+        }
+        const QWidget *window = QApplication::activeWindow();
+        const QList<QAbstractButton *> buttons = window ? window->findChildren<QAbstractButton *>() : QList<QAbstractButton *>();
+        for (const QAbstractButton *button : buttons) {
+            bool owner = false;
+            if (auto push = qobject_cast<const QPushButton *>(button))
+                owner = push->menu() == menu;
+            else if (auto tool = qobject_cast<const QToolButton *>(button))
+                owner = tool->menu() == menu || (tool->defaultAction() && tool->defaultAction()->menu<QMenu *>() == menu);
+            if (owner && button->isDown())
+                return QRect(button->mapTo(button->window(), QPoint()), button->size());
+        }
+        return QRect();
+    }
+    if (auto combo = qobject_cast<const QComboBox *>(popup->parentWidget())) {
+        QStyleOptionComboBox opt;
+        opt.initFrom(combo);
+        opt.editable = combo->isEditable();
+        opt.frame = combo->hasFrame();
+        const QRect r = combo->style()->subControlRect(QStyle::CC_ComboBox, &opt, QStyle::SC_ComboBoxListBoxPopup, combo);
+        return QRect(combo->mapTo(combo->window(), r.topLeft()), r.size());
+    }
+    return QRect();
+}
+
 void drawKnob(QPainter *p, const QRectF &knob, const QPalette &pal, bool enabled, qreal active, bool pressed, bool focus)
 {
     const QColor fg = pal.color(QPalette::WindowText);
-    QColor fill = isDark(pal) ? QColor(0xf2, 0xf2, 0xf4) : QColor(Qt::white);
+    const QColor shadow = pal.color(QPalette::Shadow);
+    QColor fill = isDark(pal) ? mix(fg, pal.color(QPalette::BrightText), 0.3) : pal.color(QPalette::Base);
     if (pressed)
         fill = mix(fill, fg, isDark(pal) ? 0.0 : 0.06);
-    fillRounded(p, knob.translated(0, 1), knob.width() / 2, withAlpha(Qt::black, isDark(pal) ? 0.3 : 0.12));
+    fillRounded(p, knob.translated(0, 1), knob.width() / 2, withAlpha(shadow, isDark(pal) ? 0.3 : 0.2));
     fillRounded(p, knob, knob.width() / 2, enabled ? fill : mix(pal.color(QPalette::Window), fg, 0.15));
     if (focus)
         strokeRounded(p, knob, knob.width() / 2, accentColor(pal), 2.0);
     else
-        strokeRounded(p, knob, knob.width() / 2, mix(withAlpha(Qt::black, isDark(pal) ? 0.0 : 0.18), accentColor(pal), active));
+        strokeRounded(p, knob, knob.width() / 2, mix(withAlpha(shadow, isDark(pal) ? 0.0 : 0.29), accentColor(pal), active));
 }
 
 QRect mdiControlRect(const QStyleOptionComplex *opt, QStyle::SubControl sc)
@@ -569,8 +625,9 @@ constexpr quint64 animationKey(AnimationKind kind, quint64 index = 0)
     return quint64(kind) | (index << 8);
 }
 
-QPalette makePalette(bool dark, const QColor &accent)
+QPalette makePalette(bool dark, const QColor &customAccent)
 {
+    const QColor accent = customAccent.isValid() ? customAccent : QColor(0x35, 0x84, 0xe4);
     const QColor window = dark ? QColor(0x24, 0x24, 0x28) : QColor(0xf5, 0xf5, 0xf7);
     const QColor text = dark ? QColor(0xec, 0xec, 0xef) : QColor(0x26, 0x26, 0x2b);
     const QColor base = dark ? QColor(0x1c, 0x1c, 0x1f) : QColor(0xff, 0xff, 0xff);
@@ -654,8 +711,6 @@ void SvilaStyle::loadConfig()
     }
     m_systemPalette = settings.value(QStringLiteral("Palette")).toString().toLower() == QLatin1String("system");
     m_accent = QColor::fromString(settings.value(QStringLiteral("AccentColor")).toString());
-    if (!m_accent.isValid())
-        m_accent = QColor(0x35, 0x84, 0xe4);
     const QString animations = settings.value(QStringLiteral("Animations")).toString().toLower();
     m_animationsEnabled = !(animations == QLatin1String("false") || animations == QLatin1String("off") || animations == QLatin1String("0"));
 }
@@ -693,6 +748,8 @@ void SvilaStyle::configChanged()
     loadConfig();
     if (!m_animationsEnabled) {
         m_animationTimer->stop();
+        for (auto it = m_animations.cbegin(); it != m_animations.cend(); ++it)
+            disconnect(it.key(), &QObject::destroyed, this, nullptr);
         m_animations.clear();
     }
     if ((scheme == m_scheme && systemPalette == m_systemPalette && accent == m_accent) || !isApplicationStyle())
@@ -740,7 +797,8 @@ QPalette SvilaStyle::standardPalette() const
 
 void SvilaStyle::polish(QPalette &palette)
 {
-    m_themePalette = palette;
+    if (!palette.resolveMask() && !m_polishingClasses)
+        m_themePalette = palette;
 #if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
     if (m_systemPalette) {
         for (const QPalette::ColorGroup g : {QPalette::Active, QPalette::Inactive, QPalette::Disabled}) {
@@ -822,9 +880,9 @@ void SvilaStyle::polish(QWidget *widget)
         || qobject_cast<QTabBar *>(widget) || qobject_cast<QHeaderView *>(widget)
         || qobject_cast<QLineEdit *>(widget) || qobject_cast<QMenuBar *>(widget)
         || qobject_cast<QSplitterHandle *>(widget) || qobject_cast<QGroupBox *>(widget))
-        widget->setAttribute(Qt::WA_Hover);
+        setHover(widget);
     if (auto view = qobject_cast<QAbstractItemView *>(widget))
-        view->viewport()->setAttribute(Qt::WA_Hover);
+        setHover(view->viewport());
     if (qobject_cast<QMdiSubWindow *>(widget) && widget->autoFillBackground()) {
         widget->setAutoFillBackground(false);
         widget->setProperty("_svila_autofill", true);
@@ -832,6 +890,8 @@ void SvilaStyle::polish(QWidget *widget)
     if ((qobject_cast<QMenu *>(widget) || widget->inherits("QTipLabel") || widget->inherits("QComboBoxPrivateContainer"))
         && widget->isWindow()
         && !widget->testAttribute(Qt::WA_WState_Created) && compositing()) {
+        if (!widget->testAttribute(Qt::WA_NoSystemBackground))
+            widget->setProperty("_svila_nosysbg", true);
         widget->setAttribute(Qt::WA_TranslucentBackground);
         widget->setProperty("_svila_translucent", true);
         Qt::WindowFlags added = Qt::FramelessWindowHint;
@@ -950,6 +1010,7 @@ void SvilaStyle::polish(QApplication *app)
     QCommonStyle::polish(app);
     app->installEventFilter(this);
     const QPalette base = QApplication::palette();
+    const QScopedValueRollback<bool> guard(m_polishingClasses, true);
     for (const char *name : {"QToolButton", "QAbstractButton", "QCheckBox", "QRadioButton", "QHeaderView", "QAbstractItemView",
                              "QMessageBoxLabel", "QTabBar", "QLabel", "QGroupBox", "QMenu", "QMenuBar", "QTextEdit", "QTextControl",
                              "QLineEdit"}) {
@@ -1015,19 +1076,24 @@ bool SvilaStyle::eventFilter(QObject *watched, QEvent *event)
         if (auto widget = qobject_cast<QWidget *>(watched); widget && widget->windowType() == Qt::Popup) {
             if (const int m = shadowMargin(widget)) {
                 QWindow *window = QGuiApplication::platformName().startsWith(QLatin1String("wayland")) ? widget->windowHandle() : nullptr;
-                if (qobject_cast<QMenu *>(widget)) {
-                    if (!qobject_cast<QMenu *>(QApplication::activePopupWidget())) {
-                        const QPoint shift(widget->isRightToLeft() ? m : -m, -m);
-                        if (window)
-                            window->setProperty("_q_waylandPopupOffset", shift);
-                        else
-                            widget->move(widget->pos() + shift);
-                    }
-                } else {
-                    widget->setGeometry(widget->geometry().adjusted(-m, -m, m, -m));
-                    if (window)
-                        window->setProperty("_q_waylandPopupOffset", QPoint(widget->isRightToLeft() ? m : -m, -m));
+                if (window) {
+                    window->setProperty("_q_waylandPopupOffset", QVariant());
+                    window->setProperty("_q_waylandPopupAnchorRect", QVariant());
                 }
+                const bool menu = qobject_cast<QMenu *>(widget);
+                if (menu && qobject_cast<QMenu *>(QApplication::activePopupWidget()))
+                    break;
+                const QPoint shift(widget->isRightToLeft() ? m : -m, -m);
+                if (!menu)
+                    widget->setGeometry(widget->geometry().adjusted(-m, -m, m, -m));
+                static const QVersionNumber qt = QLibraryInfo::version();
+                QRect control;
+                if (window && qt >= QVersionNumber(6, 12))
+                    window->setProperty("_q_waylandPopupOffset", shift);
+                else if (window && qt >= QVersionNumber(6, 11) && (control = waylandControlRect(widget)).isValid())
+                    window->setProperty("_q_waylandPopupAnchorRect", control.translated(shift));
+                else if (menu)
+                    widget->move(widget->pos() + shift);
             }
         }
         break;
@@ -1047,6 +1113,13 @@ void SvilaStyle::unpolish(QWidget *widget)
         widget->setAttribute(Qt::WA_TranslucentBackground, false);
         widget->setProperty("_svila_translucent", QVariant());
     }
+    if (widget->property("_svila_nosysbg").toBool()) {
+        widget->setAttribute(Qt::WA_NoSystemBackground, false);
+        widget->setProperty("_svila_nosysbg", QVariant());
+    }
+    clearHover(widget);
+    if (auto view = qobject_cast<QAbstractItemView *>(widget))
+        clearHover(view->viewport());
     if (const int added = widget->property("_svila_flags").toInt()) {
         widget->setWindowFlags(widget->windowFlags() & ~Qt::WindowFlags::fromInt(added));
         widget->setProperty("_svila_flags", QVariant());
@@ -1072,7 +1145,7 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
     case PE_PanelButtonBevel: {
         auto btn = qstyleoption_cast<const QStyleOptionButton *>(opt);
         const bool flat = btn && (btn->features & QStyleOptionButton::Flat);
-        const bool def = btn && (btn->features & QStyleOptionButton::DefaultButton);
+        const bool def = btn && (btn->features & QStyleOptionButton::DefaultButton) && !flat;
         drawButtonPanel(p, opt->rect, pal, enabled, flat, def, animate(w, animationKey(HoverKey), hover), sunken, on,
                         animate(w, animationKey(FocusKey), keyboardFocus(opt)));
         return;
@@ -1085,10 +1158,13 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
                         keyboardFocus(opt));
         return;
     }
+    case PE_FrameFocusRect:
+        if ((opt->state & State_Item) && !(opt->state & State_Selected) && qobject_cast<const QAbstractItemView *>(w) && !comboPopupView(w))
+            strokeRounded(p, r, 2.0, withAlpha(accentColor(pal), 0.8));
+        return;
     case PE_FrameDefaultButton:
     case PE_FrameButtonTool:
     case PE_FrameButtonBevel:
-    case PE_FrameFocusRect:
     case PE_FrameStatusBarItem:
     case PE_FrameTabBarBase:
     case PE_FrameMenu:
@@ -1307,7 +1383,7 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
     }
     case PE_IndicatorHeaderArrow:
         if (auto h = qstyleoption_cast<const QStyleOptionHeader *>(opt)) {
-            const QColor c = withAlpha(pal.color(QPalette::ButtonText), 0.7);
+            const QColor c = withAlpha(pal.color(QPalette::Text), 0.7);
             if (h->sortIndicator == QStyleOptionHeader::SortUp)
                 drawChevron(p, r, Qt::UpArrow, c, 8);
             else if (h->sortIndicator == QStyleOptionHeader::SortDown)
@@ -1414,7 +1490,7 @@ void SvilaStyle::drawControl(ControlElement element, const QStyleOption *opt, QP
                 QStyleOptionButton arrow = *btn;
                 const QRect ar(btn->rect.right() - 20, btn->rect.top(), 16, btn->rect.height());
                 arrow.rect = visualRect(btn->direction, btn->rect, ar);
-                const bool def = (btn->features & QStyleOptionButton::DefaultButton) && enabled;
+                const bool def = (btn->features & QStyleOptionButton::DefaultButton) && !(btn->features & QStyleOptionButton::Flat) && enabled;
                 if (def)
                     arrow.palette.setColor(QPalette::ButtonText, pal.color(QPalette::HighlightedText));
                 proxy()->drawPrimitive(PE_IndicatorArrowDown, &arrow, p, w);
@@ -1593,6 +1669,13 @@ void SvilaStyle::drawControl(ControlElement element, const QStyleOption *opt, QP
             if (down || selected)
                 fillRounded(p, QRectF(mi->rect).adjusted(1, 2, -1, -2), Radius - 1,
                             mix(pal.color(QPalette::Window), pal.color(QPalette::WindowText), down ? 0.13 : 0.08));
+            if (!mi->icon.isNull()) {
+                const int extent = proxy()->pixelMetric(PM_SmallIconSize, mi, w);
+                const QPixmap pm = mi->icon.pixmap(QSize(extent, extent), p->device() ? p->device()->devicePixelRatio() : qApp->devicePixelRatio(),
+                                                   enabled ? QIcon::Normal : QIcon::Disabled);
+                proxy()->drawItemPixmap(p, mi->rect, Qt::AlignCenter, pm);
+                return;
+            }
             int flags = Qt::AlignCenter | Qt::TextShowMnemonic | Qt::TextDontClip | Qt::TextSingleLine;
             if (!proxy()->styleHint(SH_UnderlineShortcut, mi, w))
                 flags |= Qt::TextHideMnemonic;
@@ -1679,14 +1762,24 @@ void SvilaStyle::drawControl(ControlElement element, const QStyleOption *opt, QP
             }
         }
         return;
+    case CE_HeaderLabel:
+        if (auto h = qstyleoption_cast<const QStyleOptionHeader *>(opt)) {
+            QStyleOptionHeader copy(*h);
+            copy.palette.setColor(QPalette::ButtonText, pal.color(QPalette::Text));
+            QCommonStyle::drawControl(element, &copy, p, w);
+            return;
+        }
+        break;
     case CE_HeaderEmptyArea: {
         const QRect r = opt->rect;
         p->fillRect(r, pal.brush(QPalette::Base));
         const QColor line = mix(pal.color(QPalette::Base), pal.color(QPalette::Text), 0.14);
         if (opt->state & State_Horizontal)
             drawLine(p, QPointF(r.left(), r.bottom() + 0.5), QPointF(r.right() + 1, r.bottom() + 0.5), line);
-        else
-            drawLine(p, QPointF(r.right() + 0.5, r.top()), QPointF(r.right() + 0.5, r.bottom() + 1), line);
+        else {
+            const qreal x = (opt->direction == Qt::RightToLeft ? r.left() : r.right()) + 0.5;
+            drawLine(p, QPointF(x, r.top()), QPointF(x, r.bottom() + 1), line);
+        }
         return;
     }
     case CE_RubberBand: {
@@ -1863,8 +1956,8 @@ void SvilaStyle::drawComplexControl(ComplexControl control, const QStyleOptionCo
                     interval = 1;
                 const int span = (horizontal ? s->rect.width() : s->rect.height()) - SliderHandle;
                 const QColor tc = withAlpha(fg, 0.35);
-                for (qint64 v = s->minimum; v <= s->maximum; v += interval) {
-                    const qreal pos = sliderPositionFromValue(s->minimum, s->maximum, int(v), span, s->upsideDown) + SliderHandle / 2.0;
+                for (qint64 v = s->minimum; v <= s->maximum + qint64(interval) - 1; v += interval) {
+                    const qreal pos = sliderPositionFromValue(s->minimum, s->maximum, int(qMin<qint64>(v, s->maximum)), span, s->upsideDown) + SliderHandle / 2.0;
                     if (horizontal) {
                         const qreal x = s->rect.left() + pos;
                         if (s->tickPosition & QSlider::TicksAbove)
@@ -2241,8 +2334,8 @@ QRect SvilaStyle::subElementRect(SubElement element, const QStyleOption *opt, co
         if (auto pb = qstyleoption_cast<const QStyleOptionProgressBar *>(opt)) {
             const QRect r = pb->rect;
             const bool horizontal = pb->state & State_Horizontal;
-            const bool label = pb->textVisible && horizontal;
-            const int lw = label ? pb->fontMetrics.horizontalAdvance(QStringLiteral("100%")) + 10 : 0;
+            const bool label = pb->textVisible && horizontal && !pb->text.isEmpty();
+            const int lw = label ? qMax(pb->fontMetrics.horizontalAdvance(QStringLiteral("100%")), pb->fontMetrics.horizontalAdvance(pb->text)) + 10 : 0;
             if (element == SE_ProgressBarLabel)
                 return label ? visualRect(pb->direction, r, QRect(r.right() - lw + 1, r.top(), lw, r.height())) : QRect();
             if (horizontal) {
