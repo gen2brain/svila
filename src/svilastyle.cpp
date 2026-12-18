@@ -784,6 +784,10 @@ void SvilaStyle::polish(QWidget *widget)
         && !widget->testAttribute(Qt::WA_WState_Created) && compositing()) {
         widget->setAttribute(Qt::WA_TranslucentBackground);
         widget->setProperty("_svila_translucent", true);
+        if (shadowMargin(widget) && !widget->testAttribute(Qt::WA_WState_Visible) && !(widget->windowFlags() & Qt::NoDropShadowWindowHint)) {
+            widget->setWindowFlag(Qt::NoDropShadowWindowHint);
+            widget->setProperty("_svila_noshadow", true);
+        }
     }
     QCommonStyle::polish(widget);
 }
@@ -980,6 +984,10 @@ void SvilaStyle::unpolish(QWidget *widget)
     if (widget->property("_svila_translucent").toBool()) {
         widget->setAttribute(Qt::WA_TranslucentBackground, false);
         widget->setProperty("_svila_translucent", QVariant());
+    }
+    if (widget->property("_svila_noshadow").toBool()) {
+        widget->setWindowFlag(Qt::NoDropShadowWindowHint, false);
+        widget->setProperty("_svila_noshadow", QVariant());
     }
     if (widget->property("_svila_autofill").toBool()) {
         widget->setAutoFillBackground(true);
