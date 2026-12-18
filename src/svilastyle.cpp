@@ -20,7 +20,6 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QProgressBar>
-#include <QProxyStyle>
 #include <QScrollBar>
 #include <QSettings>
 #include <QSlider>
@@ -184,7 +183,7 @@ QRectF centeredSquare(const QRectF &r, qreal size)
     return QRectF(r.center().x() - size / 2.0, r.center().y() - size / 2.0, size, size);
 }
 
-enum class Glyph { Close, Maximize, Restore, Minimize, Shade, Unshade, Help, Left, Right, Up, Down, Forward, ExtendRight, ExtendDown };
+enum class Glyph { Close, Maximize, Restore, Minimize, Shade, Unshade, Help, Left, Right, Up, Down, Forward, ExtendRight, ExtendDown, Clear };
 
 void drawGlyph(QPainter *p, const QRectF &r, Glyph glyph, const QColor &c)
 {
@@ -237,6 +236,22 @@ void drawGlyph(QPainter *p, const QRectF &r, Glyph glyph, const QColor &c)
     case Glyph::Down:
         drawChevron(p, b, Qt::DownArrow, c, s * 0.6, pw);
         break;
+    case Glyph::Clear: {
+        QPainterPath cross;
+        cross.moveTo(at(0.36, 0.36));
+        cross.lineTo(at(0.64, 0.64));
+        cross.moveTo(at(0.36, 0.64));
+        cross.lineTo(at(0.64, 0.36));
+        QPainterPathStroker stroker;
+        stroker.setWidth(pw);
+        stroker.setCapStyle(Qt::RoundCap);
+        QPainterPath disc;
+        disc.addEllipse(centeredSquare(b, s * 0.84));
+        p->setPen(Qt::NoPen);
+        p->setBrush(withAlpha(c, 0.55));
+        p->drawPath(disc.subtracted(stroker.createStroke(cross)));
+        break;
+    }
     case Glyph::Forward:
         p->drawLine(at(0.18, 0.5), at(0.8, 0.5));
         p->drawPolyline(QPolygonF{at(0.54, 0.24), at(0.8, 0.5), at(0.54, 0.76)});
@@ -555,6 +570,7 @@ SvilaStyle::SvilaStyle(Scheme scheme)
     , m_configPath(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/svila/svila.conf"))
     , m_watcher(new QFileSystemWatcher(this))
     , m_configTimer(new QTimer(this))
+    , m_sheetTimer(new QTimer(this))
     , m_animationTimer(new QTimer(this))
     , m_busyTimer(new QTimer(this))
 {
@@ -563,6 +579,9 @@ SvilaStyle::SvilaStyle(Scheme scheme)
     m_configTimer->setSingleShot(true);
     m_configTimer->setInterval(100);
     connect(m_configTimer, &QTimer::timeout, this, &SvilaStyle::configChanged);
+    m_sheetTimer->setSingleShot(true);
+    m_sheetTimer->setInterval(0);
+    connect(m_sheetTimer, &QTimer::timeout, this, &SvilaStyle::repolishStyleSheet);
     connect(m_watcher, &QFileSystemWatcher::fileChanged, m_configTimer, qOverload<>(&QTimer::start));
     connect(m_watcher, &QFileSystemWatcher::directoryChanged, m_configTimer, qOverload<>(&QTimer::start));
     watchConfig();
@@ -637,14 +656,22 @@ void SvilaStyle::configChanged()
 bool SvilaStyle::isApplicationStyle() const
 {
     const QStyle *app = QApplication::style();
-    while (auto proxy = qobject_cast<const QProxyStyle *>(app))
-        app = proxy->baseStyle();
-    return app == this;
+    for (const QObject *o = this; o; o = o->parent()) {
+        if (o == app)
+            return true;
+    }
+    return false;
 }
 
 bool SvilaStyle::themeOwnsPalette() const
 {
     return QCoreApplication::testAttribute(Qt::AA_SetPalette) && QApplication::palette() == m_themePalette;
+}
+
+void SvilaStyle::repolishStyleSheet()
+{
+    if (isApplicationStyle() && !qApp->styleSheet().isEmpty())
+        qApp->setStyleSheet(qApp->styleSheet());
 }
 
 void SvilaStyle::reclaimPalette()
@@ -905,8 +932,13 @@ bool SvilaStyle::eventFilter(QObject *watched, QEvent *event)
 {
     switch (event->type()) {
     case QEvent::ApplicationPaletteChange:
-        if (watched == qApp && !m_systemPalette && QCoreApplication::testAttribute(Qt::AA_SetPalette))
-            QTimer::singleShot(0, this, &SvilaStyle::reclaimPalette);
+        if (watched == qApp) {
+            if (!m_systemPalette && QCoreApplication::testAttribute(Qt::AA_SetPalette))
+                QTimer::singleShot(0, this, &SvilaStyle::reclaimPalette);
+            const QStyle *app = QApplication::style();
+            if (app != this && app->inherits("QStyleSheetStyle") && !qApp->styleSheet().isEmpty() && isApplicationStyle())
+                m_sheetTimer->start();
+        }
         break;
     case QEvent::KeyPress:
         if (static_cast<QKeyEvent *>(event)->key() == Qt::Key_Alt)
@@ -1433,10 +1465,10 @@ void SvilaStyle::drawControl(ControlElement element, const QStyleOption *opt, QP
             p->save();
             p->setFont(font);
             p->setPen(fg);
-            p->drawText(tr, flags | (mi->direction == Qt::RightToLeft ? Qt::AlignRight : Qt::AlignLeft), text);
+            p->drawText(tr, flags | visualAlignment(mi->direction, Qt::AlignLeft), text);
             if (!shortcut.isEmpty()) {
                 p->setPen(withAlpha(fg, 0.55));
-                p->drawText(tr, flags | (mi->direction == Qt::RightToLeft ? Qt::AlignLeft : Qt::AlignRight), shortcut);
+                p->drawText(tr, flags | visualAlignment(mi->direction, Qt::AlignRight), shortcut);
             }
             p->restore();
             if (mi->menuItemType == QStyleOptionMenuItem::SubMenu) {
@@ -1552,8 +1584,7 @@ void SvilaStyle::drawControl(ControlElement element, const QStyleOption *opt, QP
                 tb->icon.paint(p, visualRect(tb->direction, r, ir), Qt::AlignCenter, enabled ? QIcon::Normal : QIcon::Disabled);
                 cr.setLeft(cr.left() + is + 6);
             }
-            int flags = Qt::AlignVCenter | Qt::TextShowMnemonic | Qt::TextSingleLine
-                | (tb->direction == Qt::RightToLeft ? Qt::AlignRight : Qt::AlignLeft);
+            int flags = Qt::AlignVCenter | Qt::TextShowMnemonic | Qt::TextSingleLine | visualAlignment(tb->direction, Qt::AlignLeft);
             if (!proxy()->styleHint(SH_UnderlineShortcut, tb, w))
                 flags |= Qt::TextHideMnemonic;
             proxy()->drawItemText(p, visualRect(tb->direction, r, cr), flags, pal, enabled,
@@ -2513,6 +2544,8 @@ QIcon SvilaStyle::standardIcon(StandardPixmap sp, const QStyleOption *opt, const
         glyph = Glyph::Forward;
         accent = true;
         break;
+    case SP_LineEditClearButton:
+        return QIcon(new GlyphIconEngine(Glyph::Clear, w, QPalette::Text, false));
     default:
         return QCommonStyle::standardIcon(sp, opt, w);
     }

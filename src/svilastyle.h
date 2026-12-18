@@ -56,6 +56,7 @@ private:
     void watchConfig();
     void configChanged();
     void reclaimPalette();
+    void repolishStyleSheet();
     bool isApplicationStyle() const;
     bool themeOwnsPalette() const;
     void advanceBusy();
@@ -82,6 +83,7 @@ private:
     QString m_configPath;
     QFileSystemWatcher *m_watcher;
     QTimer *m_configTimer;
+    QTimer *m_sheetTimer;
     QColor m_accent;
     bool m_systemPalette = false;
     QPalette m_themePalette;
