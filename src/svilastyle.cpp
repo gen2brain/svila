@@ -30,6 +30,7 @@
 #include <QTabBar>
 #include <QTimer>
 #include <QToolButton>
+#include <QWindow>
 #include <QtMath>
 
 #if SVILA_HAVE_XCB && QT_CONFIG(xcb)
@@ -964,11 +965,19 @@ bool SvilaStyle::eventFilter(QObject *watched, QEvent *event)
     case QEvent::Show:
         if (auto widget = qobject_cast<QWidget *>(watched); widget && widget->windowType() == Qt::Popup) {
             if (const int m = shadowMargin(widget)) {
+                QWindow *window = QGuiApplication::platformName().startsWith(QLatin1String("wayland")) ? widget->windowHandle() : nullptr;
                 if (qobject_cast<QMenu *>(widget)) {
-                    if (!qobject_cast<QMenu *>(QApplication::activePopupWidget()))
-                        widget->move(widget->pos() + QPoint(widget->isRightToLeft() ? m : -m, -m));
+                    if (!qobject_cast<QMenu *>(QApplication::activePopupWidget())) {
+                        const QPoint shift(widget->isRightToLeft() ? m : -m, -m);
+                        if (window)
+                            window->setProperty("_q_waylandPopupOffset", shift);
+                        else
+                            widget->move(widget->pos() + shift);
+                    }
                 } else {
                     widget->setGeometry(widget->geometry().adjusted(-m, -m, m, -m));
+                    if (window)
+                        window->setProperty("_q_waylandPopupOffset", QPoint(widget->isRightToLeft() ? m : -m, -m));
                 }
             }
         }
