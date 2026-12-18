@@ -1166,8 +1166,11 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         return;
     }
     case PE_FrameFocusRect:
-        if ((opt->state & State_Item) && !(opt->state & State_Selected) && qobject_cast<const QAbstractItemView *>(w) && !comboPopupView(w))
-            strokeRounded(p, r, 2.0, withAlpha(accentColor(pal), 0.8));
+        if (((opt->state & State_Item) || !w || qobject_cast<const QAbstractItemView *>(w)
+             || (w->parentWidget() && qobject_cast<const QAbstractItemView *>(w->parentWidget())))
+            && !comboPopupView(w))
+            strokeRounded(p, r, 2.0, (opt->state & State_Selected) ? withAlpha(pal.color(QPalette::HighlightedText), 0.85)
+                                                                     : withAlpha(accentColor(pal), 0.8));
         return;
     case PE_FrameDefaultButton:
     case PE_FrameButtonTool:
