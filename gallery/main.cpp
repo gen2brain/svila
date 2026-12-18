@@ -335,7 +335,7 @@ QWidget *containersPage()
     return page;
 }
 
-QWidget *windowsPage()
+QWidget *windowsPage(bool maximized)
 {
     auto page = new QWidget;
     auto columns = new QHBoxLayout(page);
@@ -356,6 +356,11 @@ QWidget *windowsPage()
     tool->setGeometry(60, 410, 200, 100);
     mdi->setActiveSubWindow(last);
     inner->setCentralWidget(mdi);
+    auto windowMenu = inner->menuBar()->addMenu(QStringLiteral("&Window"));
+    windowMenu->addAction(QStringLiteral("&Tile"), mdi, &QMdiArea::tileSubWindows);
+    windowMenu->addAction(QStringLiteral("&Cascade"), mdi, &QMdiArea::cascadeSubWindows);
+    if (maximized)
+        last->showMaximized();
 
     auto dock = new QDockWidget(QStringLiteral("Dock widget"));
     auto dockList = new QListWidget;
@@ -414,7 +419,8 @@ int main(int argc, char *argv[])
     QCommandLineOption shotOpt(QStringLiteral("shot"), QStringLiteral("Save a picture of the window and quit"), QStringLiteral("file"));
     QCommandLineOption sizeOpt(QStringLiteral("size"), QStringLiteral("Window size WxH"), QStringLiteral("size"), QStringLiteral("1000x720"));
     QCommandLineOption iconsOpt(QStringLiteral("icons"), QStringLiteral("Icon theme"), QStringLiteral("name"));
-    parser.addOptions({schemeOpt, tabOpt, shotOpt, sizeOpt, iconsOpt});
+    QCommandLineOption maximizedOpt(QStringLiteral("mdi-maximized"), QStringLiteral("Maximize the active MDI window"));
+    parser.addOptions({schemeOpt, tabOpt, shotOpt, sizeOpt, iconsOpt, maximizedOpt});
     parser.process(app);
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
@@ -484,7 +490,7 @@ int main(int argc, char *argv[])
     pages->addTab(inputsPage(), QStringLiteral("Inputs"));
     pages->addTab(viewsPage(), QStringLiteral("Views"));
     pages->addTab(containersPage(), QStringLiteral("Containers"));
-    pages->addTab(windowsPage(), QStringLiteral("Windows"));
+    pages->addTab(windowsPage(parser.isSet(maximizedOpt)), QStringLiteral("Windows"));
     pages->setCurrentIndex(parser.value(tabOpt).toInt());
     win.setCentralWidget(pages);
 

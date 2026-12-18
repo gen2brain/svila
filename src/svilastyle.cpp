@@ -329,6 +329,22 @@ void drawKnob(QPainter *p, const QRectF &knob, const QPalette &pal, bool enabled
         strokeRounded(p, knob, knob.width() / 2, active ? accentColor(pal) : withAlpha(Qt::black, isDark(pal) ? 0.0 : 0.18));
 }
 
+QRect mdiControlRect(const QStyleOptionComplex *opt, QStyle::SubControl sc)
+{
+    const QRect r = opt->rect;
+    const int bs = qMax(10, qMin(TitleButtonSize, r.height()));
+    const int top = r.top() + (r.height() - bs) / 2;
+    int x = r.left();
+    for (const QStyle::SubControl c : {QStyle::SC_MdiMinButton, QStyle::SC_MdiNormalButton, QStyle::SC_MdiCloseButton}) {
+        if (!(opt->subControls & c))
+            continue;
+        if (c == sc)
+            return QStyle::visualRect(opt->direction, r, QRect(x, top, bs, bs));
+        x += bs + 4;
+    }
+    return QRect();
+}
+
 QRect titleBarRect(const QStyleOptionTitleBar *tb, QStyle::SubControl sc)
 {
     const QRect r = tb->rect;
@@ -1443,6 +1459,29 @@ void SvilaStyle::drawComplexControl(ComplexControl control, const QStyleOptionCo
             }
         }
         return;
+    case CC_MdiControls: {
+        const QColor window = pal.color(QPalette::Window);
+        const QColor fg = pal.color(QPalette::WindowText);
+        const struct {
+            SubControl sc;
+            Glyph glyph;
+        } buttons[] = {
+            {SC_MdiMinButton, Glyph::Minimize},
+            {SC_MdiNormalButton, Glyph::Restore},
+            {SC_MdiCloseButton, Glyph::Close},
+        };
+        for (const auto &b : buttons) {
+            const QRect br = proxy()->subControlRect(CC_MdiControls, opt, b.sc, w);
+            if (!br.isValid())
+                continue;
+            const bool under = opt->activeSubControls & b.sc;
+            const bool down = under && (opt->state & State_Sunken);
+            const bool over = under && (opt->state & State_MouseOver);
+            fillRounded(p, br, br.width() / 2.0, mix(window, fg, down ? 0.24 : over ? 0.17 : 0.10));
+            drawGlyph(p, centeredSquare(br, 10), b.glyph, enabled ? fg : withAlpha(fg, 0.45));
+        }
+        return;
+    }
     case CC_TitleBar:
         if (auto tb = qstyleoption_cast<const QStyleOptionTitleBar *>(opt)) {
             const bool active = tb->state & State_Active;
@@ -1734,6 +1773,8 @@ QRect SvilaStyle::subControlRect(ComplexControl control, const QStyleOptionCompl
         if (auto tb = qstyleoption_cast<const QStyleOptionTitleBar *>(opt))
             return visualRect(tb->direction, tb->rect, titleBarRect(tb, sc));
         break;
+    case CC_MdiControls:
+        return mdiControlRect(opt, sc);
     case CC_GroupBox:
         if (auto gb = qstyleoption_cast<const QStyleOptionGroupBox *>(opt)) {
             const QRect r = gb->rect;
@@ -1844,6 +1885,16 @@ QSize SvilaStyle::sizeFromContents(ContentsType type, const QStyleOption *opt, c
             return vertical ? QSize(qMax(size.width(), 32), size.height()) : QSize(size.width(), qMax(size.height(), 32));
         }
         break;
+    case CT_MdiControls: {
+        int n = 0;
+        if (auto c = qstyleoption_cast<const QStyleOptionComplex *>(opt)) {
+            for (const SubControl sc : {SC_MdiMinButton, SC_MdiNormalButton, SC_MdiCloseButton})
+                n += (c->subControls & sc) ? 1 : 0;
+        } else {
+            n = 3;
+        }
+        return QSize(n > 0 ? n * TitleButtonSize + (n - 1) * 4 + 4 : 0, TitleButtonSize);
+    }
     case CT_HeaderSection: {
         const QSize s = QCommonStyle::sizeFromContents(type, opt, size, w);
         return QSize(s.width(), qMax(s.height(), 28));
@@ -1940,6 +1991,8 @@ int SvilaStyle::pixelMetric(PixelMetric metric, const QStyleOption *opt, const Q
         return 6;
     case PM_MdiSubWindowFrameWidth:
         return 4;
+    case PM_TitleBarButtonSize:
+        return TitleButtonSize;
     case PM_TitleBarHeight: {
         const QFontMetrics fm = w ? w->fontMetrics() : QFontMetrics(QApplication::font());
         auto tb = qstyleoption_cast<const QStyleOptionTitleBar *>(opt);
