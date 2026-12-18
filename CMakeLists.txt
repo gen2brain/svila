@@ -8,7 +8,7 @@ set(CMAKE_AUTOMOC ON)
 
 include(GNUInstallDirs)
 
-option(SVILA_BUILD_GALLERY "Build the svila-gallery preview program" ON)
+option(SVILA_BUILD_GALLERY "Build the svila-gallery preview program" OFF)
 if(UNIX AND NOT APPLE)
     option(SVILA_WITH_XCB "Detect X11 compositing through xcb" ON)
 else()
