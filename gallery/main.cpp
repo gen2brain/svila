@@ -428,6 +428,10 @@ int main(int argc, char *argv[])
         QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
     else if (parser.value(schemeOpt) == QLatin1String("light"))
         QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
+#else
+    const QString scheme = parser.value(schemeOpt);
+    if ((scheme == QLatin1String("dark") || scheme == QLatin1String("light")) && app.style()->name().compare(QLatin1String("svila"), Qt::CaseInsensitive) == 0)
+        QApplication::setStyle(QStringLiteral("svila-") + scheme);
 #endif
     if (parser.isSet(iconsOpt))
         QIcon::setThemeName(parser.value(iconsOpt));
@@ -508,7 +512,11 @@ int main(int argc, char *argv[])
     if (parser.isSet(shotOpt)) {
         const QString path = parser.value(shotOpt);
         QTimer::singleShot(800, &win, [&win, path] {
-            win.grab().save(path);
+            if (!win.grab().save(path)) {
+                qWarning("svila-gallery: cannot save %s", qPrintable(path));
+                QApplication::exit(1);
+                return;
+            }
             QApplication::quit();
         });
     }
