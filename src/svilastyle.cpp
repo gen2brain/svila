@@ -8,6 +8,7 @@
 #include <QGroupBox>
 #include <QGuiApplication>
 #include <QHeaderView>
+#include <QKeyEvent>
 #include <QIconEngine>
 #include <QLineEdit>
 #include <QMdiSubWindow>
@@ -45,6 +46,7 @@ constexpr int SliderHandle = 20;
 constexpr int ProgressThickness = 6;
 constexpr int MenuIndicatorWidth = 14;
 constexpr int TitleButtonSize = 22;
+constexpr int ShadowMargin = 10;
 
 QColor mix(const QColor &a, const QColor &b, qreal t)
 {
@@ -304,6 +306,36 @@ private:
     QPalette::ColorRole m_role;
     bool m_accent;
 };
+
+int shadowMargin(const QWidget *w)
+{
+    if (!w || !w->isWindow() || !w->property("_svila_translucent").toBool())
+        return 0;
+    return qobject_cast<const QMenu *>(w) || w->inherits("QComboBoxPrivateContainer") ? ShadowMargin : 0;
+}
+
+void drawShadow(QPainter *p, const QRectF &panel, qreal radius, int margin, const QPalette &pal)
+{
+    const qreal alpha = isDark(pal) ? 0.035 : 0.014;
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing);
+    p->setPen(Qt::NoPen);
+    p->setBrush(QColor::fromRgbF(0, 0, 0, alpha));
+    const QRectF base = panel.translated(0, 2);
+    for (int i = margin; i >= 1; --i)
+        p->drawRoundedRect(base.adjusted(-i, -i, i, i), radius + i, radius + i);
+    p->restore();
+}
+
+void drawPopupPanel(QPainter *p, const QRectF &rect, int margin, const QPalette &pal)
+{
+    const QColor bg = menuBackground(pal);
+    const QColor border = mix(bg, pal.color(QPalette::WindowText), isDark(pal) ? 0.20 : 0.16);
+    const QRectF panel = rect.adjusted(margin, margin, -margin, -margin);
+    drawShadow(p, panel, MenuRadius, margin, pal);
+    fillRounded(p, panel, MenuRadius, bg);
+    strokeRounded(p, panel, MenuRadius, border);
+}
 
 bool calendarNavigation(const QWidget *w)
 {
@@ -613,12 +645,84 @@ void SvilaStyle::polish(QWidget *widget)
         widget->setAutoFillBackground(false);
         widget->setProperty("_svila_autofill", true);
     }
-    if ((qobject_cast<QMenu *>(widget) || widget->inherits("QTipLabel")) && widget->isWindow()
+    if ((qobject_cast<QMenu *>(widget) || widget->inherits("QTipLabel") || widget->inherits("QComboBoxPrivateContainer"))
+        && widget->isWindow()
         && !widget->testAttribute(Qt::WA_WState_Created) && compositing()) {
         widget->setAttribute(Qt::WA_TranslucentBackground);
         widget->setProperty("_svila_translucent", true);
     }
     QCommonStyle::polish(widget);
+}
+
+void SvilaStyle::polish(QApplication *app)
+{
+    QCommonStyle::polish(app);
+    app->installEventFilter(this);
+}
+
+void SvilaStyle::unpolish(QApplication *app)
+{
+    app->removeEventFilter(this);
+    m_mnemonics = false;
+    QCommonStyle::unpolish(app);
+}
+
+void SvilaStyle::setMnemonics(bool visible)
+{
+    if (m_mnemonics == visible)
+        return;
+    m_mnemonics = visible;
+    const QWidgetList windows = QApplication::topLevelWidgets();
+    for (QWidget *window : windows) {
+        if (window->isVisible())
+            window->update();
+    }
+}
+
+void SvilaStyle::updateMnemonics()
+{
+    const bool alt = QGuiApplication::queryKeyboardModifiers() & Qt::AltModifier;
+    const bool menuBar = qobject_cast<QMenuBar *>(QApplication::focusWidget());
+    const bool menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+    setMnemonics(alt || menuBar || menu);
+}
+
+bool SvilaStyle::eventFilter(QObject *watched, QEvent *event)
+{
+    switch (event->type()) {
+    case QEvent::KeyPress:
+        if (static_cast<QKeyEvent *>(event)->key() == Qt::Key_Alt)
+            setMnemonics(true);
+        break;
+    case QEvent::KeyRelease:
+        if (m_mnemonics && static_cast<QKeyEvent *>(event)->key() == Qt::Key_Alt)
+            QTimer::singleShot(0, this, &SvilaStyle::updateMnemonics);
+        break;
+    case QEvent::FocusIn:
+    case QEvent::Hide:
+        if (m_mnemonics && watched->isWidgetType())
+            QTimer::singleShot(0, this, &SvilaStyle::updateMnemonics);
+        break;
+    case QEvent::Show:
+        if (auto widget = qobject_cast<QWidget *>(watched); widget && widget->windowType() == Qt::Popup) {
+            if (const int m = shadowMargin(widget)) {
+                if (qobject_cast<QMenu *>(widget)) {
+                    if (!qobject_cast<QMenu *>(QApplication::activePopupWidget()))
+                        widget->move(widget->pos() + QPoint(widget->isRightToLeft() ? m : -m, -m));
+                } else {
+                    widget->setGeometry(widget->geometry().adjusted(-m, -m, m, -m));
+                }
+            }
+        }
+        break;
+    case QEvent::MouseButtonPress:
+    case QEvent::ApplicationDeactivate:
+        setMnemonics(false);
+        break;
+    default:
+        break;
+    }
+    return QCommonStyle::eventFilter(watched, event);
 }
 
 void SvilaStyle::unpolish(QWidget *widget)
@@ -686,6 +790,12 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         return;
     case PE_Frame:
         if (w && w->inherits("QComboBoxPrivateContainer")) {
+            if (const int m = shadowMargin(w)) {
+                auto combo = qobject_cast<const QComboBox *>(w->parentWidget());
+                if (!combo || combo->isEditable())
+                    drawPopupPanel(p, r, m, pal);
+                return;
+            }
             p->fillRect(opt->rect, menuBackground(pal));
             strokeRounded(p, r, 0, outlineColor(pal));
             return;
@@ -737,8 +847,7 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         const QColor bg = menuBackground(pal);
         const QColor border = mix(bg, pal.color(QPalette::WindowText), isDark(pal) ? 0.20 : 0.16);
         if (w && w->isWindow() && w->testAttribute(Qt::WA_TranslucentBackground)) {
-            fillRounded(p, r, MenuRadius, bg);
-            strokeRounded(p, r, MenuRadius, border);
+            drawPopupPanel(p, r, shadowMargin(w), pal);
         } else {
             p->fillRect(opt->rect, bg);
             strokeRounded(p, r, 0, border);
@@ -1034,8 +1143,11 @@ void SvilaStyle::drawControl(ControlElement element, const QStyleOption *opt, QP
         if (auto mi = qstyleoption_cast<const QStyleOptionMenuItem *>(opt)) {
             const bool combo = qobject_cast<const QComboBox *>(w);
             QRect r = mi->rect;
-            if (combo)
+            if (combo) {
+                if (pal.brush(QPalette::Window) == QApplication::palette("QMenu").brush(QPalette::Window))
+                    p->fillRect(mi->rect, menuBackground(pal));
                 r.adjust(4, 0, -4, 0);
+            }
             const QColor fg = pal.color(QPalette::Text);
             if (mi->menuItemType == QStyleOptionMenuItem::Separator) {
                 const int y = r.center().y();
@@ -1922,6 +2034,9 @@ int SvilaStyle::pixelMetric(PixelMetric metric, const QStyleOption *opt, const Q
 {
     switch (metric) {
     case PM_DefaultFrameWidth:
+        if (w && w->inherits("QComboBoxPrivateContainer") && shadowMargin(w))
+            return shadowMargin(w) + 3;
+        return FrameWidth;
     case PM_SpinBoxFrameWidth:
     case PM_ComboBoxFrameWidth:
         return FrameWidth;
@@ -1958,7 +2073,11 @@ int SvilaStyle::pixelMetric(PixelMetric metric, const QStyleOption *opt, const Q
     case PM_ProgressBarChunkWidth:
         return 1;
     case PM_MenuPanelWidth:
-        return 1;
+        return 1 + shadowMargin(w);
+    case PM_SubMenuOverlap:
+        if (const int m = shadowMargin(w))
+            return proxy()->pixelMetric(PM_MenuHMargin, opt, w) - 1 - m;
+        break;
     case PM_MenuHMargin:
     case PM_MenuVMargin:
         return 4;
@@ -2037,6 +2156,8 @@ int SvilaStyle::pixelMetric(PixelMetric metric, const QStyleOption *opt, const Q
 int SvilaStyle::styleHint(StyleHint hint, const QStyleOption *opt, const QWidget *w, QStyleHintReturn *ret) const
 {
     switch (hint) {
+    case SH_UnderlineShortcut:
+        return QCommonStyle::styleHint(hint, opt, w, ret) && m_mnemonics;
     case SH_ComboBox_Popup:
         if (auto cb = qstyleoption_cast<const QStyleOptionComboBox *>(opt))
             return !cb->editable;

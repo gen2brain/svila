@@ -24,6 +24,9 @@ public:
     void polish(QWidget *widget) override;
     void unpolish(QWidget *widget) override;
     void polish(QPalette &palette) override;
+    void polish(QApplication *app) override;
+    void unpolish(QApplication *app) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
     void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter,
                        const QWidget *widget = nullptr) const override;
@@ -47,10 +50,13 @@ private:
     bool compositing() const;
     void advanceBusy();
     void trackBusy(const QWidget *widget) const;
+    void setMnemonics(bool visible);
+    void updateMnemonics();
 
     Scheme m_scheme;
     QColor m_accent;
     bool m_systemPalette = false;
+    bool m_mnemonics = false;
     QElapsedTimer m_clock;
     QTimer *m_busyTimer;
     mutable QList<QPointer<QProgressBar>> m_busyBars;
