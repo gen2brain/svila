@@ -3,6 +3,7 @@
 #include <QCommonStyle>
 #include <QElapsedTimer>
 #include <QHash>
+#include <QPalette>
 #include <QList>
 #include <QPointer>
 #include <QRectF>
@@ -54,6 +55,9 @@ private:
     void loadConfig();
     void watchConfig();
     void configChanged();
+    void reclaimPalette();
+    bool isApplicationStyle() const;
+    bool themeOwnsPalette() const;
     void advanceBusy();
     void trackBusy(const QWidget *widget) const;
     void setMnemonics(bool visible);
@@ -80,6 +84,7 @@ private:
     QTimer *m_configTimer;
     QColor m_accent;
     bool m_systemPalette = false;
+    QPalette m_themePalette;
     bool m_mnemonics = false;
     bool m_animationsEnabled = true;
     QTimer *m_animationTimer;

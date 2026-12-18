@@ -626,13 +626,31 @@ void SvilaStyle::configChanged()
         m_animationTimer->stop();
         m_animations.clear();
     }
-    if (scheme == m_scheme && systemPalette == m_systemPalette && accent == m_accent)
+    if ((scheme == m_scheme && systemPalette == m_systemPalette && accent == m_accent) || !isApplicationStyle())
         return;
+    if (!m_systemPalette && themeOwnsPalette())
+        QApplication::setPalette(QPalette());
+    else
+        QApplication::setPalette(QApplication::palette());
+}
+
+bool SvilaStyle::isApplicationStyle() const
+{
     const QStyle *app = QApplication::style();
     while (auto proxy = qobject_cast<const QProxyStyle *>(app))
         app = proxy->baseStyle();
-    if (app == this)
-        QApplication::setPalette(QApplication::palette());
+    return app == this;
+}
+
+bool SvilaStyle::themeOwnsPalette() const
+{
+    return QCoreApplication::testAttribute(Qt::AA_SetPalette) && QApplication::palette() == m_themePalette;
+}
+
+void SvilaStyle::reclaimPalette()
+{
+    if (!m_systemPalette && isApplicationStyle() && themeOwnsPalette())
+        QApplication::setPalette(QPalette());
 }
 
 QPalette SvilaStyle::standardPalette() const
@@ -645,6 +663,15 @@ QPalette SvilaStyle::standardPalette() const
 
 void SvilaStyle::polish(QPalette &palette)
 {
+    m_themePalette = palette;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+    if (m_systemPalette) {
+        for (const QPalette::ColorGroup g : {QPalette::Active, QPalette::Inactive, QPalette::Disabled}) {
+            if (!palette.isBrushSet(g, QPalette::Accent))
+                palette.setColor(g, QPalette::Accent, palette.color(g, QPalette::Highlight));
+        }
+    }
+#endif
     if (!m_systemPalette)
         palette = standardPalette();
 }
@@ -837,6 +864,14 @@ void SvilaStyle::polish(QApplication *app)
 {
     QCommonStyle::polish(app);
     app->installEventFilter(this);
+    const QPalette base = QApplication::palette();
+    for (const char *name : {"QToolButton", "QAbstractButton", "QCheckBox", "QRadioButton", "QHeaderView", "QAbstractItemView",
+                             "QMessageBoxLabel", "QTabBar", "QLabel", "QGroupBox", "QMenu", "QMenuBar", "QTextEdit", "QTextControl",
+                             "QLineEdit"}) {
+        const QPalette own = QApplication::palette(name);
+        if (own.resolveMask() != base.resolveMask() || own != base)
+            QApplication::setPalette(own, name);
+    }
 }
 
 void SvilaStyle::unpolish(QApplication *app)
@@ -869,6 +904,10 @@ void SvilaStyle::updateMnemonics()
 bool SvilaStyle::eventFilter(QObject *watched, QEvent *event)
 {
     switch (event->type()) {
+    case QEvent::ApplicationPaletteChange:
+        if (watched == qApp && !m_systemPalette && QCoreApplication::testAttribute(Qt::AA_SetPalette))
+            QTimer::singleShot(0, this, &SvilaStyle::reclaimPalette);
+        break;
     case QEvent::KeyPress:
         if (static_cast<QKeyEvent *>(event)->key() == Qt::Key_Alt)
             setMnemonics(true);
