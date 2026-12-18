@@ -2,8 +2,10 @@
 
 #include <QCommonStyle>
 #include <QElapsedTimer>
+#include <QHash>
 #include <QList>
 #include <QPointer>
+#include <QRectF>
 
 class QProgressBar;
 class QTimer;
@@ -51,12 +53,29 @@ private:
     void advanceBusy();
     void trackBusy(const QWidget *widget) const;
     void setMnemonics(bool visible);
+    qreal animate(const QWidget *widget, quint64 key, bool on, int duration = 150) const;
+    QRectF slide(const QWidget *widget, quint64 key, int token, const QRectF &target, int duration = 200) const;
+    void advanceAnimations();
+
+    struct Animation {
+        QRectF from;
+        QRectF to;
+        int token = 0;
+        qint64 start = 0;
+        int duration = 0;
+        bool live = false;
+    };
+    Animation *animationFor(const QWidget *widget, quint64 key, bool *created) const;
+    QRectF current(const Animation &animation) const;
     void updateMnemonics();
 
     Scheme m_scheme;
     QColor m_accent;
     bool m_systemPalette = false;
     bool m_mnemonics = false;
+    bool m_animationsEnabled = true;
+    QTimer *m_animationTimer;
+    mutable QHash<const QObject *, QHash<quint64, Animation>> m_animations;
     QElapsedTimer m_clock;
     QTimer *m_busyTimer;
     mutable QList<QPointer<QProgressBar>> m_busyBars;

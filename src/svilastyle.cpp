@@ -21,6 +21,7 @@
 #include <QSettings>
 #include <QSlider>
 #include <QSplitterHandle>
+#include <QStandardPaths>
 #include <QStyleHints>
 #include <QStyleOption>
 #include <QTabBar>
@@ -347,7 +348,7 @@ bool comboPopupView(const QWidget *w)
     return w && w->parentWidget() && w->parentWidget()->inherits("QComboBoxPrivateContainer");
 }
 
-void drawKnob(QPainter *p, const QRectF &knob, const QPalette &pal, bool enabled, bool active, bool pressed, bool focus)
+void drawKnob(QPainter *p, const QRectF &knob, const QPalette &pal, bool enabled, qreal active, bool pressed, bool focus)
 {
     const QColor fg = pal.color(QPalette::WindowText);
     QColor fill = isDark(pal) ? QColor(0xf2, 0xf2, 0xf4) : QColor(Qt::white);
@@ -358,7 +359,7 @@ void drawKnob(QPainter *p, const QRectF &knob, const QPalette &pal, bool enabled
     if (focus)
         strokeRounded(p, knob, knob.width() / 2, accentColor(pal), 2.0);
     else
-        strokeRounded(p, knob, knob.width() / 2, active ? accentColor(pal) : withAlpha(Qt::black, isDark(pal) ? 0.0 : 0.18));
+        strokeRounded(p, knob, knob.width() / 2, mix(withAlpha(Qt::black, isDark(pal) ? 0.0 : 0.18), accentColor(pal), active));
 }
 
 QRect mdiControlRect(const QStyleOptionComplex *opt, QStyle::SubControl sc)
@@ -452,41 +453,51 @@ QFont titleFont(const QWidget *w)
 }
 
 void drawButtonPanel(QPainter *p, const QRect &rect, const QPalette &pal, bool enabled, bool flat, bool def,
-                     bool hover, bool sunken, bool on, bool focus)
+                     qreal hover, bool sunken, bool on, qreal focus)
 {
     const QRectF r = rect;
     if (def && enabled) {
         QColor fill = accentColor(pal);
-        if (sunken)
-            fill = fill.darker(115);
-        else if (hover)
-            fill = fill.lighter(108);
+        fill = sunken ? fill.darker(115) : mix(fill, fill.lighter(108), hover);
         fillRounded(p, r, Radius, fill);
-        if (focus)
-            strokeRounded(p, r.adjusted(2, 2, -2, -2), Radius - 2, withAlpha(pal.color(QPalette::HighlightedText), 0.75), 1.5);
+        if (focus > 0.0)
+            strokeRounded(p, r.adjusted(2, 2, -2, -2), Radius - 2, withAlpha(pal.color(QPalette::HighlightedText), 0.75 * focus), 1.5);
         return;
     }
     qreal level;
-    if (flat)
-        level = sunken ? 0.18 : on ? (hover ? 0.18 : 0.14) : hover ? 0.08 : 0.0;
-    else
-        level = sunken ? 0.24 : on ? (hover ? 0.22 : 0.19) : hover ? 0.13 : 0.09;
     if (!enabled)
         level = flat ? (on ? 0.08 : 0.0) : 0.06;
+    else if (sunken)
+        level = flat ? 0.18 : 0.24;
+    else if (flat)
+        level = on ? 0.14 + 0.04 * hover : 0.08 * hover;
+    else
+        level = on ? 0.19 + 0.03 * hover : 0.09 + 0.04 * hover;
     if (level > 0.0)
         fillRounded(p, r, Radius, buttonFill(pal, level));
-    if (focus)
-        strokeRounded(p, r, Radius, accentColor(pal), 2.0);
+    if (focus > 0.0)
+        strokeRounded(p, r, Radius, withAlpha(accentColor(pal), focus), 2.0);
 }
 
-void drawField(QPainter *p, const QRect &rect, const QPalette &pal, bool enabled, bool hover, bool focus)
+void drawField(QPainter *p, const QRect &rect, const QPalette &pal, bool enabled, qreal hover, qreal focus)
 {
     const QRectF r = rect;
     fillRounded(p, r, Radius, pal.color(QPalette::Base));
-    if (focus && enabled)
-        strokeRounded(p, r, Radius, accentColor(pal), 2.0);
-    else
-        strokeRounded(p, r, Radius, fieldOutline(pal, hover && enabled), 1.0);
+    if (!enabled) {
+        strokeRounded(p, r, Radius, fieldOutline(pal, false), 1.0);
+        return;
+    }
+    if (focus < 1.0)
+        strokeRounded(p, r, Radius, mix(fieldOutline(pal, false), fieldOutline(pal, true), hover), 1.0);
+    if (focus > 0.0)
+        strokeRounded(p, r, Radius, withAlpha(accentColor(pal), focus), 2.0);
+}
+
+enum AnimationKind : quint64 { HoverKey = 1, FocusKey, CheckKey, ScrollKey, ScrollSliderKey, TabPillKey, TabHoverKey, SpinUpKey, SpinDownKey };
+
+constexpr quint64 animationKey(AnimationKind kind, quint64 index = 0)
+{
+    return quint64(kind) | (index << 8);
 }
 
 QPalette makePalette(bool dark, const QColor &accent)
@@ -537,8 +548,10 @@ QPalette makePalette(bool dark, const QColor &accent)
 SvilaStyle::SvilaStyle(Scheme scheme)
     : m_scheme(scheme)
     , m_busyTimer(new QTimer(this))
+    , m_animationTimer(new QTimer(this))
 {
-    QSettings settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("svila"), QStringLiteral("svila"));
+    QSettings settings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/svila/svila.conf"),
+                       QSettings::IniFormat);
     if (m_scheme == Scheme::Auto) {
         const QString value = settings.value(QStringLiteral("ColorScheme")).toString().toLower();
         if (value == QLatin1String("light"))
@@ -551,6 +564,10 @@ SvilaStyle::SvilaStyle(Scheme scheme)
     if (!m_accent.isValid())
         m_accent = QColor(0x35, 0x84, 0xe4);
     m_clock.start();
+    const QString animations = settings.value(QStringLiteral("Animations")).toString().toLower();
+    m_animationsEnabled = !(animations == QLatin1String("false") || animations == QLatin1String("off") || animations == QLatin1String("0"));
+    m_animationTimer->setInterval(16);
+    connect(m_animationTimer, &QTimer::timeout, this, &SvilaStyle::advanceAnimations);
     m_busyTimer->setInterval(16);
     connect(m_busyTimer, &QTimer::timeout, this, &SvilaStyle::advanceBusy);
 }
@@ -654,6 +671,105 @@ void SvilaStyle::polish(QWidget *widget)
     QCommonStyle::polish(widget);
 }
 
+SvilaStyle::Animation *SvilaStyle::animationFor(const QWidget *widget, quint64 key, bool *created) const
+{
+    auto it = m_animations.find(widget);
+    if (it == m_animations.end()) {
+        it = m_animations.insert(widget, {});
+        auto self = const_cast<SvilaStyle *>(this);
+        connect(widget, &QObject::destroyed, self, [self](QObject *object) { self->m_animations.remove(object); });
+    }
+    auto a = it->find(key);
+    *created = a == it->end();
+    if (*created)
+        a = it->insert(key, Animation());
+    return &*a;
+}
+
+QRectF SvilaStyle::current(const Animation &a) const
+{
+    if (!a.live || a.duration <= 0)
+        return a.to;
+    const qreal t = qBound<qreal>(0.0, qreal(m_clock.elapsed() - a.start) / a.duration, 1.0);
+    const qreal e = 1.0 - (1.0 - t) * (1.0 - t) * (1.0 - t);
+    return QRectF(a.from.x() + (a.to.x() - a.from.x()) * e, a.from.y() + (a.to.y() - a.from.y()) * e,
+                  a.from.width() + (a.to.width() - a.from.width()) * e, a.from.height() + (a.to.height() - a.from.height()) * e);
+}
+
+qreal SvilaStyle::animate(const QWidget *widget, quint64 key, bool on, int duration) const
+{
+    const qreal target = on ? 1.0 : 0.0;
+    if (!widget || !m_animationsEnabled || duration <= 0)
+        return target;
+    bool created = false;
+    Animation *a = animationFor(widget, key, &created);
+    if (created) {
+        a->from = a->to = QRectF(target, 0, 0, 0);
+        return target;
+    }
+    if (a->to.x() != target) {
+        const qreal now = current(*a).x();
+        a->from = QRectF(now, 0, 0, 0);
+        a->to = QRectF(target, 0, 0, 0);
+        a->start = m_clock.elapsed();
+        a->duration = qMax(1, qRound(duration * qAbs(target - now)));
+        a->live = true;
+        if (!m_animationTimer->isActive())
+            m_animationTimer->start();
+    }
+    return current(*a).x();
+}
+
+QRectF SvilaStyle::slide(const QWidget *widget, quint64 key, int token, const QRectF &target, int duration) const
+{
+    if (!widget || !m_animationsEnabled || duration <= 0)
+        return target;
+    bool created = false;
+    Animation *a = animationFor(widget, key, &created);
+    if (created) {
+        a->from = a->to = target;
+        a->token = token;
+        return target;
+    }
+    if (a->token != token) {
+        a->from = current(*a);
+        a->to = target;
+        a->token = token;
+        a->start = m_clock.elapsed();
+        a->duration = duration;
+        a->live = true;
+        if (!m_animationTimer->isActive())
+            m_animationTimer->start();
+    } else if (a->live) {
+        a->to = target;
+    } else {
+        a->from = a->to = target;
+    }
+    return current(*a);
+}
+
+void SvilaStyle::advanceAnimations()
+{
+    const qint64 now = m_clock.elapsed();
+    bool any = false;
+    for (auto it = m_animations.begin(); it != m_animations.end(); ++it) {
+        bool touched = false;
+        for (Animation &a : *it) {
+            if (!a.live)
+                continue;
+            touched = true;
+            if (now - a.start >= a.duration)
+                a.live = false;
+            else
+                any = true;
+        }
+        if (touched)
+            const_cast<QWidget *>(static_cast<const QWidget *>(it.key()))->update();
+    }
+    if (!any)
+        m_animationTimer->stop();
+}
+
 void SvilaStyle::polish(QApplication *app)
 {
     QCommonStyle::polish(app);
@@ -753,14 +869,16 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         auto btn = qstyleoption_cast<const QStyleOptionButton *>(opt);
         const bool flat = btn && (btn->features & QStyleOptionButton::Flat);
         const bool def = btn && (btn->features & QStyleOptionButton::DefaultButton);
-        drawButtonPanel(p, opt->rect, pal, enabled, flat, def, hover, sunken, on, keyboardFocus(opt));
+        drawButtonPanel(p, opt->rect, pal, enabled, flat, def, animate(w, animationKey(HoverKey), hover), sunken, on,
+                        animate(w, animationKey(FocusKey), keyboardFocus(opt)));
         return;
     }
     case PE_PanelButtonTool:
     case PE_IndicatorButtonDropDown: {
         const bool autoRaise = opt->state & State_AutoRaise;
         const bool raised = hover || (autoRaise && enabled && (opt->state & State_Raised));
-        drawButtonPanel(p, opt->rect, pal, enabled, autoRaise, false, raised, sunken, on, keyboardFocus(opt));
+        drawButtonPanel(p, opt->rect, pal, enabled, autoRaise, false, animate(w, animationKey(HoverKey), raised), sunken, on,
+                        keyboardFocus(opt));
         return;
     }
     case PE_FrameDefaultButton:
@@ -777,7 +895,8 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
     case PE_PanelLineEdit:
         if (auto f = qstyleoption_cast<const QStyleOptionFrame *>(opt)) {
             if (f->lineWidth > 0)
-                drawField(p, opt->rect, pal, enabled, hover, opt->state & State_HasFocus);
+                drawField(p, opt->rect, pal, enabled, animate(w, animationKey(HoverKey), hover),
+                          animate(w, animationKey(FocusKey), opt->state & State_HasFocus));
             else
                 p->fillRect(opt->rect, pal.brush(QPalette::Base));
         }
@@ -864,30 +983,36 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
     }
     case PE_IndicatorCheckBox:
     case PE_IndicatorItemViewItemCheck: {
+        const QWidget *aw = element == PE_IndicatorCheckBox ? w : nullptr;
         const QRectF box = centeredSquare(r, qMin<qreal>(IndicatorSize, qMin(r.width(), r.height())));
         const bool partial = opt->state & State_NoChange;
         const QColor acc = accentColor(pal);
-        if (on || partial) {
+        const bool focus = keyboardFocus(opt);
+        const qreal t = animate(aw, animationKey(CheckKey), on || partial);
+        const qreal h = animate(aw, animationKey(HoverKey), hover);
+        if (t < 1.0) {
+            fillRounded(p, box, 4, sunken ? mix(pal.color(QPalette::Base), pal.color(QPalette::Text), 0.12) : pal.color(QPalette::Base));
+            if (focus)
+                strokeRounded(p, box, 4, acc, 2.0);
+            else
+                strokeRounded(p, box, 4, mix(fieldOutline(pal, true), mix(fieldOutline(pal, true), acc, 0.6), h), 1.0);
+        }
+        if (t > 0.0) {
+            p->save();
+            p->setOpacity(p->opacity() * t);
             fillRounded(p, box, 4, sunken ? acc.darker(110) : acc);
             const QColor mark = pal.color(QPalette::HighlightedText);
             if (partial) {
-                p->save();
                 p->setRenderHint(QPainter::Antialiasing);
                 p->setPen(QPen(mark, 2.0, Qt::SolidLine, Qt::RoundCap));
                 const QPointF c = box.center();
                 p->drawLine(QPointF(c.x() - box.width() * 0.25, c.y()), QPointF(c.x() + box.width() * 0.25, c.y()));
-                p->restore();
             } else {
                 drawCheckMark(p, box, mark);
             }
-            if (keyboardFocus(opt))
+            if (focus)
                 strokeRounded(p, box, 4, acc.darker(135), 2.0);
-        } else {
-            fillRounded(p, box, 4, sunken ? mix(pal.color(QPalette::Base), pal.color(QPalette::Text), 0.12) : pal.color(QPalette::Base));
-            if (keyboardFocus(opt))
-                strokeRounded(p, box, 4, acc, 2.0);
-            else
-                strokeRounded(p, box, 4, hover ? mix(fieldOutline(pal, true), acc, 0.6) : fieldOutline(pal, true), 1.0);
+            p->restore();
         }
         return;
     }
@@ -895,17 +1020,25 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         const QRectF box = centeredSquare(r, qMin<qreal>(IndicatorSize, qMin(r.width(), r.height())));
         const qreal rad = box.width() / 2.0;
         const QColor acc = accentColor(pal);
-        if (on) {
-            fillRounded(p, box, rad, sunken ? acc.darker(110) : acc);
-            fillRounded(p, centeredSquare(box, box.width() * 0.4), box.width() * 0.2, pal.color(QPalette::HighlightedText));
-            if (keyboardFocus(opt))
-                strokeRounded(p, box, rad, acc.darker(135), 2.0);
-        } else {
+        const bool focus = keyboardFocus(opt);
+        const qreal t = animate(w, animationKey(CheckKey), on);
+        const qreal h = animate(w, animationKey(HoverKey), hover);
+        if (t < 1.0) {
             fillRounded(p, box, rad, sunken ? mix(pal.color(QPalette::Base), pal.color(QPalette::Text), 0.12) : pal.color(QPalette::Base));
-            if (keyboardFocus(opt))
+            if (focus)
                 strokeRounded(p, box, rad, acc, 2.0);
             else
-                strokeRounded(p, box, rad, hover ? mix(fieldOutline(pal, true), acc, 0.6) : fieldOutline(pal, true), 1.0);
+                strokeRounded(p, box, rad, mix(fieldOutline(pal, true), mix(fieldOutline(pal, true), acc, 0.6), h), 1.0);
+        }
+        if (t > 0.0) {
+            p->save();
+            p->setOpacity(p->opacity() * t);
+            fillRounded(p, box, rad, sunken ? acc.darker(110) : acc);
+            const qreal dot = box.width() * (0.2 + 0.2 * t);
+            fillRounded(p, centeredSquare(box, dot), dot / 2.0, pal.color(QPalette::HighlightedText));
+            if (focus)
+                strokeRounded(p, box, rad, acc.darker(135), 2.0);
+            p->restore();
         }
         return;
     }
@@ -1029,7 +1162,7 @@ void SvilaStyle::drawControl(ControlElement element, const QStyleOption *opt, QP
     case CE_PushButtonBevel:
         if (auto btn = qstyleoption_cast<const QStyleOptionButton *>(opt)) {
             if (btn->features & QStyleOptionButton::CommandLinkButton) {
-                drawButtonPanel(p, btn->rect, pal, enabled, true, false, hover, btn->state & State_Sunken,
+                drawButtonPanel(p, btn->rect, pal, enabled, true, false, animate(w, animationKey(HoverKey), hover), btn->state & State_Sunken,
                                 btn->state & State_On, keyboardFocus(btn));
                 return;
             }
@@ -1226,14 +1359,20 @@ void SvilaStyle::drawControl(ControlElement element, const QStyleOption *opt, QP
     case CE_TabBarTabShape:
         if (auto tab = qstyleoption_cast<const QStyleOptionTab *>(opt)) {
             const bool selected = tab->state & State_Selected;
-            if (!selected && !hover)
-                return;
             const bool vertical = tab->shape == QTabBar::RoundedWest || tab->shape == QTabBar::RoundedEast
                 || tab->shape == QTabBar::TriangularWest || tab->shape == QTabBar::TriangularEast;
             const QRectF r = vertical ? QRectF(tab->rect).adjusted(3, 2, -3, -2) : QRectF(tab->rect).adjusted(2, 3, -2, -3);
-            fillRounded(p, r, Radius, mix(pal.color(QPalette::Window), pal.color(QPalette::WindowText), selected ? 0.12 : 0.06));
-            if (keyboardFocus(opt))
-                strokeRounded(p, r, Radius, accentColor(pal), 2.0);
+            const QColor ink = pal.color(QPalette::WindowText);
+            const QWidget *aw = tab->tabIndex >= 0 ? w : nullptr;
+            const qreal h = animate(aw, animationKey(TabHoverKey, quint64(tab->tabIndex + 1)), hover && !selected);
+            if (h > 0.0)
+                fillRounded(p, r, Radius, withAlpha(ink, 0.06 * h));
+            if (selected) {
+                const QRectF pill = slide(aw, animationKey(TabPillKey), tab->tabIndex + 1, r);
+                fillRounded(p, pill, Radius, withAlpha(ink, 0.12));
+                if (keyboardFocus(opt))
+                    strokeRounded(p, r, Radius, accentColor(pal), 2.0);
+            }
         }
         return;
     case CE_HeaderSection:
@@ -1400,18 +1539,19 @@ void SvilaStyle::drawComplexControl(ComplexControl control, const QStyleOptionCo
             const QColor fg = pal.color(area && hasBaseViewport(area) ? QPalette::Text : QPalette::WindowText);
             const bool pressed = (sb->state & State_Sunken) && (sb->activeSubControls & SC_ScrollBarSlider);
             const bool overSlider = hover && (sb->activeSubControls & SC_ScrollBarSlider);
-            const bool wide = hover || pressed;
-            const qreal thick = wide ? 8.0 : 4.0;
+            const qreal wide = animate(w, animationKey(ScrollKey), hover || pressed, 200);
+            const qreal over = animate(w, animationKey(ScrollSliderKey), overSlider || pressed);
+            const qreal thick = 4.0 + 4.0 * wide;
             const QRectF groove = proxy()->subControlRect(CC_ScrollBar, sb, SC_ScrollBarGroove, w);
             auto strip = [&](const QRectF &r) {
                 return horizontal ? QRectF(r.left() + 2, r.center().y() - thick / 2.0, r.width() - 4, thick)
                                   : QRectF(r.center().x() - thick / 2.0, r.top() + 2, thick, r.height() - 4);
             };
-            if (wide)
-                fillRounded(p, strip(groove), thick / 2.0, withAlpha(fg, 0.06));
+            if (wide > 0.0)
+                fillRounded(p, strip(groove), thick / 2.0, withAlpha(fg, 0.06 * wide));
             if (sb->maximum > sb->minimum) {
                 const QRectF slider = proxy()->subControlRect(CC_ScrollBar, sb, SC_ScrollBarSlider, w);
-                const qreal a = !enabled ? 0.15 : pressed ? 0.6 : overSlider ? 0.48 : 0.32;
+                const qreal a = !enabled ? 0.15 : pressed ? 0.6 : 0.32 + 0.16 * over;
                 fillRounded(p, strip(slider), thick / 2.0, withAlpha(fg, a));
             }
         }
@@ -1465,7 +1605,8 @@ void SvilaStyle::drawComplexControl(ComplexControl control, const QStyleOptionCo
             if (s->subControls & SC_SliderHandle) {
                 const bool pressed = (s->state & State_Sunken) && (s->activeSubControls & SC_SliderHandle);
                 const bool overHandle = hover && (s->activeSubControls & SC_SliderHandle);
-                drawKnob(p, centeredSquare(handle, SliderHandle - 2), pal, enabled, overHandle || pressed, pressed, keyboardFocus(s));
+                drawKnob(p, centeredSquare(handle, SliderHandle - 2), pal, enabled, animate(w, animationKey(HoverKey), overHandle || pressed),
+                         pressed, keyboardFocus(s));
             }
         }
         return;
@@ -1522,7 +1663,8 @@ void SvilaStyle::drawComplexControl(ComplexControl control, const QStyleOptionCo
             const qreal rad = qDegreesToRadians(a);
             const QPointF kc = c + QPointF(qCos(rad), -qSin(rad)) * radius;
             const bool pressed = d->state & State_Sunken;
-            drawKnob(p, centeredSquare(QRectF(kc, QSizeF(0, 0)), knob), pal, enabled, hover || pressed, pressed, keyboardFocus(d));
+            drawKnob(p, centeredSquare(QRectF(kc, QSizeF(0, 0)), knob), pal, enabled, animate(w, animationKey(HoverKey), hover || pressed),
+                     pressed, keyboardFocus(d));
         }
         return;
     case CC_ToolButton:
@@ -1540,11 +1682,13 @@ void SvilaStyle::drawComplexControl(ComplexControl control, const QStyleOptionCo
             const bool on = tb->state & State_On;
             const QRect panel = split ? button.united(menu) : button;
             if (tb->subControls & SC_ToolButton) {
+                const qreal h = animate(w, animationKey(HoverKey), hover);
                 if (onAccent) {
-                    if (enabled && (hover || down || on))
-                        fillRounded(p, panel, Radius, withAlpha(pal.color(QPalette::HighlightedText), down ? 0.3 : on ? 0.24 : 0.16));
+                    const qreal a = !enabled ? 0.0 : down ? 0.3 : on ? 0.24 : 0.16 * h;
+                    if (a > 0.0)
+                        fillRounded(p, panel, Radius, withAlpha(pal.color(QPalette::HighlightedText), a));
                 } else {
-                    drawButtonPanel(p, panel, pal, enabled, flat, false, hover, down, on, keyboardFocus(tb));
+                    drawButtonPanel(p, panel, pal, enabled, flat, false, h, down, on, animate(w, animationKey(FocusKey), keyboardFocus(tb)));
                 }
                 if (split && (!flat || hover || down || on)) {
                     const int x = tb->direction == Qt::RightToLeft ? menu.right() + 1 : menu.left();
@@ -1657,9 +1801,11 @@ void SvilaStyle::drawComplexControl(ComplexControl control, const QStyleOptionCo
             const bool open = cb->state & State_On;
             if (cb->subControls & SC_ComboBoxFrame) {
                 if (cb->editable)
-                    drawField(p, cb->rect, pal, enabled, hover, cb->state & State_HasFocus);
+                    drawField(p, cb->rect, pal, enabled, animate(w, animationKey(HoverKey), hover),
+                              animate(w, animationKey(FocusKey), cb->state & State_HasFocus));
                 else
-                    drawButtonPanel(p, cb->rect, pal, enabled, !cb->frame, false, hover, open, false, keyboardFocus(cb));
+                    drawButtonPanel(p, cb->rect, pal, enabled, !cb->frame, false, animate(w, animationKey(HoverKey), hover), open, false,
+                                    animate(w, animationKey(FocusKey), keyboardFocus(cb)));
             }
             if (cb->subControls & SC_ComboBoxArrow) {
                 const QRect ar = proxy()->subControlRect(CC_ComboBox, cb, SC_ComboBoxArrow, w);
@@ -1670,7 +1816,8 @@ void SvilaStyle::drawComplexControl(ComplexControl control, const QStyleOptionCo
     case CC_SpinBox:
         if (auto sb = qstyleoption_cast<const QStyleOptionSpinBox *>(opt)) {
             if (sb->frame && (sb->subControls & SC_SpinBoxFrame))
-                drawField(p, sb->rect, pal, enabled, hover, sb->state & State_HasFocus);
+                drawField(p, sb->rect, pal, enabled, animate(w, animationKey(HoverKey), hover),
+                          animate(w, animationKey(FocusKey), sb->state & State_HasFocus));
             else
                 p->fillRect(sb->rect, pal.brush(QPalette::Base));
             if (sb->buttonSymbols == QAbstractSpinBox::NoButtons)
@@ -1682,8 +1829,10 @@ void SvilaStyle::drawComplexControl(ComplexControl control, const QStyleOptionCo
                 const QRectF br = proxy()->subControlRect(CC_SpinBox, sb, sc, w);
                 const bool stepOk = enabled && (sb->stepEnabled & (sc == SC_SpinBoxUp ? QAbstractSpinBox::StepUpEnabled : QAbstractSpinBox::StepDownEnabled));
                 const bool active = stepOk && (sb->activeSubControls & sc);
-                if (active && (sb->state & (State_Sunken | State_MouseOver)))
-                    fillRounded(p, br.adjusted(1, 1, -1, -1), Radius - 2, withAlpha(fg, (sb->state & State_Sunken) ? 0.16 : 0.08));
+                const qreal hb = animate(w, animationKey(sc == SC_SpinBoxUp ? SpinUpKey : SpinDownKey), active && (sb->state & State_MouseOver));
+                const qreal fill = active && (sb->state & State_Sunken) ? 0.16 : 0.08 * hb;
+                if (fill > 0.0)
+                    fillRounded(p, br.adjusted(1, 1, -1, -1), Radius - 2, withAlpha(fg, fill));
                 const QColor c = stepOk ? fg : withAlpha(fg, 0.35);
                 if (sb->buttonSymbols == QAbstractSpinBox::PlusMinus) {
                     p->save();
@@ -2185,7 +2334,7 @@ int SvilaStyle::styleHint(StyleHint hint, const QStyleOption *opt, const QWidget
     case SH_Slider_PageSetButtons:
         return Qt::MiddleButton;
     case SH_Widget_Animation_Duration:
-        return 150;
+        return m_animationsEnabled ? 150 : 0;
     case SH_LineEdit_PasswordCharacter:
         return 0x25CF;
     case SH_Table_GridLineColor:
