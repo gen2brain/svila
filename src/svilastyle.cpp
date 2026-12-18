@@ -5,6 +5,9 @@
 #include <QAbstractSpinBox>
 #include <QApplication>
 #include <QComboBox>
+#include <QDir>
+#include <QFileInfo>
+#include <QFileSystemWatcher>
 #include <QGroupBox>
 #include <QGuiApplication>
 #include <QHeaderView>
@@ -17,6 +20,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QProgressBar>
+#include <QProxyStyle>
 #include <QScrollBar>
 #include <QSettings>
 #include <QSlider>
@@ -546,12 +550,32 @@ QPalette makePalette(bool dark, const QColor &accent)
 }
 
 SvilaStyle::SvilaStyle(Scheme scheme)
-    : m_scheme(scheme)
-    , m_busyTimer(new QTimer(this))
+    : m_forced(scheme)
+    , m_scheme(scheme)
+    , m_configPath(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/svila/svila.conf"))
+    , m_watcher(new QFileSystemWatcher(this))
+    , m_configTimer(new QTimer(this))
     , m_animationTimer(new QTimer(this))
+    , m_busyTimer(new QTimer(this))
 {
-    QSettings settings(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/svila/svila.conf"),
-                       QSettings::IniFormat);
+    loadConfig();
+    m_clock.start();
+    m_configTimer->setSingleShot(true);
+    m_configTimer->setInterval(100);
+    connect(m_configTimer, &QTimer::timeout, this, &SvilaStyle::configChanged);
+    connect(m_watcher, &QFileSystemWatcher::fileChanged, m_configTimer, qOverload<>(&QTimer::start));
+    connect(m_watcher, &QFileSystemWatcher::directoryChanged, m_configTimer, qOverload<>(&QTimer::start));
+    watchConfig();
+    m_animationTimer->setInterval(16);
+    connect(m_animationTimer, &QTimer::timeout, this, &SvilaStyle::advanceAnimations);
+    m_busyTimer->setInterval(16);
+    connect(m_busyTimer, &QTimer::timeout, this, &SvilaStyle::advanceBusy);
+}
+
+void SvilaStyle::loadConfig()
+{
+    const QSettings settings(m_configPath, QSettings::IniFormat);
+    m_scheme = m_forced;
     if (m_scheme == Scheme::Auto) {
         const QString value = settings.value(QStringLiteral("ColorScheme")).toString().toLower();
         if (value == QLatin1String("light"))
@@ -563,13 +587,52 @@ SvilaStyle::SvilaStyle(Scheme scheme)
     m_accent = QColor::fromString(settings.value(QStringLiteral("AccentColor")).toString());
     if (!m_accent.isValid())
         m_accent = QColor(0x35, 0x84, 0xe4);
-    m_clock.start();
     const QString animations = settings.value(QStringLiteral("Animations")).toString().toLower();
     m_animationsEnabled = !(animations == QLatin1String("false") || animations == QLatin1String("off") || animations == QLatin1String("0"));
-    m_animationTimer->setInterval(16);
-    connect(m_animationTimer, &QTimer::timeout, this, &SvilaStyle::advanceAnimations);
-    m_busyTimer->setInterval(16);
-    connect(m_busyTimer, &QTimer::timeout, this, &SvilaStyle::advanceBusy);
+}
+
+void SvilaStyle::watchConfig()
+{
+    const QFileInfo config(m_configPath);
+    const QString dir = config.absolutePath();
+    const QString parent = QFileInfo(dir).absolutePath();
+    QStringList wanted;
+    if (QFileInfo::exists(dir)) {
+        wanted.append(dir);
+        if (config.exists())
+            wanted.append(config.absoluteFilePath());
+    } else if (QFileInfo::exists(parent)) {
+        wanted.append(parent);
+    }
+    const QStringList watched = m_watcher->files() + m_watcher->directories();
+    for (const QString &path : watched) {
+        if (!wanted.contains(path))
+            m_watcher->removePath(path);
+    }
+    for (const QString &path : wanted) {
+        if (!watched.contains(path))
+            m_watcher->addPath(path);
+    }
+}
+
+void SvilaStyle::configChanged()
+{
+    watchConfig();
+    const Scheme scheme = m_scheme;
+    const bool systemPalette = m_systemPalette;
+    const QColor accent = m_accent;
+    loadConfig();
+    if (!m_animationsEnabled) {
+        m_animationTimer->stop();
+        m_animations.clear();
+    }
+    if (scheme == m_scheme && systemPalette == m_systemPalette && accent == m_accent)
+        return;
+    const QStyle *app = QApplication::style();
+    while (auto proxy = qobject_cast<const QProxyStyle *>(app))
+        app = proxy->baseStyle();
+    if (app == this)
+        QApplication::setPalette(QApplication::palette());
 }
 
 QPalette SvilaStyle::standardPalette() const

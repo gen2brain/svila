@@ -7,6 +7,7 @@
 #include <QPointer>
 #include <QRectF>
 
+class QFileSystemWatcher;
 class QProgressBar;
 class QTimer;
 
@@ -50,6 +51,9 @@ public:
 
 private:
     bool compositing() const;
+    void loadConfig();
+    void watchConfig();
+    void configChanged();
     void advanceBusy();
     void trackBusy(const QWidget *widget) const;
     void setMnemonics(bool visible);
@@ -69,7 +73,11 @@ private:
     QRectF current(const Animation &animation) const;
     void updateMnemonics();
 
+    Scheme m_forced;
     Scheme m_scheme;
+    QString m_configPath;
+    QFileSystemWatcher *m_watcher;
+    QTimer *m_configTimer;
     QColor m_accent;
     bool m_systemPalette = false;
     bool m_mnemonics = false;
