@@ -5,6 +5,7 @@
 #include <QAbstractSpinBox>
 #include <QApplication>
 #include <QComboBox>
+#include <QCursor>
 #include <QDir>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
@@ -28,6 +29,7 @@
 #include <QStyleHints>
 #include <QStyleOption>
 #include <QTabBar>
+#include <QTabWidget>
 #include <QTimer>
 #include <QToolButton>
 #include <QWindow>
@@ -52,6 +54,7 @@ constexpr int ProgressThickness = 6;
 constexpr int MenuIndicatorWidth = 14;
 constexpr int TitleButtonSize = 22;
 constexpr int ShadowMargin = 10;
+constexpr int TabInset = 4;
 
 QColor mix(const QColor &a, const QColor &b, qreal t)
 {
@@ -102,6 +105,52 @@ QColor menuBackground(const QPalette &pal)
 QColor cardColor(const QPalette &pal)
 {
     return isDark(pal) ? mix(pal.color(QPalette::Window), Qt::white, 0.04) : mix(pal.color(QPalette::Window), Qt::white, 0.65);
+}
+
+bool verticalTabs(QTabBar::Shape shape)
+{
+    return shape == QTabBar::RoundedWest || shape == QTabBar::RoundedEast || shape == QTabBar::TriangularWest
+        || shape == QTabBar::TriangularEast;
+}
+
+QColor tabStripColor(const QPalette &pal)
+{
+    return isDark(pal) ? mix(pal.color(QPalette::Window), pal.color(QPalette::Shadow), 0.22)
+                       : mix(pal.color(QPalette::Window), pal.color(QPalette::WindowText), 0.045);
+}
+
+QColor tabCardColor(const QPalette &pal)
+{
+    return isDark(pal) ? mix(pal.color(QPalette::Window), pal.color(QPalette::WindowText), 0.16) : pal.color(QPalette::Base);
+}
+
+bool tabBarInPane(const QWidget *w)
+{
+    auto tw = w ? qobject_cast<const QTabWidget *>(w->parentWidget()) : nullptr;
+    return tw && !tw->documentMode() && tw->tabBar() == w;
+}
+
+QRect tabBand(const QStyleOptionTabWidgetFrame *twf)
+{
+    if (twf->tabBarSize.isEmpty())
+        return QRect();
+    const QRect r = twf->rect;
+    const int depth = verticalTabs(twf->shape)
+        ? twf->tabBarSize.width() + 2 * TabInset
+        : qMax(twf->tabBarSize.height(), qMax(twf->leftCornerWidgetSize.height(), twf->rightCornerWidgetSize.height())) + 2 * TabInset;
+    switch (twf->shape) {
+    case QTabBar::RoundedSouth:
+    case QTabBar::TriangularSouth:
+        return QRect(r.left(), r.bottom() - depth + 1, r.width(), depth);
+    case QTabBar::RoundedWest:
+    case QTabBar::TriangularWest:
+        return QRect(r.left(), r.top(), depth, r.height());
+    case QTabBar::RoundedEast:
+    case QTabBar::TriangularEast:
+        return QRect(r.right() - depth + 1, r.top(), depth, r.height());
+    default:
+        return QRect(r.left(), r.top(), r.width(), depth);
+    }
 }
 
 void fillRounded(QPainter *p, const QRectF &r, qreal radius, const QColor &c)
@@ -1086,9 +1135,39 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         fillRounded(p, r, MenuRadius, cardColor(pal));
         strokeRounded(p, r, MenuRadius, mix(cardColor(pal), pal.color(QPalette::WindowText), 0.13));
         return;
-    case PE_FrameTabWidget:
+    case PE_FrameTabWidget: {
+        auto twf = qstyleoption_cast<const QStyleOptionTabWidgetFrame *>(opt);
+        const QRect band = twf && twf->lineWidth > 0 ? tabBand(twf) : QRect();
+        if (band.isValid()) {
+            QPainterPath clip;
+            clip.addRoundedRect(r, MenuRadius, MenuRadius);
+            p->save();
+            p->setRenderHint(QPainter::Antialiasing);
+            p->setClipPath(clip);
+            p->fillRect(band, tabStripColor(pal));
+            p->restore();
+            const QColor line = outlineColor(pal);
+            switch (twf->shape) {
+            case QTabBar::RoundedSouth:
+            case QTabBar::TriangularSouth:
+                drawLine(p, QPointF(r.left(), band.top() - 0.5), QPointF(r.right() + 1, band.top() - 0.5), line);
+                break;
+            case QTabBar::RoundedWest:
+            case QTabBar::TriangularWest:
+                drawLine(p, QPointF(band.right() + 1.5, r.top()), QPointF(band.right() + 1.5, r.bottom() + 1), line);
+                break;
+            case QTabBar::RoundedEast:
+            case QTabBar::TriangularEast:
+                drawLine(p, QPointF(band.left() - 0.5, r.top()), QPointF(band.left() - 0.5, r.bottom() + 1), line);
+                break;
+            default:
+                drawLine(p, QPointF(r.left(), band.bottom() + 1.5), QPointF(r.right() + 1, band.bottom() + 1.5), line);
+                break;
+            }
+        }
         strokeRounded(p, r, MenuRadius, outlineColor(pal));
         return;
+    }
     case PE_FrameWindow: {
         auto f = qstyleoption_cast<const QStyleOptionFrame *>(opt);
         if (!f || f->lineWidth <= 0) {
@@ -1111,7 +1190,7 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         if (!vertical && opt->direction == Qt::RightToLeft)
             start = !start;
         QLinearGradient g = vertical ? QLinearGradient(0, r.top(), 0, r.bottom() + 1) : QLinearGradient(r.left(), 0, r.right() + 1, 0);
-        const QColor bg = pal.color(QPalette::Window);
+        const QColor bg = tabStripColor(pal);
         g.setColorAt(start ? 0.0 : 1.0, bg);
         g.setColorAt(start ? 1.0 : 0.0, withAlpha(bg, 0.0));
         p->fillRect(opt->rect, g);
@@ -1289,6 +1368,15 @@ void SvilaStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         return;
     }
     case PE_IndicatorTabClose: {
+        bool visible = (opt->state & State_Selected) || hover || sunken;
+        if (!visible && w) {
+            if (auto bar = qobject_cast<const QTabBar *>(w->parentWidget()); bar && bar->underMouse()) {
+                const int index = bar->tabAt(w->geometry().center());
+                visible = index >= 0 && bar->tabAt(bar->mapFromGlobal(QCursor::pos())) == index;
+            }
+        }
+        if (!visible)
+            return;
         const QRectF c = centeredSquare(r, 16);
         if (enabled && (sunken || hover))
             fillRounded(p, c, 8, withAlpha(pal.color(QPalette::WindowText), sunken ? 0.22 : 0.12));
@@ -1514,20 +1602,56 @@ void SvilaStyle::drawControl(ControlElement element, const QStyleOption *opt, QP
     case CE_TabBarTabShape:
         if (auto tab = qstyleoption_cast<const QStyleOptionTab *>(opt)) {
             const bool selected = tab->state & State_Selected;
-            const bool vertical = tab->shape == QTabBar::RoundedWest || tab->shape == QTabBar::RoundedEast
-                || tab->shape == QTabBar::TriangularWest || tab->shape == QTabBar::TriangularEast;
+            const bool vertical = verticalTabs(tab->shape);
+            const bool dark = isDark(pal);
+            if (!tabBarInPane(w)) {
+                const bool first = tab->position == QStyleOptionTab::Beginning || tab->position == QStyleOptionTab::OnlyOneTab;
+                const bool last = tab->position == QStyleOptionTab::End || tab->position == QStyleOptionTab::OnlyOneTab;
+                const bool rtl = !vertical && tab->direction == Qt::RightToLeft;
+                const bool lead = rtl ? last : first;
+                const bool trail = rtl ? first : last;
+                const qreal reach = 2 * MenuRadius;
+                const QRectF segment = tab->rect;
+                const QRectF extended = vertical ? segment.adjusted(0, lead ? 0 : -reach, 0, trail ? 0 : reach)
+                                                 : segment.adjusted(lead ? 0 : -reach, 0, trail ? 0 : reach, 0);
+                p->save();
+                p->setClipRect(segment);
+                fillRounded(p, extended, MenuRadius, tabStripColor(pal));
+                p->restore();
+            }
             const QRectF r = vertical ? QRectF(tab->rect).adjusted(3, 2, -3, -2) : QRectF(tab->rect).adjusted(2, 3, -2, -3);
             const QColor ink = pal.color(QPalette::WindowText);
             const QWidget *aw = tab->tabIndex >= 0 ? w : nullptr;
             const qreal h = animate(aw, animationKey(TabHoverKey, quint64(tab->tabIndex + 1)), hover && !selected);
             if (h > 0.0)
-                fillRounded(p, r, Radius, withAlpha(ink, 0.06 * h));
+                fillRounded(p, r, Radius, withAlpha(ink, (dark ? 0.045 : 0.06) * h));
             if (selected) {
-                const QRectF pill = slide(aw, animationKey(TabPillKey), tab->tabIndex + 1, r);
-                fillRounded(p, pill, Radius, withAlpha(ink, 0.12));
+                const QRectF card = slide(aw, animationKey(TabPillKey), tab->tabIndex + 1, r);
+                fillRounded(p, card.translated(0, 1), Radius, withAlpha(pal.color(QPalette::Shadow), dark ? 0.45 : 0.12));
+                fillRounded(p, card, Radius, tabCardColor(pal));
+                strokeRounded(p, card, Radius, withAlpha(ink, dark ? 0.08 : 0.10));
                 if (keyboardFocus(opt))
                     strokeRounded(p, r, Radius, accentColor(pal), 2.0);
             }
+        }
+        return;
+    case CE_TabBarTabLabel:
+        if (auto tab = qstyleoption_cast<const QStyleOptionTab *>(opt)) {
+            QPalette lp = pal;
+            if (!(tab->state & State_Selected))
+                lp.setColor(QPalette::WindowText, mix(pal.color(QPalette::WindowText), pal.color(QPalette::Window), 0.22));
+            QStyleOptionTab copy(*tab);
+            copy.palette = lp;
+            if (verticalTabs(tab->shape)) {
+                QCommonStyle::drawControl(element, &copy, p, w);
+                return;
+            }
+            copy.text.clear();
+            QCommonStyle::drawControl(element, &copy, p, w);
+            int flags = visualAlignment(tab->direction, Qt::AlignLeft) | Qt::AlignVCenter | Qt::TextShowMnemonic | Qt::TextSingleLine;
+            if (!proxy()->styleHint(SH_UnderlineShortcut, tab, w))
+                flags |= Qt::TextHideMnemonic;
+            proxy()->drawItemText(p, proxy()->subElementRect(SE_TabBarTabText, tab, w), flags, lp, enabled, tab->text, QPalette::WindowText);
         }
         return;
     case CE_HeaderSection:
@@ -2052,6 +2176,65 @@ QRect SvilaStyle::subElementRect(SubElement element, const QStyleOption *opt, co
         break;
     case SE_PushButtonFocusRect:
         return opt->rect;
+    case SE_TabWidgetTabBar:
+    case SE_TabWidgetTabPane:
+    case SE_TabWidgetTabContents:
+    case SE_TabWidgetLeftCorner:
+    case SE_TabWidgetRightCorner:
+        if (auto twf = qstyleoption_cast<const QStyleOptionTabWidgetFrame *>(opt); twf && twf->lineWidth > 0) {
+            const QRect r = twf->rect;
+            const QRect band = tabBand(twf);
+            const bool vertical = verticalTabs(twf->shape);
+            switch (element) {
+            case SE_TabWidgetTabPane:
+                return r;
+            case SE_TabWidgetTabContents: {
+                QRect c = r.adjusted(1, 1, -1, -1);
+                if (band.isValid()) {
+                    switch (twf->shape) {
+                    case QTabBar::RoundedSouth:
+                    case QTabBar::TriangularSouth:
+                        c.setBottom(band.top() - 2);
+                        break;
+                    case QTabBar::RoundedWest:
+                    case QTabBar::TriangularWest:
+                        c.setLeft(band.right() + 2);
+                        break;
+                    case QTabBar::RoundedEast:
+                    case QTabBar::TriangularEast:
+                        c.setRight(band.left() - 2);
+                        break;
+                    default:
+                        c.setTop(band.bottom() + 2);
+                        break;
+                    }
+                }
+                return c;
+            }
+            case SE_TabWidgetTabBar: {
+                QStyleOptionTabWidgetFrame inner(*twf);
+                inner.rect = QRect(0, 0, r.width() - 2 * TabInset, r.height() - 2 * TabInset);
+                QRect bar = QCommonStyle::subElementRect(element, &inner, w).translated(r.topLeft() + QPoint(TabInset, TabInset));
+                if (band.isValid()) {
+                    if (vertical)
+                        bar.moveLeft(band.left() + (band.width() - bar.width()) / 2);
+                    else
+                        bar.moveTop(band.top() + (band.height() - bar.height()) / 2);
+                }
+                return bar;
+            }
+            default: {
+                if (vertical || !band.isValid())
+                    return QRect();
+                const bool left = element == SE_TabWidgetLeftCorner;
+                const QSize s = left ? twf->leftCornerWidgetSize : twf->rightCornerWidgetSize;
+                const int y = band.top() + (band.height() - s.height()) / 2;
+                const QRect c = left ? QRect(QPoint(r.left() + TabInset, y), s) : QRect(QPoint(r.right() - TabInset - s.width() + 1, y), s);
+                return visualRect(twf->direction, r, c);
+            }
+            }
+        }
+        break;
     case SE_ProgressBarGroove:
     case SE_ProgressBarContents:
     case SE_ProgressBarLabel:
@@ -2295,10 +2478,13 @@ QSize SvilaStyle::sizeFromContents(ContentsType type, const QStyleOption *opt, c
         return QSize(size.width() + 16, size.height() + 8);
     case CT_TabBarTab:
         if (auto tab = qstyleoption_cast<const QStyleOptionTab *>(opt)) {
-            const bool vertical = tab->shape == QTabBar::RoundedWest || tab->shape == QTabBar::RoundedEast
-                || tab->shape == QTabBar::TriangularWest || tab->shape == QTabBar::TriangularEast;
+            const bool vertical = verticalTabs(tab->shape);
             return vertical ? QSize(qMax(size.width(), 32), size.height()) : QSize(size.width(), qMax(size.height(), 32));
         }
+        break;
+    case CT_TabWidget:
+        if (auto twf = qstyleoption_cast<const QStyleOptionTabWidgetFrame *>(opt); twf && twf->lineWidth > 0)
+            return size + (verticalTabs(twf->shape) ? QSize(2 * TabInset + 2, 2 * TabInset) : QSize(2 * TabInset, 2 * TabInset + 2));
         break;
     case CT_MdiControls: {
         int n = 0;
