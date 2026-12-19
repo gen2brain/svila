@@ -1,0 +1,369 @@
+group { "efl/button";
+   data.item: "version" "123";
+   images.image: "rounded-6.png" COMP;
+   images.image: "outline-6.png" COMP;
+   script {
+      public btmode;
+      public update() {
+         new m = get_int(btmode);
+         new disabled = m & BT_DISABLED;
+         new content = m & (BT_ICON | BT_LABEL);
+         if (m & BT_BACKGROUND) {
+            set_state(PART:"base", "hidden", 0.0);
+            set_state(PART:"efl.background", "visible", 0.0);
+         } else {
+            set_state(PART:"efl.background", "default", 0.0);
+            if (disabled) set_state(PART:"base", "disabled", 0.0);
+            else if (m & BT_PRESSED) set_state(PART:"base", "pressed", 0.0);
+            else if (m & BT_HOVER) set_state(PART:"base", "hover", 0.0);
+            else set_state(PART:"base", "default", 0.0);
+         }
+         new depth = ((m & BT_BACKGROUND) || disabled) ? 0 : ((m & BT_PRESSED) ? 1 : 2);
+         set_state(PART:"shade", (depth == 2) ? "default" : "hidden", 0.0);
+         set_state(PART:"rim", (depth > 0) ? "default" : "hidden", 0.0);
+         set_state(PART:"highlight", (depth == 2) ? "default" : "hidden", 0.0);
+         set_state(PART:"icon_clip", disabled ? "disabled" : "default", 0.0);
+         set_state(PART:"event", disabled ? "disabled" : "default", 0.0);
+         if (content == (BT_ICON | BT_LABEL)) set_state(PART:"efl.content", "visible", 0.0);
+         else if (content == BT_ICON) set_state(PART:"efl.content", "icononly", 0.0);
+         else set_state(PART:"efl.content", "default", 0.0);
+         if (!(m & BT_LABEL)) set_state(PART:"efl.text", "default", 0.0);
+         else if (disabled) set_state(PART:"efl.text", (m & BT_ICON) ? "disabled_icon" : "disabled", 0.0);
+         else set_state(PART:"efl.text", (m & BT_ICON) ? "icon" : "visible", 0.0);
+      }
+      public flag(f, on) {
+         new m = get_int(btmode);
+         if (on) m = m | f; else m = m & ~f;
+         if (m != get_int(btmode)) { set_int(btmode, m); update(); }
+      }
+   }
+   parts {
+      image { "shade"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "base";
+            rel1.offset: 0 1;
+            rel2.offset: -1 0;
+            ROUNDED("/shadow/normal/button")
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      image { "base"; nomouse;
+         scale: 1;
+         desc { "default";
+            min: 30 30;
+            rel2.offset: -1 -2;
+            ROUNDED("/bg/normal/button")
+         }
+         desc { "hover"; inherit;
+            color_class: "/bg/hover/button";
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/button";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/bg/disabled/button";
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      image { "rim"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "base";
+            OUTLINE6("/border/normal/button")
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "hl_clip"; nomouse;
+         desc { "default";
+            rel.to: "base";
+            rel2.relative: 1.0 0.0;
+            rel2.offset: -1 5;
+         }
+      }
+      image { "highlight"; nomouse;
+         scale: 1;
+         clip_to: "hl_clip";
+         desc { "default";
+            rel.to: "base";
+            rel1.offset: 1 1;
+            rel2.offset: -2 -2;
+            OUTLINE6("/highlight/normal/button")
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "efl.background"; nomouse; required;
+         desc { "default";
+            rel.to: "base";
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      rect { "icon_clip";
+         desc { "default";
+            color: 255 255 255 255;
+         }
+         desc { "disabled"; inherit;
+            color: 255 255 255 96;
+         }
+      }
+      swallow { "efl.content"; nomouse; required;
+         clip_to: "icon_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 0.0 0.5;
+            rel1.offset: 10 6;
+            rel2.relative: 0.0 1.0;
+            rel2.offset: 10 -7;
+            visible: 0;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            aspect: 1.0 1.0;
+            min: 16 16;
+            visible: 1;
+         }
+         desc { "icononly"; inherit;
+            fixed: 0 0;
+            align: 0.5 0.5;
+            rel1.offset: 6 6;
+            rel2.relative: 1.0 1.0;
+            rel2.offset: -7 -7;
+            min: 16 16;
+            visible: 1;
+         }
+      }
+      text { "efl.text"; nomouse; required;
+         scale: 1;
+         desc { "default";
+            color_class: "/fg/normal/button";
+            rel1.offset: 12 6;
+            rel2.offset: -13 -7;
+            text { font: FN; size: FONT_SIZE; align: 0.5 0.5; min: 0 0; }
+            visible: 0;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            text.min: 1 1;
+            text.ellipsis: -1;
+            visible: 1;
+         }
+         desc { "icon"; inherit: "visible";
+            rel1.relative: 1.0 0.0;
+            rel1.to_x: "efl.content";
+            rel1.offset: 6 6;
+         }
+         desc { "disabled"; inherit: "visible";
+            color_class: "/fg/disabled/button";
+         }
+         desc { "disabled_icon"; inherit: "icon";
+            color_class: "/fg/disabled/button";
+         }
+      }
+      rect { "event";
+         ignore_flags: ON_HOLD;
+         desc { "default";
+            color: 0 0 0 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 0;
+         }
+      }
+   }
+   programs {
+      CLICKABLE("event")
+      program { signal: "mouse,down,1"; source: "event"; script { flag(BT_PRESSED, 1); } }
+      program { signal: "mouse,up,1"; source: "event"; script { flag(BT_PRESSED, 0); } }
+      program { signal: "mouse,in"; source: "event"; script { flag(BT_HOVER, 1); } }
+      program { signal: "mouse,out"; source: "event"; script { flag(BT_HOVER, 0); } }
+      program { signal: "efl,state,animation,activated"; source: "efl";
+         action: STATE_SET "pressed" 0.0;
+         target: "base";
+         after: "activated_end";
+      }
+      program { name: "activated_end";
+         in: 0.2 0.0;
+         script { update(); }
+      }
+      program { signal: "efl,text,set"; source: "efl"; script { flag(BT_LABEL, 1); } }
+      program { signal: "efl,text,unset"; source: "efl"; script { flag(BT_LABEL, 0); } }
+      program { signal: "efl,content,set"; source: "efl"; script { flag(BT_ICON, 1); } }
+      program { signal: "efl,content,unset"; source: "efl"; script { flag(BT_ICON, 0); } }
+      program { signal: "efl,state,background,set"; source: "efl"; script { flag(BT_BACKGROUND, 1); } }
+      program { signal: "efl,state,background,unset"; source: "efl"; script { flag(BT_BACKGROUND, 0); } }
+      program { signal: "efl,state,disabled"; source: "efl"; script { flag(BT_DISABLED, 1); } }
+      program { signal: "efl,state,enabled"; source: "efl"; script { flag(BT_DISABLED, 0); } }
+   }
+}
+
+group { "efl/button:anchor";
+   data.item: "version" "123";
+   images.image: "rounded-6.png" COMP;
+   script {
+      public btmode;
+      public update() {
+         new m = get_int(btmode);
+         new disabled = m & BT_DISABLED;
+         new content = m & (BT_ICON | BT_LABEL);
+         if (m & BT_BACKGROUND) {
+            set_state(PART:"base", "hidden", 0.0);
+            set_state(PART:"efl.background", "visible", 0.0);
+         } else {
+            set_state(PART:"efl.background", "default", 0.0);
+            if (disabled) set_state(PART:"base", "disabled", 0.0);
+            else if (m & BT_PRESSED) set_state(PART:"base", "pressed", 0.0);
+            else if (m & BT_HOVER) set_state(PART:"base", "hover", 0.0);
+            else set_state(PART:"base", "default", 0.0);
+         }
+         set_state(PART:"icon_clip", disabled ? "disabled" : "default", 0.0);
+         set_state(PART:"event", disabled ? "disabled" : "default", 0.0);
+         if (content == (BT_ICON | BT_LABEL)) set_state(PART:"efl.content", "visible", 0.0);
+         else if (content == BT_ICON) set_state(PART:"efl.content", "icononly", 0.0);
+         else set_state(PART:"efl.content", "default", 0.0);
+         if (!(m & BT_LABEL)) set_state(PART:"efl.text", "default", 0.0);
+         else if (disabled) set_state(PART:"efl.text", (m & BT_ICON) ? "disabled_icon" : "disabled", 0.0);
+         else set_state(PART:"efl.text", (m & BT_ICON) ? "icon" : "visible", 0.0);
+      }
+      public flag(f, on) {
+         new m = get_int(btmode);
+         if (on) m = m | f; else m = m & ~f;
+         if (m != get_int(btmode)) { set_int(btmode, m); update(); }
+      }
+   }
+   parts {
+      image { "base"; nomouse;
+         scale: 1;
+         desc { "default";
+            min: 30 30;
+            ROUNDED("/bg/normal/button/flat")
+         }
+         desc { "hover"; inherit;
+            color_class: "/bg/hover/button/flat";
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/button/flat";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/bg/disabled/button/flat";
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "efl.background"; nomouse; required;
+         desc { "default";
+            rel.to: "base";
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      rect { "icon_clip";
+         desc { "default";
+            color: 255 255 255 255;
+         }
+         desc { "disabled"; inherit;
+            color: 255 255 255 96;
+         }
+      }
+      swallow { "efl.content"; nomouse; required;
+         clip_to: "icon_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 0.0 0.5;
+            rel1.offset: 10 6;
+            rel2.relative: 0.0 1.0;
+            rel2.offset: 10 -7;
+            visible: 0;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            aspect: 1.0 1.0;
+            min: 16 16;
+            visible: 1;
+         }
+         desc { "icononly"; inherit;
+            fixed: 0 0;
+            align: 0.5 0.5;
+            rel1.offset: 6 6;
+            rel2.relative: 1.0 1.0;
+            rel2.offset: -7 -7;
+            min: 16 16;
+            visible: 1;
+         }
+      }
+      text { "efl.text"; nomouse; required;
+         scale: 1;
+         desc { "default";
+            color_class: "/fg/normal/button";
+            rel1.offset: 12 6;
+            rel2.offset: -13 -7;
+            text { font: FN; size: FONT_SIZE; align: 0.5 0.5; min: 0 0; }
+            visible: 0;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            text.min: 1 1;
+            text.ellipsis: -1;
+            visible: 1;
+         }
+         desc { "icon"; inherit: "visible";
+            rel1.relative: 1.0 0.0;
+            rel1.to_x: "efl.content";
+            rel1.offset: 6 6;
+         }
+         desc { "disabled"; inherit: "visible";
+            color_class: "/fg/disabled/button";
+         }
+         desc { "disabled_icon"; inherit: "icon";
+            color_class: "/fg/disabled/button";
+         }
+      }
+      rect { "event";
+         ignore_flags: ON_HOLD;
+         desc { "default";
+            color: 0 0 0 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 0;
+         }
+      }
+   }
+   programs {
+      CLICKABLE("event")
+      program { signal: "mouse,down,1"; source: "event"; script { flag(BT_PRESSED, 1); } }
+      program { signal: "mouse,up,1"; source: "event"; script { flag(BT_PRESSED, 0); } }
+      program { signal: "mouse,in"; source: "event"; script { flag(BT_HOVER, 1); } }
+      program { signal: "mouse,out"; source: "event"; script { flag(BT_HOVER, 0); } }
+      program { signal: "efl,state,animation,activated"; source: "efl";
+         action: STATE_SET "pressed" 0.0;
+         target: "base";
+         after: "activated_end";
+      }
+      program { name: "activated_end";
+         in: 0.2 0.0;
+         script { update(); }
+      }
+      program { signal: "efl,text,set"; source: "efl"; script { flag(BT_LABEL, 1); } }
+      program { signal: "efl,text,unset"; source: "efl"; script { flag(BT_LABEL, 0); } }
+      program { signal: "efl,content,set"; source: "efl"; script { flag(BT_ICON, 1); } }
+      program { signal: "efl,content,unset"; source: "efl"; script { flag(BT_ICON, 0); } }
+      program { signal: "efl,state,background,set"; source: "efl"; script { flag(BT_BACKGROUND, 1); } }
+      program { signal: "efl,state,background,unset"; source: "efl"; script { flag(BT_BACKGROUND, 0); } }
+      program { signal: "efl,state,disabled"; source: "efl"; script { flag(BT_DISABLED, 1); } }
+      program { signal: "efl,state,enabled"; source: "efl"; script { flag(BT_DISABLED, 0); } }
+   }
+}

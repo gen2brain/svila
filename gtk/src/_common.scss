@@ -1,0 +1,88 @@
+$radius: 6px;
+$card-radius: 8px;
+$ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+$transition: all 150ms $ease;
+
+@mixin button($bg: $button, $hover: $button-hover, $active: $button-pressed) {
+  min-height: 22px;
+  min-width: 16px;
+  padding: 3px 10px;
+  border: 1px solid $button-border;
+  border-radius: $radius;
+  background-color: $bg;
+  background-image: none;
+  color: $text;
+  box-shadow: 0 1px $button-shade, inset 0 1px $button-highlight;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+  transition: $transition;
+
+  &:hover { background-color: $hover; }
+  &:active { background-color: $active; box-shadow: none; transition: none; }
+  &:checked { background-color: $button-on; }
+  &:checked:hover { background-color: $button-on-hover; }
+  &:checked:active { background-color: $button-pressed; box-shadow: none; }
+  &:disabled { border-color: transparent; background-color: $button-disabled; color: $fg-dim; box-shadow: none; }
+  &:disabled:checked { background-color: $button-disabled-on; }
+}
+
+@mixin flat-button {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  &:hover { background-color: $flat-hover; }
+  &:active, &:checked { background-color: $flat-pressed; }
+  &:disabled { background-color: transparent; }
+}
+
+@mixin accent-button($bg, $shade) {
+  border-color: transparent;
+  background-color: $bg;
+  color: $accent-fg;
+  box-shadow: 0 1px $shade;
+  &:hover { background-color: mix(#ffffff, $bg, 10%); }
+  &:active, &:checked { background-color: mix(#000000, $bg, 10%); box-shadow: none; }
+  &:disabled { background-color: mix($bg, $window, 45%); color: rgba($accent-fg, 0.6); box-shadow: none; }
+}
+
+@mixin field($focus-sel: "&:focus") {
+  min-height: 22px;
+  padding: 3px 8px;
+  border: 1px solid $field-border;
+  border-radius: $radius;
+  background-color: $base;
+  color: $text;
+  caret-color: $text;
+  box-shadow: none;
+  transition: border-color 150ms $ease;
+
+  &:hover { border-color: $field-border-hover; }
+  #{$focus-sel} { border-color: $accent; box-shadow: inset 0 0 0 1px $accent; }
+  &:disabled { border-color: $field-border-disabled; background-color: $window; color: $disabled-view-text; }
+}
+
+@mixin focus-ring($r: $radius) {
+  outline-color: $focus-ring;
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: 1px;
+}
+
+@mixin indicator($r) {
+  min-width: 14px;
+  min-height: 14px;
+  border: 1px solid $indicator-border;
+  border-radius: $r;
+  background-color: $base;
+  background-image: none;
+  color: $accent-fg;
+  -gtk-icon-source: none;
+  transition: $transition;
+
+  &:hover { border-color: $indicator-border-hover; }
+  &:active { background-color: $indicator-pressed; }
+  &:checked, &:indeterminate { border-color: $accent; background-color: $accent; }
+  &:checked:hover, &:indeterminate:hover { border-color: $selected-hover; background-color: $selected-hover; }
+  &:disabled { border-color: $field-border-disabled; background-color: $window; }
+  &:disabled:checked, &:disabled:indeterminate { border-color: $accent-disabled; background-color: $accent-disabled; }
+}

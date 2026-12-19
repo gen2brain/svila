@@ -1,0 +1,107 @@
+#define FN "Sans"
+#define FNBD "Sans:style=Bold"
+#define FONT_SIZE 10
+#define ROUNDED(CC) \
+   image { normal: "rounded-6.png"; border: 13 13 13 13; border_scale_by: 0.5; border_scale: 1; } \
+   color_class: CC;
+#define ROUNDED8(CC) \
+   image { normal: "rounded-8.png"; border: 17 17 17 17; border_scale_by: 0.5; border_scale: 1; } \
+   color_class: CC;
+#define OUTLINE8(CC) \
+   image { normal: "outline-8.png"; border: 17 17 17 17; border_scale_by: 0.5; border_scale: 1; middle: 0; } \
+   color_class: CC;
+#define OUTLINE6(CC) \
+   image { normal: "outline-6.png"; border: 13 13 13 13; border_scale_by: 0.5; border_scale: 1; middle: 0; } \
+   color_class: CC;
+#define RING6(CC) \
+   image { normal: "ring-6.png"; border: 13 13 13 13; border_scale_by: 0.5; border_scale: 1; middle: 0; } \
+   color_class: CC;
+#define PILL(CC) \
+   image { normal: "pill.png"; border: 8 8 8 8; border_scale_by: 0.25; border_scale: 1; } \
+   color_class: CC;
+#define CLICKABLE(PART) \
+   program { signal: "mouse,down,1"; source: PART; action: SIGNAL_EMIT "efl,action,press" "efl"; } \
+   program { signal: "mouse,down,1,*"; source: PART; action: SIGNAL_EMIT "efl,action,press" "efl"; } \
+   program { signal: "mouse,up,1"; source: PART; action: SIGNAL_EMIT "efl,action,unpress" "efl"; } \
+   program { signal: "mouse,pressed,out"; source: PART; action: SIGNAL_EMIT "efl,action,mouse_out" "efl"; }
+#define BT_ICON 1
+#define BT_LABEL 2
+#define BT_DISABLED 4
+#define BT_PRESSED 8
+#define BT_HOVER 16
+#define BT_BACKGROUND 32
+#define CK_ON 64
+#define CK_HOVER 128
+#define CK_PRESSED 256
+#define SL_INVERTED 512
+#define TB_SELECTED 1024
+#define RW_SELECTED 2048
+#define RW_ODD 4096
+#define RW_EXPANDED 8192
+#define RW_FLIP 16384
+#define SHADOW8(CC) image.normal: "shadow-8.png"; image.border: 32 32 32 32; image.border_scale_by: 0.5; image.border_scale: 1; image.middle: 1; color_class: CC;
+#define BD_BORDERLESS 1
+#define BD_MAXIMIZED 2
+#define BD_UNRESIZABLE 4
+#define BD_SHADOW 8
+#define BD_MENU 16
+#define BD_FOCUSED 32
+#define CL_SEL 1
+#define CL_TODAY 2
+#define CL_DIS 4
+#define CL_HOVER 8
+#define CL_FOCUS 16
+#define RW_ICON 32768
+#define RW_END 65536
+
+#define WHEEL_IMAGES \
+   images.image: "spin-track.png" COMP; \
+   images.image: "spin-arc-00.png" COMP; \
+   images.image: "spin-arc-01.png" COMP; \
+   images.image: "spin-arc-02.png" COMP; \
+   images.image: "spin-arc-03.png" COMP; \
+   images.image: "spin-arc-04.png" COMP; \
+   images.image: "spin-arc-05.png" COMP; \
+   images.image: "spin-arc-06.png" COMP; \
+   images.image: "spin-arc-07.png" COMP; \
+   images.image: "spin-arc-08.png" COMP; \
+   images.image: "spin-arc-09.png" COMP; \
+   images.image: "spin-arc-10.png" COMP; \
+   images.image: "spin-arc-11.png" COMP; \
+   images.image: "spin-arc-12.png" COMP; \
+   images.image: "spin-arc-13.png" COMP; \
+   images.image: "spin-arc-14.png" COMP; \
+   images.image: "spin-arc-15.png" COMP; \
+   images.image: "spin-arc-16.png" COMP; \
+   images.image: "spin-arc-17.png" COMP; \
+   images.image: "spin-arc-18.png" COMP; \
+   images.image: "spin-arc-19.png" COMP; \
+   images.image: "spin-arc-20.png" COMP; \
+   images.image: "spin-arc-21.png" COMP; \
+   images.image: "spin-arc-22.png" COMP; \
+   images.image: "spin-arc-23.png" COMP;
+
+#define WHEEL_TWEENS \
+            image.tween: "spin-arc-01.png"; \
+            image.tween: "spin-arc-02.png"; \
+            image.tween: "spin-arc-03.png"; \
+            image.tween: "spin-arc-04.png"; \
+            image.tween: "spin-arc-05.png"; \
+            image.tween: "spin-arc-06.png"; \
+            image.tween: "spin-arc-07.png"; \
+            image.tween: "spin-arc-08.png"; \
+            image.tween: "spin-arc-09.png"; \
+            image.tween: "spin-arc-10.png"; \
+            image.tween: "spin-arc-11.png"; \
+            image.tween: "spin-arc-12.png"; \
+            image.tween: "spin-arc-13.png"; \
+            image.tween: "spin-arc-14.png"; \
+            image.tween: "spin-arc-15.png"; \
+            image.tween: "spin-arc-16.png"; \
+            image.tween: "spin-arc-17.png"; \
+            image.tween: "spin-arc-18.png"; \
+            image.tween: "spin-arc-19.png"; \
+            image.tween: "spin-arc-20.png"; \
+            image.tween: "spin-arc-21.png"; \
+            image.tween: "spin-arc-22.png"; \
+            image.tween: "spin-arc-23.png";

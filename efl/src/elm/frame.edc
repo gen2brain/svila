@@ -1,0 +1,179 @@
+group { "elm/frame/base/default";
+   data.item: "version" "119";
+   images.image: "rounded-8.png" COMP;
+   images.image: "outline-8.png" COMP;
+   parts {
+      text { "elm.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel2.relative: 1.0 0.0;
+            rel1.offset: 4 0;
+            rel2.offset: -5 0;
+            align: 0.0 0.0;
+            fixed: 0 1;
+            color_class: "/fg/normal/frame/title";
+            text { font: FNBD; size: FONT_SIZE; align: 0.0 0.0; min: 0 1; }
+            offscale;
+         }
+      }
+      image { "card"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.to_y: "elm.text";
+            rel1.relative: 0.0 1.0;
+            rel1.offset: 0 1;
+            offscale;
+            ROUNDED8("/bg/normal/frame")
+         }
+      }
+      image { "border"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "card";
+            OUTLINE8("/border/normal/frame")
+         }
+      }
+      rect { "clip";
+         desc { "default";
+            rel.to: "card";
+         }
+      }
+      swallow { "elm.swallow.content";
+         clip_to: "clip";
+         scale: 1;
+         desc { "default";
+            align: 0.0 1.0;
+            rel.to: "card";
+            rel1.offset: 6 6;
+            rel2.offset: -7 -7;
+            offscale;
+         }
+         desc { "collapsed"; inherit;
+            minmul: 1.0 0.0;
+            rel1.offset: 6 0;
+            rel2.offset: -7 -1;
+         }
+      }
+      rect { "event"; ignore_flags: ON_HOLD;
+         desc { "default";
+            color: 0 0 0 0;
+            rel.to_y: "elm.text";
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,up,1"; source: "event";
+         action: SIGNAL_EMIT "elm,action,click" "elm";
+      }
+      program { name: "collapse";
+         action: STATE_SET "collapsed" 0.0;
+         target: "elm.swallow.content";
+         transition: ACCELERATE 0.2;
+         after: "anim_done";
+      }
+      program { name: "expand";
+         action: STATE_SET "default" 0.0;
+         target: "elm.swallow.content";
+         transition: DECELERATE 0.2;
+         after: "anim_done";
+      }
+      program { name: "anim_done";
+         action: SIGNAL_EMIT "elm,anim,done" "elm";
+      }
+      program { signal: "elm,action,toggle"; source: "elm";
+         script {
+            new st[31];
+            new Float:vl;
+            get_state(PART:"elm.swallow.content", st, 30, vl);
+            if (!strcmp(st, "default")) run_program(PROGRAM:"collapse");
+            else run_program(PROGRAM:"expand");
+         }
+      }
+      program { signal: "elm,action,switch"; source: "elm";
+         script {
+            new st[31];
+            new Float:vl;
+            get_state(PART:"elm.swallow.content", st, 30, vl);
+            if (!strcmp(st, "default")) set_state(PART:"elm.swallow.content", "collapsed", 0.0);
+            else set_state(PART:"elm.swallow.content", "default", 0.0);
+         }
+      }
+   }
+}
+
+group { "elm/frame/base/outline";
+   data.item: "version" "119";
+   images.image: "rounded-8.png" COMP;
+   images.image: "outline-8.png" COMP;
+   parts {
+      image { "card"; nomouse;
+         scale: 1;
+         desc { "default";
+            ROUNDED8("/bg/normal/frame")
+         }
+      }
+      image { "border"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "card";
+            OUTLINE8("/border/normal/frame")
+         }
+      }
+      rect { "clip";
+         desc { "default";
+            rel.to: "card";
+         }
+      }
+      swallow { "elm.swallow.content";
+         clip_to: "clip";
+         scale: 1;
+         desc { "default";
+            align: 0.0 1.0;
+            rel.to: "card";
+            rel1.offset: 6 6;
+            rel2.offset: -7 -7;
+            offscale;
+         }
+         desc { "collapsed"; inherit;
+            minmul: 1.0 0.0;
+            rel1.offset: 6 0;
+            rel2.offset: -7 -1;
+         }
+      }
+   }
+   programs {
+      program { name: "collapse";
+         action: STATE_SET "collapsed" 0.0;
+         target: "elm.swallow.content";
+         transition: ACCELERATE 0.2;
+         after: "anim_done";
+      }
+      program { name: "expand";
+         action: STATE_SET "default" 0.0;
+         target: "elm.swallow.content";
+         transition: DECELERATE 0.2;
+         after: "anim_done";
+      }
+      program { name: "anim_done";
+         action: SIGNAL_EMIT "elm,anim,done" "elm";
+      }
+      program { signal: "elm,action,toggle"; source: "elm";
+         script {
+            new st[31];
+            new Float:vl;
+            get_state(PART:"elm.swallow.content", st, 30, vl);
+            if (!strcmp(st, "default")) run_program(PROGRAM:"collapse");
+            else run_program(PROGRAM:"expand");
+         }
+      }
+      program { signal: "elm,action,switch"; source: "elm";
+         script {
+            new st[31];
+            new Float:vl;
+            get_state(PART:"elm.swallow.content", st, 30, vl);
+            if (!strcmp(st, "default")) set_state(PART:"elm.swallow.content", "collapsed", 0.0);
+            else set_state(PART:"elm.swallow.content", "default", 0.0);
+         }
+      }
+   }
+}

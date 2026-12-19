@@ -1,0 +1,1071 @@
+group { "elm/entry/selection/default";
+   parts {
+      rect { "base";
+         desc { "default";
+            color_class: "/bg/normal/entry/selection";
+         }
+      }
+   }
+}
+
+group { name: "elm/entry/base/default";
+   styles {
+      style { name: "svila_entry";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/normal/entry/text text_class=entry_text wrap=word";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+      style { name: "svila_entry_dis";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/disabled/entry/text text_class=entry_text wrap=word";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+      style { name: "svila_entry_guide";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/normal/entry/text/guide text_class=entry_text wrap=word ellipsis=0.0";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+      style { name: "svila_entry_mixed";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/normal/entry/text text_class=entry_text wrap=mixed";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+      style { name: "svila_entry_mixed_dis";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/disabled/entry/text text_class=entry_text wrap=mixed";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+      style { name: "svila_entry_char";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/normal/entry/text text_class=entry_text wrap=char";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+      style { name: "svila_entry_char_dis";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/disabled/entry/text text_class=entry_text wrap=char";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+      style { name: "svila_entry_nowrap";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/normal/entry/text text_class=entry_text ";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+      style { name: "svila_entry_nowrap_dis";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/disabled/entry/text text_class=entry_text ";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+      style { name: "svila_entry_single";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/normal/entry/text text_class=entry_text wrap=none";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+      style { name: "svila_entry_single_dis";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/disabled/entry/text text_class=entry_text wrap=none";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+      style { name: "svila_entry_single_guide";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/normal/entry/text/guide text_class=entry_text wrap=none ellipsis=0.0";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+      style { name: "svila_entry_spinner";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/normal/entry/text text_class=entry_text wrap=none align=center";
+         tag: "br" "\n";
+         tag: "ps" "ps";
+         tag: "tab" "\t";
+         tag: "b" "+ font_weight=Bold";
+         tag: "em" "+ font_style=Oblique";
+         tag: "hilight" "+ font_weight=Bold";
+         tag: "link" "+ color=cc:/fg/normal/entry/anchor underline=on underline_color=cc:/fg/normal/entry/anchor";
+         tag: "a" "+ color=cc:/fg/normal/entry/anchor";
+         tag: "code" "+ font=Mono";
+         tag: "preedit" "+ underline=on underline_color=cc:/fg/normal/entry/text";
+         tag: "preedit_sel" "+ backing=on backing_color=cc:/bg/selected/entry/preedit color=cc:/fg/selected/entry/preedit";
+      }
+   }
+   parts {
+      swallow { "elm.swallow.background";
+         desc { "default"; }
+      }
+      textblock { "elm.guide"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.text";
+            text.style: "svila_entry_guide";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      textblock { "elm.text";
+         scale: 1;
+         entry_mode: EDITABLE;
+         select_mode: DEFAULT;
+         cursor_mode: BEFORE;
+         multiline: 1;
+         source: "elm/entry/selection/default";
+         source4: "elm/entry/cursor/default";
+         source6: "elm/entry/anchor/default";
+         desc { "default";
+            fixed: 0 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            text.style: "svila_entry";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_entry_dis";
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,guide,disabled"; source: "elm";
+         action: STATE_SET "hidden" 0.0;
+         target: "elm.guide";
+      }
+      program { signal: "elm,guide,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.guide";
+      }
+   }
+}
+
+group { name: "elm/entry/base-mixedwrap/default";
+   parts {
+      swallow { "elm.swallow.background";
+         desc { "default"; }
+      }
+      textblock { "elm.guide"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.text";
+            text.style: "svila_entry_guide";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      textblock { "elm.text";
+         scale: 1;
+         entry_mode: EDITABLE;
+         select_mode: DEFAULT;
+         cursor_mode: BEFORE;
+         multiline: 1;
+         source: "elm/entry/selection/default";
+         source4: "elm/entry/cursor/default";
+         source6: "elm/entry/anchor/default";
+         desc { "default";
+            fixed: 1 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            text.style: "svila_entry_mixed";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_entry_mixed_dis";
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,guide,disabled"; source: "elm";
+         action: STATE_SET "hidden" 0.0;
+         target: "elm.guide";
+      }
+      program { signal: "elm,guide,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.guide";
+      }
+   }
+}
+
+group { name: "elm/entry/base-charwrap/default";
+   parts {
+      swallow { "elm.swallow.background";
+         desc { "default"; }
+      }
+      textblock { "elm.guide"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.text";
+            text.style: "svila_entry_guide";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      textblock { "elm.text";
+         scale: 1;
+         entry_mode: EDITABLE;
+         select_mode: DEFAULT;
+         cursor_mode: BEFORE;
+         multiline: 1;
+         source: "elm/entry/selection/default";
+         source4: "elm/entry/cursor/default";
+         source6: "elm/entry/anchor/default";
+         desc { "default";
+            fixed: 1 1;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            text.style: "svila_entry_char";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_entry_char_dis";
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,guide,disabled"; source: "elm";
+         action: STATE_SET "hidden" 0.0;
+         target: "elm.guide";
+      }
+      program { signal: "elm,guide,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.guide";
+      }
+   }
+}
+
+group { name: "elm/entry/base-nowrap/default";
+   parts {
+      swallow { "elm.swallow.background";
+         desc { "default"; }
+      }
+      textblock { "elm.guide"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.text";
+            text.style: "svila_entry_guide";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      textblock { "elm.text";
+         scale: 1;
+         entry_mode: EDITABLE;
+         select_mode: DEFAULT;
+         cursor_mode: BEFORE;
+         multiline: 1;
+         source: "elm/entry/selection/default";
+         source4: "elm/entry/cursor/default";
+         source6: "elm/entry/anchor/default";
+         desc { "default";
+            fixed: 0 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            text.style: "svila_entry_nowrap";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.0 0.0;
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_entry_nowrap_dis";
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,guide,disabled"; source: "elm";
+         action: STATE_SET "hidden" 0.0;
+         target: "elm.guide";
+      }
+      program { signal: "elm,guide,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.guide";
+      }
+   }
+}
+
+group { name: "elm/entry/base-single/default";
+   alias: "elm/entry/base-single/combobox_vertical/default";
+   alias: "elm/entry/base-single/combobox_vertical/entry";
+   parts {
+      swallow { "elm.swallow.background";
+         desc { "default"; }
+      }
+      textblock { "elm.guide"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.text";
+            text.style: "svila_entry_single_guide";
+            text.min: 0 1;
+            text.align: 0.0 0.5;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      textblock { "elm.text";
+         scale: 1;
+         entry_mode: EDITABLE;
+         select_mode: DEFAULT;
+         cursor_mode: BEFORE;
+         multiline: 0;
+         source: "elm/entry/selection/default";
+         source4: "elm/entry/cursor/default";
+         source6: "elm/entry/anchor/default";
+         desc { "default";
+            fixed: 0 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            text.style: "svila_entry_single";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.max: 0 0;
+            text.align: 0.0 0.5;
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_entry_single_dis";
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,guide,disabled"; source: "elm";
+         action: STATE_SET "hidden" 0.0;
+         target: "elm.guide";
+      }
+      program { signal: "elm,guide,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.guide";
+      }
+   }
+}
+
+group { name: "elm/entry/base-single/spinner/default";
+   alias: "elm/entry/base-single/spinner/vertical";
+   parts {
+      swallow { "elm.swallow.background";
+         desc { "default"; }
+      }
+      textblock { "elm.guide"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.text";
+            text.style: "svila_entry_single_guide";
+            text.min: 0 1;
+            text.align: 0.0 0.5;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      textblock { "elm.text";
+         scale: 1;
+         entry_mode: EDITABLE;
+         select_mode: DEFAULT;
+         cursor_mode: BEFORE;
+         multiline: 0;
+         source: "elm/entry/selection/default";
+         source4: "elm/entry/cursor/default";
+         source6: "elm/entry/anchor/default";
+         desc { "default";
+            fixed: 0 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            text.style: "svila_entry_spinner";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.max: 0 0;
+            text.align: 0.0 0.5;
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_entry_single_dis";
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,guide,disabled"; source: "elm";
+         action: STATE_SET "hidden" 0.0;
+         target: "elm.guide";
+      }
+      program { signal: "elm,guide,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.guide";
+      }
+   }
+}
+
+group { name: "elm/entry/base-single-noedit/default";
+   parts {
+      swallow { "elm.swallow.background";
+         desc { "default"; }
+      }
+      textblock { "elm.guide"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.text";
+            text.style: "svila_entry_single_guide";
+            text.min: 0 1;
+            text.align: 0.0 0.5;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      textblock { "elm.text";
+         scale: 1;
+         entry_mode: PLAIN;
+         select_mode: DEFAULT;
+         cursor_mode: BEFORE;
+         multiline: 0;
+         source: "elm/entry/selection/default";
+         source4: "";
+         source6: "elm/entry/anchor/default";
+         desc { "default";
+            fixed: 0 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            text.style: "svila_entry_single";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.max: 0 0;
+            text.align: 0.0 0.5;
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_entry_single_dis";
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,guide,disabled"; source: "elm";
+         action: STATE_SET "hidden" 0.0;
+         target: "elm.guide";
+      }
+      program { signal: "elm,guide,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.guide";
+      }
+   }
+}
+
+group { name: "elm/entry/base-noedit/default";
+   parts {
+      swallow { "elm.swallow.background";
+         desc { "default"; }
+      }
+      textblock { "elm.guide"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.text";
+            text.style: "svila_entry_guide";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      textblock { "elm.text";
+         scale: 1;
+         entry_mode: PLAIN;
+         select_mode: DEFAULT;
+         cursor_mode: BEFORE;
+         multiline: 1;
+         source: "elm/entry/selection/default";
+         source4: "";
+         source6: "elm/entry/anchor/default";
+         desc { "default";
+            fixed: 1 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            text.style: "svila_entry";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_entry_dis";
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,guide,disabled"; source: "elm";
+         action: STATE_SET "hidden" 0.0;
+         target: "elm.guide";
+      }
+      program { signal: "elm,guide,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.guide";
+      }
+   }
+}
+
+group { name: "elm/entry/base-noedit-mixedwrap/default";
+   parts {
+      swallow { "elm.swallow.background";
+         desc { "default"; }
+      }
+      textblock { "elm.guide"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.text";
+            text.style: "svila_entry_guide";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      textblock { "elm.text";
+         scale: 1;
+         entry_mode: PLAIN;
+         select_mode: DEFAULT;
+         cursor_mode: BEFORE;
+         multiline: 1;
+         source: "elm/entry/selection/default";
+         source4: "";
+         source6: "elm/entry/anchor/default";
+         desc { "default";
+            fixed: 1 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            text.style: "svila_entry_mixed";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_entry_mixed_dis";
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,guide,disabled"; source: "elm";
+         action: STATE_SET "hidden" 0.0;
+         target: "elm.guide";
+      }
+      program { signal: "elm,guide,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.guide";
+      }
+   }
+}
+
+group { name: "elm/entry/base-noedit-charwrap/default";
+   parts {
+      swallow { "elm.swallow.background";
+         desc { "default"; }
+      }
+      textblock { "elm.guide"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.text";
+            text.style: "svila_entry_guide";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      textblock { "elm.text";
+         scale: 1;
+         entry_mode: PLAIN;
+         select_mode: DEFAULT;
+         cursor_mode: BEFORE;
+         multiline: 1;
+         source: "elm/entry/selection/default";
+         source4: "";
+         source6: "elm/entry/anchor/default";
+         desc { "default";
+            fixed: 1 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            text.style: "svila_entry_char";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_entry_char_dis";
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,guide,disabled"; source: "elm";
+         action: STATE_SET "hidden" 0.0;
+         target: "elm.guide";
+      }
+      program { signal: "elm,guide,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.guide";
+      }
+   }
+}
+
+group { name: "elm/entry/base-nowrap-noedit/default";
+   parts {
+      swallow { "elm.swallow.background";
+         desc { "default"; }
+      }
+      textblock { "elm.guide"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.text";
+            text.style: "svila_entry_guide";
+            text.min: 0 1;
+            text.align: 0.0 0.0;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      textblock { "elm.text";
+         scale: 1;
+         entry_mode: PLAIN;
+         select_mode: DEFAULT;
+         cursor_mode: BEFORE;
+         multiline: 1;
+         source: "elm/entry/selection/default";
+         source4: "";
+         source6: "elm/entry/anchor/default";
+         desc { "default";
+            fixed: 0 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            text.style: "svila_entry";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.0 0.0;
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_entry_dis";
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,guide,disabled"; source: "elm";
+         action: STATE_SET "hidden" 0.0;
+         target: "elm.guide";
+      }
+      program { signal: "elm,guide,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.guide";
+      }
+   }
+}
+
+group { name: "elm/entry/base-password/default";
+   parts {
+      swallow { "elm.swallow.background";
+         desc { "default"; }
+      }
+      textblock { "elm.guide"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.text";
+            text.style: "svila_entry_single_guide";
+            text.min: 0 1;
+            text.align: 0.0 0.5;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      textblock { "elm.text";
+         scale: 1;
+         entry_mode: PASSWORD;
+         select_mode: DEFAULT;
+         cursor_mode: BEFORE;
+         multiline: 0;
+         source: "elm/entry/selection/default";
+         source4: "elm/entry/cursor/default";
+         source6: "elm/entry/anchor/default";
+         desc { "default";
+            fixed: 0 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            text.style: "svila_entry_single";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.max: 0 0;
+            text.align: 0.0 0.5;
+            text.repch: "*";
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_entry_single_dis";
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.text";
+      }
+      program { signal: "elm,guide,disabled"; source: "elm";
+         action: STATE_SET "hidden" 0.0;
+         target: "elm.guide";
+      }
+      program { signal: "elm,guide,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.guide";
+      }
+   }
+}
+
+group { "elm/entry/cursor/default";
+   data.item: "version" "123";
+   min: 1 0;
+   parts {
+      rect { "cursor"; nomouse;
+         scale: 1;
+         clip_to: "clipper";
+         desc { "default";
+            min: 1 10;
+            color_class: "/fg/normal/entry/cursor";
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      rect { "clipper";
+         desc { "default";
+            rel.to: "cursor";
+            fixed: 1 1;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+   }
+   programs {
+      program { signal: "selection,changed"; source: "elm.text";
+         action: STATE_SET "hidden" 0.0;
+         target: "clipper";
+      }
+      program { signal: "selection,cleared"; source: "elm.text";
+         action: STATE_SET "default" 0.0;
+         target: "clipper";
+      }
+      program { signal: "selection,reset"; source: "elm.text";
+         action: STATE_SET "default" 0.0;
+         target: "clipper";
+      }
+      program { signal: "elm,action,focus"; source: "elm";
+         action: ACTION_STOP;
+         target: "blink_on";
+         target: "blink_off";
+         after: "blink_on";
+      }
+      program { signal: "elm,action,show,cursor"; source: "elm";
+         action: ACTION_STOP;
+         target: "blink_on";
+         target: "blink_off";
+         after: "blink_on";
+      }
+      program { signal: "elm,action,unfocus"; source: "elm";
+         action: ACTION_STOP;
+         target: "blink_on";
+         target: "blink_off";
+         after: "cursor_off";
+      }
+      program { name: "cursor_off";
+         action: STATE_SET "default" 0.0;
+         target: "cursor";
+      }
+      program { name: "blink_on";
+         action: STATE_SET "visible" 0.0;
+         target: "cursor";
+         after: "blink_off";
+      }
+      program { name: "blink_off";
+         in: 0.6 0.0;
+         action: STATE_SET "default" 0.0;
+         target: "cursor";
+         after: "blink_wait";
+      }
+      program { name: "blink_wait";
+         in: 0.6 0.0;
+         after: "blink_on";
+      }
+   }
+}
+
+
+group { name: "elm/entry/path/separator/default";
+   images.image: "arrow-r.png" COMP;
+   parts {
+      image { "icon"; nomouse;
+         scale: 1;
+         desc { "default";
+            min: 12 12;
+            max: 12 12;
+            aspect: 1.0 1.0;
+            image.normal: "arrow-r.png";
+            color_class: "/fg/normal/fileselector/pathsep";
+         }
+      }
+   }
+}

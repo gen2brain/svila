@@ -1,47 +1,32 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(svila VERSION 0.1.0 LANGUAGES CXX)
+project(svila VERSION 0.2.0 LANGUAGES NONE)
 
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_AUTOMOC ON)
+option(SVILA_QT "Build the Qt 6 style" ON)
+option(SVILA_GTK "Build the GTK 3 and GTK 4 themes" OFF)
+option(SVILA_EFL "Build the EFL themes" OFF)
 
-include(GNUInstallDirs)
-
-option(SVILA_BUILD_GALLERY "Build the svila-gallery preview program" OFF)
-if(UNIX AND NOT APPLE)
-    option(SVILA_WITH_XCB "Detect X11 compositing through xcb" ON)
-else()
-    set(SVILA_WITH_XCB OFF)
+if(NOT SVILA_QT AND NOT SVILA_GTK AND NOT SVILA_EFL)
+    message(FATAL_ERROR "Nothing to build: enable SVILA_QT, SVILA_GTK or SVILA_EFL")
 endif()
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets)
-if(SVILA_WITH_XCB)
-    find_package(PkgConfig REQUIRED)
-    pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb)
+set(SVILA_PALETTE ${CMAKE_CURRENT_SOURCE_DIR}/palette/svila.palette)
+
+function(svila_palette format output)
+    add_custom_command(
+        OUTPUT ${output}
+        COMMAND ${CMAKE_COMMAND} -DFORMAT=${format} -DINPUT=${SVILA_PALETTE} -DOUTPUT=${output}
+                -P ${PROJECT_SOURCE_DIR}/cmake/palette.cmake
+        DEPENDS ${SVILA_PALETTE} ${PROJECT_SOURCE_DIR}/cmake/palette.cmake
+        VERBATIM)
+endfunction()
+
+if(SVILA_QT)
+    add_subdirectory(qt)
 endif()
-
-set(SVILA_QT_PLUGIN_DIR "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_PLUGINS}" CACHE PATH "Qt plugin directory the style is installed into")
-
-add_library(svila MODULE
-    src/svilastyle.cpp
-    src/svilastyle.h
-    src/svilaplugin.cpp
-)
-target_link_libraries(svila PRIVATE Qt6::Widgets)
-if(SVILA_WITH_XCB)
-    target_link_libraries(svila PRIVATE PkgConfig::XCB)
-    target_compile_definitions(svila PRIVATE SVILA_HAVE_XCB=1)
+if(SVILA_GTK)
+    add_subdirectory(gtk)
 endif()
-set_target_properties(svila PROPERTIES
-    PREFIX ""
-    LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/styles
-)
-
-install(TARGETS svila LIBRARY DESTINATION ${SVILA_QT_PLUGIN_DIR}/styles)
-
-if(SVILA_BUILD_GALLERY)
-    add_executable(svila-gallery gallery/main.cpp)
-    target_link_libraries(svila-gallery PRIVATE Qt6::Widgets)
-    install(TARGETS svila-gallery RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+if(SVILA_EFL)
+    add_subdirectory(efl)
 endif()

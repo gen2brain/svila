@@ -1,0 +1,1953 @@
+group { name: "efl/border";
+   data.item: "version" "123";
+   data.item: "shadow" "1";
+   images.image: "rounded-6.png" COMP;
+   images.image: "rounded-8.png" COMP;
+   images.image: "shadow-8.png" COMP;
+   images.image: "win-close.png" COMP;
+   images.image: "win-max.png" COMP;
+   images.image: "win-min.png" COMP;
+   script {
+      public bdmode;
+      public indicator_type;
+      public indicator_enabled;
+      public update() {
+         new m = get_int(bdmode);
+         new bl = m & BD_BORDERLESS;
+         new mx = m & BD_MAXIMIZED;
+         new fixed = m & (BD_BORDERLESS | BD_MAXIMIZED | BD_UNRESIZABLE);
+         set_state(PART:"top_clip", bl ? "hidden" : (mx ? "maximized" : "default"), 0.0);
+         set_state(PART:"top", mx ? "maximized" : "default", 0.0);
+         set_state(PART:"bottom_clip", fixed ? "hidden" : "default", 0.0);
+         set_state(PART:"top_resize_clip", fixed ? "hidden" : "default", 0.0);
+         if ((m & BD_SHADOW) && !bl && !mx) {
+            set_state(PART:"shadow_base", "default", 0.0);
+            set_state(PART:"shadow", (m & BD_FOCUSED) ? "focused" : "default", 0.0);
+         } else {
+            set_state(PART:"shadow_base", "hidden", 0.0);
+            set_state(PART:"shadow", "hidden", 0.0);
+         }
+         set_state(PART:"efl.menu", (m & BD_MENU) ? "visible" : "default", 0.0);
+         set_state(PART:"efl.text.title", (m & BD_FOCUSED) ? "focused" : "default", 0.0);
+         set_state(PART:"efl.spacer.opaque", mx ? "max" : "default", 0.0);
+      }
+      public flag(f, v) {
+         new m = get_int(bdmode);
+         if (v) m = m | f; else m = m & ~f;
+         if (m != get_int(bdmode)) { set_int(bdmode, m); update(); }
+      }
+      public update_indicator() {
+         if (get_int(indicator_enabled)) {
+            new t = get_int(indicator_type);
+            if (t == 3) {
+               set_state(PART:"efl.indicator", "hidden", 0.0);
+               set_state(PART:"indicator_bg", "default", 0.0);
+            } else {
+               set_state(PART:"efl.indicator", "visible", 0.0);
+               set_state(PART:"indicator_bg", (t == 2) ? "transparent" : "default", 0.0);
+            }
+         } else {
+            set_state(PART:"efl.indicator", "default", 0.0);
+         }
+      }
+   }
+   parts {
+      spacer { "shadow_base";
+         scale: 1;
+         desc { "default";
+            rel1.offset: 18 12;
+            rel2.offset: -19 -25;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            rel1.offset: 0 0;
+            rel2.offset: -1 -1;
+         }
+      }
+      image { "shadow"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "shadow_base";
+            rel1.offset: -14 -8;
+            rel2.offset: 13 20;
+            SHADOW8("/shadow/normal/border")
+            image.border_scale_by: 1.0;
+            offscale;
+         }
+         desc { "focused"; inherit;
+            color_class: "/shadow/selected/border";
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      spacer { "efl.spacer.opaque";
+         desc { "default";
+            rel1.to: "top_clip";
+            rel2.to: "bottom_clip";
+         }
+         desc { "max"; inherit; }
+      }
+      spacer { "efl.spacer.content";
+         desc { "default";
+            rel1.to: "efl.menu";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "efl.keyboard";
+            rel2.relative: 1.0 0.0;
+         }
+      }
+      rect { "bg_clip"; nomouse;
+         desc { "default";
+            rel1.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "bottom_clip";
+         }
+      }
+      rect { "efl.rect.background";
+         clip_to: "bg_clip";
+         desc { "default";
+            rel.to: "efl.spacer.content";
+            color_class: "/bg/normal/background";
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      swallow { "efl.background";
+         clip_to: "client_clip";
+         desc { "default";
+            rel.to: "efl.spacer.content";
+         }
+      }
+      rect { "menu_bg"; nomouse;
+         desc { "default";
+            rel.to: "efl.menu";
+            color_class: "/bg/normal/menu/bar";
+            visible: 0;
+         }
+      }
+      swallow { "efl.menu";
+         desc { "default";
+            rel.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            align: 0.5 0.0;
+            fixed: 1 1;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            fixed: 0 1;
+            visible: 1;
+         }
+      }
+      spacer { "client_spacer";
+         desc { "default";
+            rel1.to: "efl.menu";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "efl.keyboard";
+            rel2.relative: 1.0 0.0;
+         }
+      }
+      rect { "client_clip"; nomouse;
+         desc { "default";
+            rel.to: "client_spacer";
+         }
+      }
+      swallow { "efl.client";
+         clip_to: "client_clip";
+         desc { "default";
+            rel.to: "client_spacer";
+         }
+      }
+      rect { "rect.blocker";
+         desc { "default";
+            rel1.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "bottom_clip";
+            rel2.relative: 1.0 0.0;
+            color_class: "/dim/normal/win/modal";
+            color: 255 255 255 0;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            color: 255 255 255 255;
+            visible: 1;
+         }
+      }
+      rect { "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "shadow_base";
+            rel2.relative: 1.0 0.0;
+            align: 0.5 0.0;
+            min: 0 40;
+            fixed: 0 1;
+            offscale;
+         }
+         desc { "maximized"; inherit; }
+         desc { "hidden"; inherit;
+            min: 0 0;
+            max: -1 0;
+            visible: 0;
+         }
+      }
+      image { "top"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "top_clip";
+            rel2.offset: -1 16;
+            ROUNDED8("/bg/normal/titlebar")
+         }
+         desc { "maximized"; inherit;
+            image.border_scale_by: 0.001;
+         }
+      }
+      rect { "top_line"; nomouse;
+         clip_to: "top_clip";
+         desc { "default";
+            rel.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            rel1.offset: 0 -1;
+            color_class: "/border/normal/titlebar";
+         }
+      }
+      spacer { "event.icon_area";
+         desc { "default";
+            rel.to: "top_clip";
+         }
+      }
+      rect { "event.icon";
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 26 26;
+            max: 26 26;
+            align: 0.0 0.5;
+            rel.to: "top_clip";
+            rel1.offset: 8 0;
+            rel2.offset: 8 -1;
+            color: 0 0 0 0;
+            offscale;
+         }
+      }
+      swallow { "efl.icon"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.icon";
+            min: 18 18;
+            max: 18 18;
+         }
+      }
+      image { "close_bg"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.close";
+            ROUNDED("/bg/hover/titlebar/button")
+            image.border_scale_by: 0.5;
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/titlebar/button";
+            visible: 1;
+         }
+      }
+      image { "close_icon"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.close";
+            min: 16 16;
+            max: 16 16;
+            image.normal: "win-close.png";
+            color_class: "/fg/normal/titlebar/button";
+         }
+      }
+      rect { "event.close";
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 26 26;
+            max: 26 26;
+            align: 1.0 0.5;
+            rel.to: "top_clip";
+            rel1.offset: -8 0;
+            rel2.offset: -8 -1;
+            color: 0 0 0 0;
+            offscale;
+         }
+      }
+      image { "maximize_bg"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.maximize";
+            ROUNDED("/bg/hover/titlebar/button")
+            image.border_scale_by: 0.5;
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/titlebar/button";
+            visible: 1;
+         }
+      }
+      image { "maximize_icon"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.maximize";
+            min: 16 16;
+            max: 16 16;
+            image.normal: "win-max.png";
+            color_class: "/fg/normal/titlebar/button";
+         }
+      }
+      rect { "event.maximize";
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 26 26;
+            max: 26 26;
+            align: 1.0 0.5;
+            rel1.to_x: "event.close";
+            rel1.relative: 0.0 0.0;
+            rel1.to_y: "top_clip";
+            rel2.to_x: "event.close";
+            rel2.relative: 0.0 1.0;
+            rel2.to_y: "top_clip";
+            rel1.offset: -7 0;
+            rel2.offset: -7 -1;
+            color: 0 0 0 0;
+            offscale;
+         }
+      }
+      image { "minimize_bg"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.minimize";
+            ROUNDED("/bg/hover/titlebar/button")
+            image.border_scale_by: 0.5;
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/titlebar/button";
+            visible: 1;
+         }
+      }
+      image { "minimize_icon"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.minimize";
+            min: 16 16;
+            max: 16 16;
+            image.normal: "win-min.png";
+            color_class: "/fg/normal/titlebar/button";
+         }
+      }
+      rect { "event.minimize";
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 26 26;
+            max: 26 26;
+            align: 1.0 0.5;
+            rel1.to_x: "event.maximize";
+            rel1.relative: 0.0 0.0;
+            rel1.to_y: "top_clip";
+            rel2.to_x: "event.maximize";
+            rel2.relative: 0.0 1.0;
+            rel2.to_y: "top_clip";
+            rel1.offset: -7 0;
+            rel2.offset: -7 -1;
+            color: 0 0 0 0;
+            offscale;
+         }
+      }
+      text { "efl.text.title"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 0 1;
+            rel1.to_x: "event.icon";
+            rel1.relative: 1.0 0.0;
+            rel1.to_y: "top_clip";
+            rel1.offset: 8 0;
+            rel2.to_x: "event.minimize";
+            rel2.relative: 0.0 1.0;
+            rel2.to_y: "top_clip";
+            rel2.offset: -9 -1;
+            color_class: "/fg/normal/titlebar";
+            text { font: FNBD; size: FONT_SIZE; text_class: "title_bar"; align: 0.5 0.5; min: 0 1; ellipsis: 0.5; }
+            offscale;
+         }
+         desc { "focused"; inherit;
+            color_class: "/fg/selected/titlebar";
+         }
+      }
+      rect { "event.titlebar";
+         clip_to: "top_clip";
+         desc { "default";
+            rel1.to_x: "event.icon";
+            rel1.relative: 1.0 0.0;
+            rel1.to_y: "top_clip";
+            rel2.to_x: "event.minimize";
+            rel2.relative: 0.0 1.0;
+            rel2.to_y: "top_clip";
+            color: 0 0 0 0;
+         }
+      }
+      rect { "top_resize_clip";
+         clip_to: "top_clip";
+         desc { "default";
+            rel.to: "top_clip";
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.tl";
+         clip_to: "top_resize_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "top_clip";
+            rel2.relative: 0.0 0.0;
+            rel2.offset: 23 5;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.t";
+         clip_to: "top_resize_clip";
+         scale: 1;
+         desc { "default";
+            rel1.to: "efl.event.resize.tl";
+            rel1.relative: 1.0 0.0;
+            rel2.to: "efl.event.resize.tr";
+            rel2.relative: 0.0 1.0;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.tr";
+         clip_to: "top_resize_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "top_clip";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -24 0;
+            rel2.relative: 1.0 0.0;
+            rel2.offset: -1 5;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "efl.keyboard";
+         desc { "default";
+            rel.to: "bottom_clip";
+            rel2.relative: 1.0 0.0;
+            align: 0.0 1.0;
+            fixed: 0 1;
+         }
+      }
+      rect { "bottom_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "shadow_base";
+            rel1.relative: 0.0 1.0;
+            rel1.offset: 0 -1;
+            align: 0.0 1.0;
+            min: 0 5;
+            fixed: 0 1;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            rel1.offset: 0 0;
+            rel2.offset: 0 0;
+            min: 0 0;
+            visible: 0;
+         }
+      }
+      rect { "bottom"; nomouse;
+         clip_to: "bottom_clip";
+         desc { "default";
+            rel.to: "bottom_clip";
+            color_class: "/bg/normal/border";
+         }
+      }
+      rect { "efl.event.resize.bl";
+         clip_to: "bottom_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "bottom_clip";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: 23 -1;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.b";
+         clip_to: "bottom_clip";
+         scale: 1;
+         desc { "default";
+            rel1.to: "efl.event.resize.bl";
+            rel1.relative: 1.0 0.0;
+            rel2.to: "efl.event.resize.br";
+            rel2.relative: 0.0 1.0;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.br";
+         clip_to: "bottom_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "bottom_clip";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -24 0;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "indicator_bg";
+         clip_to: "bg_clip";
+         desc { "default";
+            rel.to: "efl.indicator";
+            color_class: "/bg/normal/background";
+         }
+         desc { "transparent"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "efl.indicator";
+         clip_to: "bg_clip";
+         desc { "default";
+            rel.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            align: 0.5 0.0;
+            fixed: 1 1;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            fixed: 0 1;
+            visible: 1;
+         }
+         desc { "hidden"; inherit: "visible";
+            align: 0.5 1.0;
+         }
+      }
+   }
+   programs {
+      program { signal: "efl,state,borderless,on"; source: "efl"; script { flag(BD_BORDERLESS, 1); } }
+      program { signal: "efl,state,borderless,off"; source: "efl"; script { flag(BD_BORDERLESS, 0); } }
+      program { signal: "efl,state,unresizable,on"; source: "efl"; script { flag(BD_UNRESIZABLE, 1); } }
+      program { signal: "efl,state,unresizable,off"; source: "efl"; script { flag(BD_UNRESIZABLE, 0); } }
+      program { signal: "efl,state,shadow,on"; source: "efl"; script { flag(BD_SHADOW, 1); } }
+      program { signal: "efl,state,shadow,off"; source: "efl"; script { flag(BD_SHADOW, 0); } }
+      program { signal: "efl,action,show_menu"; source: "efl"; script { flag(BD_MENU, 1); } }
+      program { signal: "efl,action,hide"; source: "efl"; script { flag(BD_MENU, 0); } }
+      program { signal: "efl,action,focus"; source: "efl"; script { flag(BD_FOCUSED, 1); } }
+      program { signal: "efl,action,unfocus"; source: "efl"; script { flag(BD_FOCUSED, 0); } }
+      program { signal: "efl,state,maximize*"; source: "efl"; script { flag(BD_MAXIMIZED, 1); } }
+      program { signal: "efl,state,unmaximize*"; source: "efl"; script { flag(BD_MAXIMIZED, 0); } }
+      program { signal: "efl,state,background,solid,on"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         target: "efl.rect.background";
+      }
+      program { signal: "efl,state,background,solid,off"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.rect.background";
+      }
+      program { signal: "efl,action,show_indicator"; source: "efl"; script { set_int(indicator_enabled, 1); update_indicator(); } }
+      program { signal: "efl,action,hide_indicator"; source: "efl"; script { set_int(indicator_enabled, 0); update_indicator(); } }
+      program { signal: "efl,action,indicator,bg_opaque"; source: "efl"; script { set_int(indicator_type, 1); update_indicator(); } }
+      program { signal: "efl,action,indicator,bg_transparent"; source: "efl"; script { set_int(indicator_type, 2); update_indicator(); } }
+      program { signal: "efl,action,indicator,hidden"; source: "efl"; script { set_int(indicator_type, 3); update_indicator(); } }
+      program { signal: "efl,action,indicator,show_effect"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         transition: DECELERATE 0.2;
+         target: "efl.indicator";
+      }
+      program { signal: "efl,action,indicator,hide_effect"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         transition: DECELERATE 0.2;
+         target: "efl.indicator";
+      }
+      program { signal: "efl,action,show_blocker"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         transition: DECELERATE 0.2;
+         target: "rect.blocker";
+      }
+      program { signal: "efl,action,hide_blocker"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.2;
+         target: "rect.blocker";
+      }
+      program { signal: "mouse,down,1"; source: "event.titlebar";
+         action: SIGNAL_EMIT "efl,action,move,start" "efl";
+      }
+      program { signal: "mouse,up,1"; source: "event.titlebar";
+         action: SIGNAL_EMIT "efl,action,move,stop" "efl";
+      }
+      program { signal: "mouse,clicked,1"; source: "event.icon";
+         action: SIGNAL_EMIT "efl,action,menu" "efl";
+      }
+      program { signal: "mouse,in"; source: "event.close";
+         action: STATE_SET "hover" 0.0;
+         target: "close_bg";
+      }
+      program { signal: "mouse,out"; source: "event.close";
+         action: STATE_SET "default" 0.0;
+         target: "close_bg";
+      }
+      program { signal: "mouse,down,1"; source: "event.close";
+         action: STATE_SET "pressed" 0.0;
+         target: "close_bg";
+      }
+      program { signal: "mouse,up,1"; source: "event.close";
+         action: STATE_SET "hover" 0.0;
+         target: "close_bg";
+      }
+      program { signal: "mouse,clicked,1"; source: "event.close";
+         action: SIGNAL_EMIT "efl,action,close" "efl";
+      }
+      program { signal: "mouse,in"; source: "event.maximize";
+         action: STATE_SET "hover" 0.0;
+         target: "maximize_bg";
+      }
+      program { signal: "mouse,out"; source: "event.maximize";
+         action: STATE_SET "default" 0.0;
+         target: "maximize_bg";
+      }
+      program { signal: "mouse,down,1"; source: "event.maximize";
+         action: STATE_SET "pressed" 0.0;
+         target: "maximize_bg";
+      }
+      program { signal: "mouse,up,1"; source: "event.maximize";
+         action: STATE_SET "hover" 0.0;
+         target: "maximize_bg";
+      }
+      program { signal: "mouse,clicked,1"; source: "event.maximize";
+         action: SIGNAL_EMIT "efl,action,maximize" "efl";
+      }
+      program { signal: "mouse,in"; source: "event.minimize";
+         action: STATE_SET "hover" 0.0;
+         target: "minimize_bg";
+      }
+      program { signal: "mouse,out"; source: "event.minimize";
+         action: STATE_SET "default" 0.0;
+         target: "minimize_bg";
+      }
+      program { signal: "mouse,down,1"; source: "event.minimize";
+         action: STATE_SET "pressed" 0.0;
+         target: "minimize_bg";
+      }
+      program { signal: "mouse,up,1"; source: "event.minimize";
+         action: STATE_SET "hover" 0.0;
+         target: "minimize_bg";
+      }
+      program { signal: "mouse,clicked,1"; source: "event.minimize";
+         action: SIGNAL_EMIT "efl,action,minimize" "efl";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.t";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.t";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.t";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.t";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.t";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.t";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.b";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.b";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.b";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.b";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.b";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.b";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.tl";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.tl";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.tl";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.tl";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.tl";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.tl";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.tr";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.tr";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.tr";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.tr";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.tr";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.tr";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.bl";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.bl";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.bl";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.bl";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.bl";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.bl";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.br";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.br";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.br";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.br";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.br";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.br";
+      }
+   }
+}
+
+group { name: "efl/border/dialog";
+   data.item: "version" "123";
+   data.item: "shadow" "1";
+   images.image: "rounded-6.png" COMP;
+   images.image: "rounded-8.png" COMP;
+   images.image: "shadow-8.png" COMP;
+   images.image: "win-close.png" COMP;
+   script {
+      public bdmode;
+      public indicator_type;
+      public indicator_enabled;
+      public update() {
+         new m = get_int(bdmode);
+         new bl = m & BD_BORDERLESS;
+         new mx = m & BD_MAXIMIZED;
+         new fixed = m & (BD_BORDERLESS | BD_MAXIMIZED | BD_UNRESIZABLE);
+         set_state(PART:"top_clip", bl ? "hidden" : (mx ? "maximized" : "default"), 0.0);
+         set_state(PART:"top", mx ? "maximized" : "default", 0.0);
+         set_state(PART:"bottom_clip", fixed ? "hidden" : "default", 0.0);
+         set_state(PART:"top_resize_clip", fixed ? "hidden" : "default", 0.0);
+         if ((m & BD_SHADOW) && !bl && !mx) {
+            set_state(PART:"shadow_base", "default", 0.0);
+            set_state(PART:"shadow", (m & BD_FOCUSED) ? "focused" : "default", 0.0);
+         } else {
+            set_state(PART:"shadow_base", "hidden", 0.0);
+            set_state(PART:"shadow", "hidden", 0.0);
+         }
+         set_state(PART:"efl.menu", (m & BD_MENU) ? "visible" : "default", 0.0);
+         set_state(PART:"efl.text.title", (m & BD_FOCUSED) ? "focused" : "default", 0.0);
+         set_state(PART:"efl.spacer.opaque", mx ? "max" : "default", 0.0);
+      }
+      public flag(f, v) {
+         new m = get_int(bdmode);
+         if (v) m = m | f; else m = m & ~f;
+         if (m != get_int(bdmode)) { set_int(bdmode, m); update(); }
+      }
+      public update_indicator() {
+         if (get_int(indicator_enabled)) {
+            new t = get_int(indicator_type);
+            if (t == 3) {
+               set_state(PART:"efl.indicator", "hidden", 0.0);
+               set_state(PART:"indicator_bg", "default", 0.0);
+            } else {
+               set_state(PART:"efl.indicator", "visible", 0.0);
+               set_state(PART:"indicator_bg", (t == 2) ? "transparent" : "default", 0.0);
+            }
+         } else {
+            set_state(PART:"efl.indicator", "default", 0.0);
+         }
+      }
+   }
+   parts {
+      spacer { "shadow_base";
+         scale: 1;
+         desc { "default";
+            rel1.offset: 18 12;
+            rel2.offset: -19 -25;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            rel1.offset: 0 0;
+            rel2.offset: -1 -1;
+         }
+      }
+      image { "shadow"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "shadow_base";
+            rel1.offset: -14 -8;
+            rel2.offset: 13 20;
+            SHADOW8("/shadow/normal/border")
+            image.border_scale_by: 1.0;
+            offscale;
+         }
+         desc { "focused"; inherit;
+            color_class: "/shadow/selected/border";
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      spacer { "efl.spacer.opaque";
+         desc { "default";
+            rel1.to: "top_clip";
+            rel2.to: "bottom_clip";
+         }
+         desc { "max"; inherit; }
+      }
+      spacer { "efl.spacer.content";
+         desc { "default";
+            rel1.to: "efl.menu";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "efl.keyboard";
+            rel2.relative: 1.0 0.0;
+         }
+      }
+      rect { "bg_clip"; nomouse;
+         desc { "default";
+            rel1.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "bottom_clip";
+         }
+      }
+      rect { "efl.rect.background";
+         clip_to: "bg_clip";
+         desc { "default";
+            rel.to: "efl.spacer.content";
+            color_class: "/bg/normal/background";
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      swallow { "efl.background";
+         clip_to: "client_clip";
+         desc { "default";
+            rel.to: "efl.spacer.content";
+         }
+      }
+      rect { "menu_bg"; nomouse;
+         desc { "default";
+            rel.to: "efl.menu";
+            color_class: "/bg/normal/menu/bar";
+            visible: 0;
+         }
+      }
+      swallow { "efl.menu";
+         desc { "default";
+            rel.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            align: 0.5 0.0;
+            fixed: 1 1;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            fixed: 0 1;
+            visible: 1;
+         }
+      }
+      spacer { "client_spacer";
+         desc { "default";
+            rel1.to: "efl.menu";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "efl.keyboard";
+            rel2.relative: 1.0 0.0;
+         }
+      }
+      rect { "client_clip"; nomouse;
+         desc { "default";
+            rel.to: "client_spacer";
+         }
+      }
+      swallow { "efl.client";
+         clip_to: "client_clip";
+         desc { "default";
+            rel.to: "client_spacer";
+         }
+      }
+      rect { "rect.blocker";
+         desc { "default";
+            rel1.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "bottom_clip";
+            rel2.relative: 1.0 0.0;
+            color_class: "/dim/normal/win/modal";
+            color: 255 255 255 0;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            color: 255 255 255 255;
+            visible: 1;
+         }
+      }
+      rect { "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "shadow_base";
+            rel2.relative: 1.0 0.0;
+            align: 0.5 0.0;
+            min: 0 40;
+            fixed: 0 1;
+            offscale;
+         }
+         desc { "maximized"; inherit; }
+         desc { "hidden"; inherit;
+            min: 0 0;
+            max: -1 0;
+            visible: 0;
+         }
+      }
+      image { "top"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "top_clip";
+            rel2.offset: -1 16;
+            ROUNDED8("/bg/normal/titlebar")
+         }
+         desc { "maximized"; inherit;
+            image.border_scale_by: 0.001;
+         }
+      }
+      rect { "top_line"; nomouse;
+         clip_to: "top_clip";
+         desc { "default";
+            rel.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            rel1.offset: 0 -1;
+            color_class: "/border/normal/titlebar";
+         }
+      }
+      spacer { "event.icon_area";
+         desc { "default";
+            rel.to: "top_clip";
+         }
+      }
+      rect { "event.icon";
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 26 26;
+            max: 26 26;
+            align: 0.0 0.5;
+            rel.to: "top_clip";
+            rel1.offset: 8 0;
+            rel2.offset: 8 -1;
+            color: 0 0 0 0;
+            offscale;
+         }
+      }
+      swallow { "efl.icon"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.icon";
+            min: 18 18;
+            max: 18 18;
+         }
+      }
+      image { "close_bg"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.close";
+            ROUNDED("/bg/hover/titlebar/button")
+            image.border_scale_by: 0.5;
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/titlebar/button";
+            visible: 1;
+         }
+      }
+      image { "close_icon"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.close";
+            min: 16 16;
+            max: 16 16;
+            image.normal: "win-close.png";
+            color_class: "/fg/normal/titlebar/button";
+         }
+      }
+      rect { "event.close";
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 26 26;
+            max: 26 26;
+            align: 1.0 0.5;
+            rel.to: "top_clip";
+            rel1.offset: -8 0;
+            rel2.offset: -8 -1;
+            color: 0 0 0 0;
+            offscale;
+         }
+      }
+      text { "efl.text.title"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 0 1;
+            rel1.to_x: "event.icon";
+            rel1.relative: 1.0 0.0;
+            rel1.to_y: "top_clip";
+            rel1.offset: 8 0;
+            rel2.to_x: "event.close";
+            rel2.relative: 0.0 1.0;
+            rel2.to_y: "top_clip";
+            rel2.offset: -9 -1;
+            color_class: "/fg/normal/titlebar";
+            text { font: FNBD; size: FONT_SIZE; text_class: "title_bar"; align: 0.5 0.5; min: 0 1; ellipsis: 0.5; }
+            offscale;
+         }
+         desc { "focused"; inherit;
+            color_class: "/fg/selected/titlebar";
+         }
+      }
+      rect { "event.titlebar";
+         clip_to: "top_clip";
+         desc { "default";
+            rel1.to_x: "event.icon";
+            rel1.relative: 1.0 0.0;
+            rel1.to_y: "top_clip";
+            rel2.to_x: "event.close";
+            rel2.relative: 0.0 1.0;
+            rel2.to_y: "top_clip";
+            color: 0 0 0 0;
+         }
+      }
+      rect { "top_resize_clip";
+         clip_to: "top_clip";
+         desc { "default";
+            rel.to: "top_clip";
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.tl";
+         clip_to: "top_resize_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "top_clip";
+            rel2.relative: 0.0 0.0;
+            rel2.offset: 23 5;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.t";
+         clip_to: "top_resize_clip";
+         scale: 1;
+         desc { "default";
+            rel1.to: "efl.event.resize.tl";
+            rel1.relative: 1.0 0.0;
+            rel2.to: "efl.event.resize.tr";
+            rel2.relative: 0.0 1.0;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.tr";
+         clip_to: "top_resize_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "top_clip";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -24 0;
+            rel2.relative: 1.0 0.0;
+            rel2.offset: -1 5;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "efl.keyboard";
+         desc { "default";
+            rel.to: "bottom_clip";
+            rel2.relative: 1.0 0.0;
+            align: 0.0 1.0;
+            fixed: 0 1;
+         }
+      }
+      rect { "bottom_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "shadow_base";
+            rel1.relative: 0.0 1.0;
+            rel1.offset: 0 -1;
+            align: 0.0 1.0;
+            min: 0 5;
+            fixed: 0 1;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            rel1.offset: 0 0;
+            rel2.offset: 0 0;
+            min: 0 0;
+            visible: 0;
+         }
+      }
+      rect { "bottom"; nomouse;
+         clip_to: "bottom_clip";
+         desc { "default";
+            rel.to: "bottom_clip";
+            color_class: "/bg/normal/border";
+         }
+      }
+      rect { "efl.event.resize.bl";
+         clip_to: "bottom_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "bottom_clip";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: 23 -1;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.b";
+         clip_to: "bottom_clip";
+         scale: 1;
+         desc { "default";
+            rel1.to: "efl.event.resize.bl";
+            rel1.relative: 1.0 0.0;
+            rel2.to: "efl.event.resize.br";
+            rel2.relative: 0.0 1.0;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.br";
+         clip_to: "bottom_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "bottom_clip";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -24 0;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "indicator_bg";
+         clip_to: "bg_clip";
+         desc { "default";
+            rel.to: "efl.indicator";
+            color_class: "/bg/normal/background";
+         }
+         desc { "transparent"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "efl.indicator";
+         clip_to: "bg_clip";
+         desc { "default";
+            rel.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            align: 0.5 0.0;
+            fixed: 1 1;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            fixed: 0 1;
+            visible: 1;
+         }
+         desc { "hidden"; inherit: "visible";
+            align: 0.5 1.0;
+         }
+      }
+   }
+   programs {
+      program { signal: "efl,state,borderless,on"; source: "efl"; script { flag(BD_BORDERLESS, 1); } }
+      program { signal: "efl,state,borderless,off"; source: "efl"; script { flag(BD_BORDERLESS, 0); } }
+      program { signal: "efl,state,unresizable,on"; source: "efl"; script { flag(BD_UNRESIZABLE, 1); } }
+      program { signal: "efl,state,unresizable,off"; source: "efl"; script { flag(BD_UNRESIZABLE, 0); } }
+      program { signal: "efl,state,shadow,on"; source: "efl"; script { flag(BD_SHADOW, 1); } }
+      program { signal: "efl,state,shadow,off"; source: "efl"; script { flag(BD_SHADOW, 0); } }
+      program { signal: "efl,action,show_menu"; source: "efl"; script { flag(BD_MENU, 1); } }
+      program { signal: "efl,action,hide"; source: "efl"; script { flag(BD_MENU, 0); } }
+      program { signal: "efl,action,focus"; source: "efl"; script { flag(BD_FOCUSED, 1); } }
+      program { signal: "efl,action,unfocus"; source: "efl"; script { flag(BD_FOCUSED, 0); } }
+      program { signal: "efl,state,maximize*"; source: "efl"; script { flag(BD_MAXIMIZED, 1); } }
+      program { signal: "efl,state,unmaximize*"; source: "efl"; script { flag(BD_MAXIMIZED, 0); } }
+      program { signal: "efl,state,background,solid,on"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         target: "efl.rect.background";
+      }
+      program { signal: "efl,state,background,solid,off"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.rect.background";
+      }
+      program { signal: "efl,action,show_indicator"; source: "efl"; script { set_int(indicator_enabled, 1); update_indicator(); } }
+      program { signal: "efl,action,hide_indicator"; source: "efl"; script { set_int(indicator_enabled, 0); update_indicator(); } }
+      program { signal: "efl,action,indicator,bg_opaque"; source: "efl"; script { set_int(indicator_type, 1); update_indicator(); } }
+      program { signal: "efl,action,indicator,bg_transparent"; source: "efl"; script { set_int(indicator_type, 2); update_indicator(); } }
+      program { signal: "efl,action,indicator,hidden"; source: "efl"; script { set_int(indicator_type, 3); update_indicator(); } }
+      program { signal: "efl,action,indicator,show_effect"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         transition: DECELERATE 0.2;
+         target: "efl.indicator";
+      }
+      program { signal: "efl,action,indicator,hide_effect"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         transition: DECELERATE 0.2;
+         target: "efl.indicator";
+      }
+      program { signal: "efl,action,show_blocker"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         transition: DECELERATE 0.2;
+         target: "rect.blocker";
+      }
+      program { signal: "efl,action,hide_blocker"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.2;
+         target: "rect.blocker";
+      }
+      program { signal: "mouse,down,1"; source: "event.titlebar";
+         action: SIGNAL_EMIT "efl,action,move,start" "efl";
+      }
+      program { signal: "mouse,up,1"; source: "event.titlebar";
+         action: SIGNAL_EMIT "efl,action,move,stop" "efl";
+      }
+      program { signal: "mouse,clicked,1"; source: "event.icon";
+         action: SIGNAL_EMIT "efl,action,menu" "efl";
+      }
+      program { signal: "mouse,in"; source: "event.close";
+         action: STATE_SET "hover" 0.0;
+         target: "close_bg";
+      }
+      program { signal: "mouse,out"; source: "event.close";
+         action: STATE_SET "default" 0.0;
+         target: "close_bg";
+      }
+      program { signal: "mouse,down,1"; source: "event.close";
+         action: STATE_SET "pressed" 0.0;
+         target: "close_bg";
+      }
+      program { signal: "mouse,up,1"; source: "event.close";
+         action: STATE_SET "hover" 0.0;
+         target: "close_bg";
+      }
+      program { signal: "mouse,clicked,1"; source: "event.close";
+         action: SIGNAL_EMIT "efl,action,close" "efl";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.t";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.t";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.t";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.t";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.t";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.t";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.b";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.b";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.b";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.b";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.b";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.b";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.tl";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.tl";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.tl";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.tl";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.tl";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.tl";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.tr";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.tr";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.tr";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.tr";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.tr";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.tr";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.bl";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.bl";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.bl";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.bl";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.bl";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.bl";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.br";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.br";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.br";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.br";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.br";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.br";
+      }
+   }
+}
+
+group { name: "efl/border/naviframe";
+   data.item: "version" "123";
+   data.item: "shadow" "1";
+   images.image: "rounded-6.png" COMP;
+   images.image: "rounded-8.png" COMP;
+   images.image: "shadow-8.png" COMP;
+   images.image: "arrow-l.png" COMP;
+   script {
+      public bdmode;
+      public indicator_type;
+      public indicator_enabled;
+      public update() {
+         new m = get_int(bdmode);
+         new bl = m & BD_BORDERLESS;
+         new mx = m & BD_MAXIMIZED;
+         new fixed = m & (BD_BORDERLESS | BD_MAXIMIZED | BD_UNRESIZABLE);
+         set_state(PART:"top_clip", bl ? "hidden" : (mx ? "maximized" : "default"), 0.0);
+         set_state(PART:"top", mx ? "maximized" : "default", 0.0);
+         set_state(PART:"bottom_clip", fixed ? "hidden" : "default", 0.0);
+         set_state(PART:"top_resize_clip", fixed ? "hidden" : "default", 0.0);
+         if ((m & BD_SHADOW) && !bl && !mx) {
+            set_state(PART:"shadow_base", "default", 0.0);
+            set_state(PART:"shadow", (m & BD_FOCUSED) ? "focused" : "default", 0.0);
+         } else {
+            set_state(PART:"shadow_base", "hidden", 0.0);
+            set_state(PART:"shadow", "hidden", 0.0);
+         }
+         set_state(PART:"efl.menu", (m & BD_MENU) ? "visible" : "default", 0.0);
+         set_state(PART:"efl.text.title", (m & BD_FOCUSED) ? "focused" : "default", 0.0);
+         set_state(PART:"efl.spacer.opaque", mx ? "max" : "default", 0.0);
+      }
+      public flag(f, v) {
+         new m = get_int(bdmode);
+         if (v) m = m | f; else m = m & ~f;
+         if (m != get_int(bdmode)) { set_int(bdmode, m); update(); }
+      }
+      public update_indicator() {
+         if (get_int(indicator_enabled)) {
+            new t = get_int(indicator_type);
+            if (t == 3) {
+               set_state(PART:"efl.indicator", "hidden", 0.0);
+               set_state(PART:"indicator_bg", "default", 0.0);
+            } else {
+               set_state(PART:"efl.indicator", "visible", 0.0);
+               set_state(PART:"indicator_bg", (t == 2) ? "transparent" : "default", 0.0);
+            }
+         } else {
+            set_state(PART:"efl.indicator", "default", 0.0);
+         }
+      }
+   }
+   parts {
+      spacer { "shadow_base";
+         scale: 1;
+         desc { "default";
+            rel1.offset: 18 12;
+            rel2.offset: -19 -25;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            rel1.offset: 0 0;
+            rel2.offset: -1 -1;
+         }
+      }
+      image { "shadow"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "shadow_base";
+            rel1.offset: -14 -8;
+            rel2.offset: 13 20;
+            SHADOW8("/shadow/normal/border")
+            image.border_scale_by: 1.0;
+            offscale;
+         }
+         desc { "focused"; inherit;
+            color_class: "/shadow/selected/border";
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      spacer { "efl.spacer.opaque";
+         desc { "default";
+            rel1.to: "top_clip";
+            rel2.to: "bottom_clip";
+         }
+         desc { "max"; inherit; }
+      }
+      spacer { "efl.spacer.content";
+         desc { "default";
+            rel1.to: "efl.menu";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "efl.keyboard";
+            rel2.relative: 1.0 0.0;
+         }
+      }
+      rect { "bg_clip"; nomouse;
+         desc { "default";
+            rel1.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "bottom_clip";
+         }
+      }
+      rect { "efl.rect.background";
+         clip_to: "bg_clip";
+         desc { "default";
+            rel.to: "efl.spacer.content";
+            color_class: "/bg/normal/background";
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      swallow { "efl.background";
+         clip_to: "client_clip";
+         desc { "default";
+            rel.to: "efl.spacer.content";
+         }
+      }
+      rect { "menu_bg"; nomouse;
+         desc { "default";
+            rel.to: "efl.menu";
+            color_class: "/bg/normal/menu/bar";
+            visible: 0;
+         }
+      }
+      swallow { "efl.menu";
+         desc { "default";
+            rel.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            align: 0.5 0.0;
+            fixed: 1 1;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            fixed: 0 1;
+            visible: 1;
+         }
+      }
+      spacer { "client_spacer";
+         desc { "default";
+            rel1.to: "efl.menu";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "efl.keyboard";
+            rel2.relative: 1.0 0.0;
+         }
+      }
+      rect { "client_clip"; nomouse;
+         desc { "default";
+            rel.to: "client_spacer";
+         }
+      }
+      swallow { "efl.client";
+         clip_to: "client_clip";
+         desc { "default";
+            rel.to: "client_spacer";
+         }
+      }
+      rect { "rect.blocker";
+         desc { "default";
+            rel1.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "bottom_clip";
+            rel2.relative: 1.0 0.0;
+            color_class: "/dim/normal/win/modal";
+            color: 255 255 255 0;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            color: 255 255 255 255;
+            visible: 1;
+         }
+      }
+      rect { "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "shadow_base";
+            rel2.relative: 1.0 0.0;
+            align: 0.5 0.0;
+            min: 0 40;
+            fixed: 0 1;
+            offscale;
+         }
+         desc { "maximized"; inherit; }
+         desc { "hidden"; inherit;
+            min: 0 0;
+            max: -1 0;
+            visible: 0;
+         }
+      }
+      image { "top"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "top_clip";
+            rel2.offset: -1 16;
+            ROUNDED8("/bg/normal/titlebar")
+         }
+         desc { "maximized"; inherit;
+            image.border_scale_by: 0.001;
+         }
+      }
+      rect { "top_line"; nomouse;
+         clip_to: "top_clip";
+         desc { "default";
+            rel.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            rel1.offset: 0 -1;
+            color_class: "/border/normal/titlebar";
+         }
+      }
+      spacer { "event.icon_area";
+         desc { "default";
+            rel.to: "top_clip";
+         }
+      }
+      rect { "event.icon";
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 26 26;
+            max: 26 26;
+            align: 0.0 0.5;
+            rel.to: "top_clip";
+            rel1.offset: 8 0;
+            rel2.offset: 8 -1;
+            color: 0 0 0 0;
+            offscale;
+         }
+      }
+      swallow { "efl.icon"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.icon";
+            min: 18 18;
+            max: 18 18;
+         }
+      }
+      image { "close_bg"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.close";
+            ROUNDED("/bg/hover/titlebar/button")
+            image.border_scale_by: 0.5;
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/titlebar/button";
+            visible: 1;
+         }
+      }
+      image { "close_icon"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "event.close";
+            min: 16 16;
+            max: 16 16;
+            image.normal: "arrow-l.png";
+            color_class: "/fg/normal/titlebar/button";
+         }
+      }
+      rect { "event.close";
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 26 26;
+            max: 26 26;
+            align: 1.0 0.5;
+            rel.to: "top_clip";
+            rel1.offset: -8 0;
+            rel2.offset: -8 -1;
+            color: 0 0 0 0;
+            offscale;
+         }
+      }
+      text { "efl.text.title"; nomouse;
+         clip_to: "top_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 0 1;
+            rel1.to_x: "event.icon";
+            rel1.relative: 1.0 0.0;
+            rel1.to_y: "top_clip";
+            rel1.offset: 8 0;
+            rel2.to_x: "event.close";
+            rel2.relative: 0.0 1.0;
+            rel2.to_y: "top_clip";
+            rel2.offset: -9 -1;
+            color_class: "/fg/normal/titlebar";
+            text { font: FNBD; size: FONT_SIZE; text_class: "title_bar"; align: 0.5 0.5; min: 0 1; ellipsis: 0.5; }
+            offscale;
+         }
+         desc { "focused"; inherit;
+            color_class: "/fg/selected/titlebar";
+         }
+      }
+      rect { "event.titlebar";
+         clip_to: "top_clip";
+         desc { "default";
+            rel1.to_x: "event.icon";
+            rel1.relative: 1.0 0.0;
+            rel1.to_y: "top_clip";
+            rel2.to_x: "event.close";
+            rel2.relative: 0.0 1.0;
+            rel2.to_y: "top_clip";
+            color: 0 0 0 0;
+         }
+      }
+      rect { "top_resize_clip";
+         clip_to: "top_clip";
+         desc { "default";
+            rel.to: "top_clip";
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.tl";
+         clip_to: "top_resize_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "top_clip";
+            rel2.relative: 0.0 0.0;
+            rel2.offset: 23 5;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.t";
+         clip_to: "top_resize_clip";
+         scale: 1;
+         desc { "default";
+            rel1.to: "efl.event.resize.tl";
+            rel1.relative: 1.0 0.0;
+            rel2.to: "efl.event.resize.tr";
+            rel2.relative: 0.0 1.0;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.tr";
+         clip_to: "top_resize_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "top_clip";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -24 0;
+            rel2.relative: 1.0 0.0;
+            rel2.offset: -1 5;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "efl.keyboard";
+         desc { "default";
+            rel.to: "bottom_clip";
+            rel2.relative: 1.0 0.0;
+            align: 0.0 1.0;
+            fixed: 0 1;
+         }
+      }
+      rect { "bottom_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "shadow_base";
+            rel1.relative: 0.0 1.0;
+            rel1.offset: 0 -1;
+            align: 0.0 1.0;
+            min: 0 5;
+            fixed: 0 1;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            rel1.offset: 0 0;
+            rel2.offset: 0 0;
+            min: 0 0;
+            visible: 0;
+         }
+      }
+      rect { "bottom"; nomouse;
+         clip_to: "bottom_clip";
+         desc { "default";
+            rel.to: "bottom_clip";
+            color_class: "/bg/normal/border";
+         }
+      }
+      rect { "efl.event.resize.bl";
+         clip_to: "bottom_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "bottom_clip";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: 23 -1;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.b";
+         clip_to: "bottom_clip";
+         scale: 1;
+         desc { "default";
+            rel1.to: "efl.event.resize.bl";
+            rel1.relative: 1.0 0.0;
+            rel2.to: "efl.event.resize.br";
+            rel2.relative: 0.0 1.0;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "efl.event.resize.br";
+         clip_to: "bottom_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "bottom_clip";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -24 0;
+            color: 0 0 0 0;
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "indicator_bg";
+         clip_to: "bg_clip";
+         desc { "default";
+            rel.to: "efl.indicator";
+            color_class: "/bg/normal/background";
+         }
+         desc { "transparent"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "efl.indicator";
+         clip_to: "bg_clip";
+         desc { "default";
+            rel.to: "top_clip";
+            rel1.relative: 0.0 1.0;
+            align: 0.5 0.0;
+            fixed: 1 1;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            fixed: 0 1;
+            visible: 1;
+         }
+         desc { "hidden"; inherit: "visible";
+            align: 0.5 1.0;
+         }
+      }
+   }
+   programs {
+      program { signal: "efl,state,borderless,on"; source: "efl"; script { flag(BD_BORDERLESS, 1); } }
+      program { signal: "efl,state,borderless,off"; source: "efl"; script { flag(BD_BORDERLESS, 0); } }
+      program { signal: "efl,state,unresizable,on"; source: "efl"; script { flag(BD_UNRESIZABLE, 1); } }
+      program { signal: "efl,state,unresizable,off"; source: "efl"; script { flag(BD_UNRESIZABLE, 0); } }
+      program { signal: "efl,state,shadow,on"; source: "efl"; script { flag(BD_SHADOW, 1); } }
+      program { signal: "efl,state,shadow,off"; source: "efl"; script { flag(BD_SHADOW, 0); } }
+      program { signal: "efl,action,show_menu"; source: "efl"; script { flag(BD_MENU, 1); } }
+      program { signal: "efl,action,hide"; source: "efl"; script { flag(BD_MENU, 0); } }
+      program { signal: "efl,action,focus"; source: "efl"; script { flag(BD_FOCUSED, 1); } }
+      program { signal: "efl,action,unfocus"; source: "efl"; script { flag(BD_FOCUSED, 0); } }
+      program { signal: "efl,state,maximize*"; source: "efl"; script { flag(BD_MAXIMIZED, 1); } }
+      program { signal: "efl,state,unmaximize*"; source: "efl"; script { flag(BD_MAXIMIZED, 0); } }
+      program { signal: "efl,state,background,solid,on"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         target: "efl.rect.background";
+      }
+      program { signal: "efl,state,background,solid,off"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.rect.background";
+      }
+      program { signal: "efl,action,show_indicator"; source: "efl"; script { set_int(indicator_enabled, 1); update_indicator(); } }
+      program { signal: "efl,action,hide_indicator"; source: "efl"; script { set_int(indicator_enabled, 0); update_indicator(); } }
+      program { signal: "efl,action,indicator,bg_opaque"; source: "efl"; script { set_int(indicator_type, 1); update_indicator(); } }
+      program { signal: "efl,action,indicator,bg_transparent"; source: "efl"; script { set_int(indicator_type, 2); update_indicator(); } }
+      program { signal: "efl,action,indicator,hidden"; source: "efl"; script { set_int(indicator_type, 3); update_indicator(); } }
+      program { signal: "efl,action,indicator,show_effect"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         transition: DECELERATE 0.2;
+         target: "efl.indicator";
+      }
+      program { signal: "efl,action,indicator,hide_effect"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         transition: DECELERATE 0.2;
+         target: "efl.indicator";
+      }
+      program { signal: "efl,action,show_blocker"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         transition: DECELERATE 0.2;
+         target: "rect.blocker";
+      }
+      program { signal: "efl,action,hide_blocker"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.2;
+         target: "rect.blocker";
+      }
+      program { signal: "mouse,down,1"; source: "event.titlebar";
+         action: SIGNAL_EMIT "efl,action,move,start" "efl";
+      }
+      program { signal: "mouse,up,1"; source: "event.titlebar";
+         action: SIGNAL_EMIT "efl,action,move,stop" "efl";
+      }
+      program { signal: "mouse,clicked,1"; source: "event.icon";
+         action: SIGNAL_EMIT "efl,action,menu" "efl";
+      }
+      program { signal: "mouse,in"; source: "event.close";
+         action: STATE_SET "hover" 0.0;
+         target: "close_bg";
+      }
+      program { signal: "mouse,out"; source: "event.close";
+         action: STATE_SET "default" 0.0;
+         target: "close_bg";
+      }
+      program { signal: "mouse,down,1"; source: "event.close";
+         action: STATE_SET "pressed" 0.0;
+         target: "close_bg";
+      }
+      program { signal: "mouse,up,1"; source: "event.close";
+         action: STATE_SET "hover" 0.0;
+         target: "close_bg";
+      }
+      program { signal: "mouse,clicked,1"; source: "event.close";
+         action: SIGNAL_EMIT "efl,action,close" "efl";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.t";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.t";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.t";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.t";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.t";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.t";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.b";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.b";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.b";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.b";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.b";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.b";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.tl";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.tl";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.tl";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.tl";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.tl";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.tl";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.tr";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.tr";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.tr";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.tr";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.tr";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.tr";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.bl";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.bl";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.bl";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.bl";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.bl";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.bl";
+      }
+      program { signal: "mouse,in"; source: "efl.event.resize.br";
+         action: SIGNAL_EMIT "efl,action,resize,show" "efl.event.resize.br";
+      }
+      program { signal: "mouse,out"; source: "efl.event.resize.br";
+         action: SIGNAL_EMIT "efl,action,resize,hide" "efl.event.resize.br";
+      }
+      program { signal: "mouse,down,1"; source: "efl.event.resize.br";
+         action: SIGNAL_EMIT "efl,action,resize,start" "efl.event.resize.br";
+      }
+   }
+}

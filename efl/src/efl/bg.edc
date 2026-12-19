@@ -1,0 +1,57 @@
+#define BG_GROUP(NAME, VERSION, PFX) \
+group { NAME; \
+   data.item: "version" VERSION; \
+   parts { \
+      rect { "clipper"; desc { "default"; } } \
+      rect { "base"; desc { "default"; color_class: "/bg/normal/background"; } } \
+      swallow { PFX"rectangle"; required; desc { "default"; } } \
+      swallow { PFX"background"; required; clip_to: "clipper"; desc { "default"; fixed: 1 1; } } \
+      swallow { PFX"content"; required; desc { "default"; } } \
+   } \
+}
+
+BG_GROUP("efl/bg", "123", "efl.")
+BG_GROUP("elm/bg/base/default", "119", "elm.swallow.")
+
+group { "efl/win";
+   data.item: "version" "123";
+   parts {
+      rect { "client_clip"; nomouse; }
+      swallow { "efl.menu";
+         clip_to: "client_clip";
+         desc { "default";
+            rel2.relative: 1.0 0.0;
+            align: 0.5 0.0;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            fixed: 0 1;
+            visible: 1;
+         }
+      }
+      swallow { "efl.contents";
+         clip_to: "client_clip";
+         desc { "default"; }
+         desc { "with_menu"; inherit;
+            rel1.to: "efl.menu";
+            rel1.relative: 0.0 1.0;
+         }
+      }
+   }
+   programs {
+      program { signal: "efl,action,show_menu"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         target: "efl.menu";
+         after: "contents_with_menu";
+      }
+      program { name: "contents_with_menu";
+         action: STATE_SET "with_menu" 0.0;
+         target: "efl.contents";
+      }
+      program { signal: "efl,action,hide"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.menu";
+         target: "efl.contents";
+      }
+   }
+}

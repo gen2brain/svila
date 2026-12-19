@@ -1,4 +1,5 @@
 #include "svilastyle.h"
+#include "svilapalette.h"
 
 #include <QAbstractItemView>
 #include <QAbstractScrollArea>
@@ -584,9 +585,12 @@ void drawButtonPanel(QPainter *p, const QRect &rect, const QPalette &pal, bool e
     if (def && enabled) {
         QColor fill = accentColor(pal);
         fill = sunken ? fill.darker(115) : mix(fill, fill.lighter(108), hover);
-        fillRounded(p, r, Radius, fill);
+        const QRectF body = r.adjusted(0, 0, 0, -1);
+        if (!sunken)
+            fillRounded(p, r.adjusted(0, 1, 0, 0), Radius, fill.darker(isDark(pal) ? 150 : 125));
+        fillRounded(p, body, Radius, fill);
         if (focus > 0.0)
-            strokeRounded(p, r.adjusted(2, 2, -2, -2), Radius - 2, withAlpha(pal.color(QPalette::HighlightedText), 0.75 * focus), 1.5);
+            strokeRounded(p, body.adjusted(2, 2, -2, -2), Radius - 2, withAlpha(pal.color(QPalette::HighlightedText), 0.75 * focus), 1.5);
         return;
     }
     qreal level;
@@ -598,8 +602,24 @@ void drawButtonPanel(QPainter *p, const QRect &rect, const QPalette &pal, bool e
         level = on ? 0.14 + 0.04 * hover : 0.08 * hover;
     else
         level = on ? 0.19 + 0.03 * hover : 0.09 + 0.04 * hover;
-    if (level > 0.0)
-        fillRounded(p, r, Radius, buttonFill(pal, level));
+    if (flat || !enabled) {
+        if (level > 0.0)
+            fillRounded(p, r, Radius, buttonFill(pal, level));
+    } else {
+        const bool dark = isDark(pal);
+        const QRectF body = r.adjusted(0, 0, 0, -1);
+        if (!sunken)
+            fillRounded(p, r.adjusted(0, 1, 0, 0), Radius, withAlpha(Qt::black, dark ? 0.38 : 0.07));
+        fillRounded(p, body, Radius, buttonFill(pal, level));
+        strokeRounded(p, body.adjusted(0.5, 0.5, -0.5, -0.5), Radius - 0.5,
+                      dark ? withAlpha(Qt::black, 0.35) : withAlpha(pal.color(QPalette::ButtonText), 0.08), 1.0);
+        if (!sunken) {
+            p->save();
+            p->setClipRect(QRectF(body.left(), body.top(), body.width(), Radius));
+            strokeRounded(p, body.adjusted(1.5, 1.5, -1.5, -1.5), Radius - 1.5, withAlpha(Qt::white, dark ? 0.09 : 0.7), 1.0);
+            p->restore();
+        }
+    }
     if (focus > 0.0)
         strokeRounded(p, r, Radius, withAlpha(accentColor(pal), focus), 2.0);
 }
@@ -625,15 +645,20 @@ constexpr quint64 animationKey(AnimationKind kind, quint64 index = 0)
     return quint64(kind) | (index << 8);
 }
 
+QColor paletteColor(const SvilaPalette::Color &c, bool dark)
+{
+    return QColor::fromRgba(dark ? c.dark : c.light);
+}
+
 QPalette makePalette(bool dark, const QColor &customAccent)
 {
-    const QColor accent = customAccent.isValid() ? customAccent : QColor(0x35, 0x84, 0xe4);
-    const QColor window = dark ? QColor(0x24, 0x24, 0x28) : QColor(0xf5, 0xf5, 0xf7);
-    const QColor text = dark ? QColor(0xec, 0xec, 0xef) : QColor(0x26, 0x26, 0x2b);
-    const QColor base = dark ? QColor(0x1c, 0x1c, 0x1f) : QColor(0xff, 0xff, 0xff);
-    const QColor alternate = dark ? QColor(0x22, 0x22, 0x26) : QColor(0xf6, 0xf6, 0xf8);
-    const QColor tipBase = dark ? QColor(0x10, 0x10, 0x12) : QColor(0x2c, 0x2c, 0x31);
-    const QColor tipText(0xf2, 0xf2, 0xf4);
+    const QColor accent = customAccent.isValid() ? customAccent : paletteColor(SvilaPalette::Accent, dark);
+    const QColor window = paletteColor(SvilaPalette::Window, dark);
+    const QColor text = paletteColor(SvilaPalette::Text, dark);
+    const QColor base = paletteColor(SvilaPalette::Base, dark);
+    const QColor alternate = paletteColor(SvilaPalette::Alternate, dark);
+    const QColor tipBase = paletteColor(SvilaPalette::Tooltip, dark);
+    const QColor tipText = paletteColor(SvilaPalette::TooltipText, dark);
     const QColor light = dark ? mix(window, Qt::white, 0.12) : QColor(Qt::white);
 
     QPalette pal;
@@ -659,8 +684,8 @@ QPalette makePalette(bool dark, const QColor &customAccent)
         pal.setColor(g, QPalette::HighlightedText, disabled ? mix(acc, Qt::white, 0.6) : QColor(Qt::white));
         pal.setColor(g, QPalette::ToolTipBase, tipBase);
         pal.setColor(g, QPalette::ToolTipText, tipText);
-        pal.setColor(g, QPalette::Link, dark ? accent.lighter(140) : accent.darker(112));
-        pal.setColor(g, QPalette::LinkVisited, dark ? QColor(0xc0, 0x61, 0xcb) : QColor(0x91, 0x41, 0xac));
+        pal.setColor(g, QPalette::Link, dark ? mix(accent, Qt::white, 0.3) : mix(accent, Qt::black, 0.11));
+        pal.setColor(g, QPalette::LinkVisited, paletteColor(SvilaPalette::LinkVisited, dark));
         pal.setColor(g, QPalette::PlaceholderText, withAlpha(text, disabled ? 0.3 : 0.5));
 #if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
         pal.setColor(g, QPalette::Accent, acc);

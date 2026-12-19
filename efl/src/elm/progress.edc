@@ -1,0 +1,76 @@
+group { name: "elm/progressbar/horizontal/wheel/default";
+   alias: "elm/progressbar/vertical/wheel/default";
+   alias: "elm/progressbar/horizontal/fileselector/default";
+   data.item: "version" "123";
+   WHEEL_IMAGES
+   parts {
+      swallow { "elm.swallow.bar"; nomouse;
+         desc { "default";
+            fixed: 1 1;
+            max: 0 0;
+            visible: 0;
+         }
+      }
+      swallow { "elm.swallow.content"; nomouse;
+         desc { "default";
+            fixed: 1 1;
+            max: 0 0;
+            visible: 0;
+         }
+      }
+      spacer { "base";
+         scale: 1;
+         desc { "default";
+            rel1.offset: 4 4;
+            rel2.offset: -5 -5;
+            min: 24 24;
+            max: 24 24;
+            offscale;
+         }
+      }
+      image { "track"; nomouse;
+         desc { "default";
+            rel.to: "base";
+            image.normal: "spin-track.png";
+            color_class: "/bg/normal/progress/wheel";
+         }
+      }
+      image { "arc"; nomouse;
+         desc { "default";
+            rel.to: "base";
+            image.normal: "spin-arc-00.png";
+            color_class: "/fg/normal/progress/wheel";
+            visible: 0;
+         }
+         desc { "start"; inherit;
+            visible: 1;
+         }
+         desc { "end"; inherit: "start";
+            WHEEL_TWEENS
+         }
+      }
+   }
+   programs {
+      program { name: "spin"; signal: "elm,state,pulse,start"; source: "elm";
+         action: STATE_SET "start" 0.0;
+         target: "arc";
+         after: "spin_run";
+      }
+      program { name: "spin_run";
+         action: STATE_SET "end" 0.0;
+         transition: LINEAR 0.9;
+         target: "arc";
+         after: "spin";
+      }
+      program { signal: "elm,state,pulse,stop"; source: "elm";
+         action: ACTION_STOP;
+         target: "spin";
+         target: "spin_run";
+         after: "spin_stop";
+      }
+      program { name: "spin_stop";
+         action: STATE_SET "default" 0.0;
+         target: "arc";
+      }
+   }
+}

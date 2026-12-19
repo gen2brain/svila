@@ -1,0 +1,584 @@
+* {
+  outline-color: $focus-ring;
+  outline-style: solid;
+  outline-width: 0;
+  outline-offset: -2px;
+  -gtk-secondary-caret-color: $accent;
+}
+
+*:focus-visible { outline-width: 2px; }
+
+.background, window {
+  background-color: $window;
+  color: $text;
+}
+
+label {
+  caret-color: currentColor;
+  &:disabled { color: $fg-dim; }
+  &.dim-label { color: $fg-dim; }
+  selection { background-color: $accent; color: $accent-fg; }
+}
+
+.dim-label { color: $fg-dim; }
+
+*:link, button.link { color: $link; }
+*:visited { color: $link-visited; }
+
+selection, text selection, *:selected {
+  background-color: $accent;
+  color: $accent-fg;
+}
+
+.view, textview > text, iconview, gridview, listview, columnview {
+  background-color: $base;
+  color: $text;
+  &:disabled { color: $disabled-view-text; }
+}
+
+textview > border { background-color: $base; }
+
+rubberband {
+  border: 1px solid $accent;
+  background-color: rgba($accent, 0.2);
+}
+
+separator {
+  min-width: 1px;
+  min-height: 1px;
+  background-color: $separator;
+}
+
+button {
+  @include button;
+  outline-offset: 1px;
+
+  &.flat, &.image-button.flat { @include flat-button; }
+  &.suggested-action { @include accent-button($accent, $accent-shade); }
+  &.destructive-action { @include accent-button($destructive, mix(#000000, $destructive, if($dark, 33.3%, 20%))); }
+  &.image-button { min-width: 22px; padding: 3px 4px; }
+  &.circular { border-radius: 9999px; }
+  &.link { padding: 0; background-color: transparent; }
+  &.text-button.image-button > box { border-spacing: 4px; }
+}
+
+menubutton > button > box, dropdown > button > box { border-spacing: 6px; }
+
+combobox arrow, dropdown arrow, menubutton arrow {
+  -gtk-icon-source: -gtk-icontheme('pan-down-symbolic');
+  min-width: 16px;
+  min-height: 16px;
+  color: $arrow;
+}
+
+.linked:not(.vertical) > button:not(:last-child), .linked:not(.vertical) > entry:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.linked:not(.vertical) > button:not(:first-child), .linked:not(.vertical) > entry:not(:first-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+entry, passwordentry, searchbar entry {
+  @include field("&:focus-within");
+  border-spacing: 6px;
+  outline: none;
+  > image { color: $arrow; }
+  > text > placeholder { color: $placeholder; }
+  > progress {
+    margin: 0 -6px -4px;
+    border-bottom: 2px solid $accent;
+    background-color: transparent;
+  }
+}
+
+text > placeholder { color: $placeholder; }
+
+spinbutton {
+  &:not(.vertical) {
+    @include field("&:focus-within");
+    padding: 0;
+    border-spacing: 0;
+    outline: none;
+
+    > text {
+      min-width: 28px;
+      padding: 3px 8px;
+      border: none;
+      background-color: transparent;
+    }
+
+    > button {
+      min-width: 22px;
+      padding: 0 3px;
+      border: none;
+      border-left: 1px solid $field-border-disabled;
+      border-radius: 0;
+      background-color: transparent;
+      color: $arrow;
+
+      &:hover { background-color: $flat-hover; color: $text; }
+      &:active { background-color: $flat-pressed; }
+      &:disabled { color: $disabled-view-text; background-color: transparent; }
+      &:last-child { border-top-right-radius: $radius - 1px; border-bottom-right-radius: $radius - 1px; }
+    }
+  }
+
+  &.vertical {
+    > text { @include field("&:focus-within"); min-width: 28px; border-radius: 0; }
+    > button { @include button; }
+    > button.up { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    > button.down { border-top-left-radius: 0; border-top-right-radius: 0; }
+  }
+}
+
+checkbutton {
+  border-spacing: 6px;
+  border-radius: $radius;
+  outline-offset: 0;
+  &.text-button { padding: 2px 0; }
+}
+
+check {
+  @include indicator(4px);
+  &:checked { -gtk-icon-source: -gtk-recolor(url("assets/check-symbolic.svg")); }
+  &:indeterminate { -gtk-icon-source: -gtk-recolor(url("assets/dash-symbolic.svg")); }
+}
+
+radio {
+  @include indicator(9999px);
+  &:checked { -gtk-icon-source: -gtk-recolor(url("assets/bullet-symbolic.svg")); }
+  &:indeterminate { -gtk-icon-source: -gtk-recolor(url("assets/dash-symbolic.svg")); }
+}
+
+switch {
+  border: none;
+  border-radius: 9999px;
+  background-color: $switch;
+  color: transparent;
+  outline-offset: 1px;
+  transition: $transition;
+
+  &:hover { background-color: $switch-hover; }
+  &:checked { background-color: $accent; }
+  &:checked:hover { background-color: $selected-hover; }
+  &:disabled { background-color: $track-disabled; }
+  &:disabled:checked { background-color: $accent-disabled; }
+
+  > image { color: transparent; }
+
+  > slider {
+    min-width: 20px;
+    min-height: 20px;
+    margin: 2px;
+    border-radius: 9999px;
+    background-color: $knob;
+    box-shadow: 0 1px 2px $knob-shadow;
+    transition: $transition;
+  }
+  &:hover > slider { background-color: $knob-hover; }
+  &:disabled > slider { background-color: $knob-disabled; box-shadow: none; }
+}
+
+scale {
+  min-width: 10px;
+  min-height: 10px;
+  padding: 9px;
+
+  > trough {
+    min-width: 4px;
+    min-height: 4px;
+    border-radius: 9999px;
+    background-color: $track;
+    outline-offset: 4px;
+
+    > highlight, > fill { border-radius: 9999px; }
+    > highlight { background-color: $accent; }
+    > fill { background-color: $scroll-disabled; }
+
+    > slider {
+      min-width: 18px;
+      min-height: 18px;
+      margin: -7px;
+      border-radius: 9999px;
+      background-color: $knob;
+      box-shadow: 0 1px 2px $knob-shadow, 0 0 0 1px $field-border;
+      transition: $transition;
+
+      &:hover { background-color: $knob-hover; box-shadow: 0 1px 2px $knob-shadow, 0 0 0 1px $field-border-hover; }
+      &:active { background-color: $knob-pressed; }
+    }
+  }
+
+  &:disabled > trough {
+    background-color: $track-disabled;
+    > highlight { background-color: $accent-disabled; }
+    > slider { background-color: $knob-disabled; box-shadow: 0 0 0 1px $field-border-disabled; }
+  }
+
+  > marks, > value { color: $fg-dim; }
+  indicator { min-width: 1px; min-height: 4px; background-color: $fg-dim; }
+}
+
+progressbar {
+  color: $fg-dim;
+  font-size: smaller;
+
+  &.horizontal > trough { min-width: 120px; }
+  &.horizontal > trough, &.horizontal > trough > progress { min-height: 6px; }
+  &.vertical > trough { min-height: 80px; }
+  &.vertical > trough, &.vertical > trough > progress { min-width: 6px; }
+
+  > trough {
+    border-radius: 9999px;
+    background-color: $track;
+    > progress { border-radius: 9999px; background-color: $accent; }
+  }
+  &:disabled > trough {
+    background-color: $track-disabled;
+    > progress { background-color: $accent-disabled; }
+  }
+}
+
+levelbar {
+  > trough { padding: 0; border-radius: 9999px; background-color: $track; }
+  block { min-width: 32px; min-height: 6px; border-radius: 9999px; }
+  block.filled, block.high { background-color: $accent; }
+  block.low { background-color: if($dark, #e5a50a, #c88800); }
+  block.full { background-color: if($dark, #33d17a, #2ec27e); }
+  block.empty { background-color: transparent; }
+}
+
+scrollbar {
+  background-color: transparent;
+  transition: $transition;
+
+  > range > trough > slider {
+    min-width: 4px;
+    min-height: 4px;
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: $scroll;
+    transition: $transition;
+
+    &:hover { background-color: $scroll-hover; }
+    &:active { background-color: $scroll-pressed; }
+    &:disabled { background-color: $scroll-disabled; }
+  }
+
+  &.horizontal > range > trough > slider { min-width: 32px; }
+  &.vertical > range > trough > slider { min-height: 32px; }
+
+  &:hover { background-color: $scroll-groove; }
+  &:hover > range > trough > slider { min-width: 8px; min-height: 8px; }
+  &.horizontal:hover > range > trough > slider { min-width: 32px; }
+  &.vertical:hover > range > trough > slider { min-height: 32px; }
+
+  &.overlay-indicator:not(.hovering) {
+    background-color: transparent;
+    > range > trough > slider { min-width: 3px; min-height: 3px; margin: 1px; border: none; }
+    &.horizontal > range > trough > slider { min-width: 32px; }
+    &.vertical > range > trough > slider { min-height: 32px; }
+  }
+  &.overlay-indicator.hovering { background-color: $scroll-groove; }
+
+  > range > trough { border: none; background: none; }
+  button { min-width: 0; min-height: 0; padding: 0; border: none; background: none; -gtk-icon-source: none; }
+}
+
+scrolledwindow {
+  > junction { background-color: transparent; }
+  > overshoot, > undershoot { background: none; }
+  &.frame { border: 1px solid $field-border; border-radius: $radius; }
+}
+
+frame, .frame {
+  border: 1px solid $card-border;
+  border-radius: $card-radius;
+}
+frame > label { margin: 2px 6px; }
+frame.flat { border-style: none; }
+
+notebook {
+  > header {
+    padding: 3px;
+    background-color: $tab-strip;
+
+    &.top { border-bottom: 1px solid $card-border; }
+    &.bottom { border-top: 1px solid $card-border; }
+    &.left { border-right: 1px solid $card-border; }
+    &.right { border-left: 1px solid $card-border; }
+
+    > tabs { border-spacing: 2px; }
+    > tabs > tab {
+      min-height: 22px;
+      padding: 3px 12px;
+      border-radius: $radius;
+      color: $tab-text;
+      outline-offset: -1px;
+      transition: $transition;
+
+      &:hover { background-color: $tab-hover; color: $text; }
+      &:checked {
+        background-color: $tab-card;
+        color: $text;
+        box-shadow: 0 1px 2px $tab-card-shadow, 0 0 0 1px $tab-card-border;
+      }
+      &:disabled { color: $fg-dim; }
+
+      button.flat { min-width: 16px; min-height: 16px; padding: 0; margin: 0 -4px 0 4px; }
+    }
+    > tabs > arrow { color: $arrow; min-width: 16px; min-height: 16px; }
+  }
+
+  > stack:not(:only-child) { background-color: $base; }
+  &.frame { border: 1px solid $card-border; border-radius: $card-radius; }
+}
+
+columnview.view, treeview.view {
+  border-left-color: $separator;
+  border-top-color: $separator;
+
+  &:hover:not(:selected) { background-color: $row-hover; }
+
+  &:selected, &:selected:focus { background-color: $accent; color: $accent-fg; border-radius: 0; }
+  &.separator { min-height: 2px; color: $separator; }
+  &.expander {
+    -gtk-icon-source: -gtk-icontheme('pan-end-symbolic');
+    color: $arrow;
+    &:checked { -gtk-icon-source: -gtk-icontheme('pan-down-symbolic'); }
+    &:dir(rtl) { -gtk-icon-source: -gtk-icontheme('pan-end-symbolic-rtl'); }
+    &:selected { color: $accent-fg; }
+  }
+  &.dnd { border: 1px solid $accent; }
+}
+
+treeview.view > header > button, columnview > header > button {
+  min-height: 0;
+  padding: 4px 6px;
+  border: none;
+  border-bottom: 1px solid $separator;
+  border-right: 1px solid $separator;
+  border-radius: 0;
+  background-color: $base;
+  color: $tab-text;
+  font-weight: bold;
+
+  &:hover { background-color: $row-hover; color: $text; }
+  &:active { background-color: $flat-hover; }
+  &:last-child { border-right: none; }
+}
+
+columnview > listview > row, listview > row, list > row, .list > row {
+  padding: 2px;
+  &:hover:not(:selected) { background-color: $row-hover; }
+  &:selected { background-color: $accent; color: $accent-fg; }
+}
+
+list, .list {
+  background-color: $base;
+  color: $text;
+}
+
+expander-widget > box > title > expander, expander {
+  min-width: 16px;
+  min-height: 16px;
+  color: $arrow;
+  -gtk-icon-source: -gtk-icontheme('pan-end-symbolic');
+  &:dir(rtl) { -gtk-icon-source: -gtk-icontheme('pan-end-symbolic-rtl'); }
+  &:checked { -gtk-icon-source: -gtk-icontheme('pan-down-symbolic'); }
+}
+
+menubar {
+  padding: 0;
+  background-color: $base;
+  box-shadow: inset 0 -1px $card-border;
+
+  > item {
+    min-height: 16px;
+    padding: 4px 8px;
+    border-radius: $radius;
+
+    &:hover, &:selected { background-color: $menubar-hover; color: $text; }
+    &:disabled { color: $fg-dim; }
+  }
+}
+
+popover.background {
+  background-color: transparent;
+  font: initial;
+
+  > contents {
+    padding: 4px;
+    border: 1px solid $menu-border;
+    border-radius: $card-radius;
+    background-color: $menu;
+    color: $text;
+    box-shadow: 0 2px 8px $popup-shadow;
+  }
+  > arrow {
+    border: 1px solid $menu-border;
+    background-color: $menu;
+  }
+
+  separator { margin: 4px 0; background-color: $menu-separator; }
+  > contents > list, > contents > .view { background-color: transparent; }
+}
+
+popover.menu {
+  > contents { padding: 4px; }
+
+  modelbutton {
+    min-height: 22px;
+    min-width: 40px;
+    padding: 2px 10px;
+    border-radius: $radius - 2px;
+
+    &:hover, &:selected { background-color: $menu-hover; color: $text; }
+    &:disabled { color: $fg-dim; }
+
+    > arrow.left { -gtk-icon-source: -gtk-icontheme('pan-start-symbolic'); }
+    > arrow.right { -gtk-icon-source: -gtk-icontheme('pan-end-symbolic'); }
+    > arrow { color: $arrow; min-width: 16px; min-height: 16px; }
+    > arrow.right, > check.right, > radio.right { margin-left: 10px; }
+    > arrow.left, > check.left, > radio.left { margin-right: 6px; }
+  }
+
+  accelerator { color: $fg-dim; margin-left: 12px; }
+  label.title { font-weight: bold; padding: 4px 10px; }
+}
+
+dropdown > popover.menu > contents, combobox > popover.menu > contents { padding: 4px; }
+
+popover.menu, dropdown > popover {
+  scrolledwindow { border: none; background-color: transparent; }
+  listview, list, .view { background-color: transparent; }
+  listview > row, list > row {
+    min-height: 22px;
+    padding: 2px 6px;
+    border-radius: $radius - 2px;
+    &:hover:not(:selected) { background-color: $menu-hover; }
+  }
+  treeview.view:hover:not(:selected) { background-color: $menu-hover; }
+}
+
+tooltip {
+  padding: 5px 9px;
+  border-radius: $radius;
+  box-shadow: none;
+
+  &.background { background-color: $tooltip; }
+  > box { border-spacing: 6px; }
+  label { color: $tooltip-text; }
+}
+
+headerbar {
+  min-height: 38px;
+  padding: 0 6px;
+  border-spacing: 6px;
+  border-bottom: 1px solid $titlebar-border;
+  background-color: $titlebar;
+  color: $text;
+  box-shadow: none;
+
+  .title { font-weight: bold; padding: 0 12px; }
+  .subtitle { font-size: smaller; color: $fg-dim; }
+
+  button:not(.suggested-action):not(.destructive-action) { @include flat-button; }
+
+  &:backdrop { color: $fg-dim; }
+}
+
+windowcontrols {
+  border-spacing: 4px;
+  > button {
+    min-width: 22px;
+    min-height: 22px;
+    padding: 2px;
+    border-radius: 9999px;
+    @include flat-button;
+  }
+}
+
+window.csd {
+  border-radius: $card-radius;
+  box-shadow: 0 3px 9px 1px $window-shadow-focused, 0 0 0 1px $titlebar-border;
+  &:backdrop { box-shadow: 0 2px 6px $window-shadow, 0 0 0 1px $titlebar-border; }
+  &.maximized, &.fullscreen, &.tiled, &.tiled-top, &.tiled-left, &.tiled-right, &.tiled-bottom { border-radius: 0; }
+  > .titlebar { border-top-left-radius: $card-radius; border-top-right-radius: $card-radius; }
+}
+
+window.solid-csd { box-shadow: inset 0 0 0 1px $titlebar-border; }
+
+window.dialog.message {
+  .titlebar {
+    min-height: 12px;
+    border: none;
+    background-color: $window;
+    box-shadow: none;
+  }
+  box.dialog-vbox.vertical { border-spacing: 18px; }
+  label.title { font-weight: bold; }
+  .dialog-action-area {
+    padding: 0 12px 12px;
+    border-spacing: 6px;
+    > button { min-width: 72px; }
+  }
+}
+
+calendar {
+  border: 1px solid $field-border;
+  border-radius: $radius;
+  color: $text;
+
+  > header {
+    border-bottom: 1px solid $separator;
+    > button { @include flat-button; min-height: 22px; color: $arrow; }
+  }
+  > grid {
+    padding: 2px;
+    > label.week-number, > label.day-name { color: $tab-text; }
+    > label.day-number {
+      padding: 4px;
+      border-radius: $radius;
+      &:hover { background-color: $row-hover; }
+      &:selected { background-color: $accent; color: $accent-fg; }
+      &.other-month { color: $fg-dim; }
+      &.today { font-weight: bold; }
+    }
+  }
+}
+
+infobar > revealer > box { background-color: $card; }
+
+actionbar > revealer > box {
+  padding: 6px;
+  border-spacing: 6px;
+  border-top: 1px solid $separator;
+}
+
+paned > separator {
+  min-width: 1px;
+  min-height: 1px;
+  -gtk-icon-source: none;
+  background-color: $separator;
+  &.wide { min-width: 6px; min-height: 6px; background-color: $window; }
+}
+
+placessidebar, .navigation-sidebar {
+  background-color: $window;
+  > row { min-height: 30px; padding: 0 8px; border-radius: $radius - 2px; }
+}
+
+filechooser {
+  .path-bar button { @include flat-button; }
+  pathbar > button:checked { background-color: $flat-pressed; }
+}
+
+colorswatch { border-radius: $radius; }
+
+searchbar > revealer > box { padding: 6px; border-bottom: 1px solid $separator; }
+
+cursor-handle { background-color: transparent; }

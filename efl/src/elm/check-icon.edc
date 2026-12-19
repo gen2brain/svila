@@ -1,0 +1,138 @@
+group { name: "elm/check/base/icon";
+   alias: "elm/radio/base/icon";
+   images.image: "rounded-6.png" COMP;
+   script {
+      public icmode;
+      public update() {
+         new m = get_int(icmode);
+         new d = m & BT_DISABLED;
+         new on = m & CK_ON;
+         if (d) set_state(PART:"base", on ? "disabled_on" : "disabled", 0.0);
+         else if (m & BT_PRESSED) set_state(PART:"base", "pressed", 0.0);
+         else if (on) set_state(PART:"base", (m & BT_HOVER) ? "on_hover" : "on", 0.0);
+         else set_state(PART:"base", (m & BT_HOVER) ? "hover" : "default", 0.0);
+         set_state(PART:"clip", d ? "disabled" : "default", 0.0);
+         set_state(PART:"event", d ? "disabled" : "default", 0.0);
+         if ((m & BT_ICON) && (m & BT_LABEL)) set_state(PART:"elm.swallow.content", "visible", 0.0);
+         else if (m & BT_ICON) set_state(PART:"elm.swallow.content", "icononly", 0.0);
+         else set_state(PART:"elm.swallow.content", "default", 0.0);
+         if (!(m & BT_LABEL)) set_state(PART:"elm.text", "default", 0.0);
+         else set_state(PART:"elm.text", d ? "disabled" : "visible", 0.0);
+      }
+      public flag(f, v) {
+         new m = get_int(icmode);
+         if (v) m = m | f; else m = m & ~f;
+         if (m != get_int(icmode)) { set_int(icmode, m); update(); }
+      }
+   }
+   parts {
+      image { "base"; nomouse;
+         scale: 1;
+         desc { "default";
+            min: 30 30;
+            ROUNDED("/bg/normal/button")
+         }
+         desc { "hover"; inherit;
+            color_class: "/bg/hover/button";
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/button";
+         }
+         desc { "on"; inherit;
+            color_class: "/bg/selected/button";
+         }
+         desc { "on_hover"; inherit;
+            color_class: "/bg/selected/hover/button";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/bg/disabled/button";
+         }
+         desc { "disabled_on"; inherit;
+            color_class: "/bg/disabled/selected/button";
+         }
+      }
+      rect { "clip";
+         desc { "default"; }
+         desc { "disabled"; inherit;
+            color: 255 255 255 110;
+         }
+      }
+      swallow { "elm.swallow.content"; nomouse;
+         clip_to: "clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 0.0 0.5;
+            rel1.offset: 7 7;
+            rel2.relative: 0.0 1.0;
+            rel2.offset: 7 -8;
+            visible: 0;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            min: 16 16;
+            visible: 1;
+         }
+         desc { "icononly"; inherit;
+            fixed: 0 0;
+            align: 0.5 0.5;
+            rel2.relative: 1.0 1.0;
+            rel2.offset: -8 -8;
+            min: 16 16;
+            visible: 1;
+         }
+      }
+      text { "elm.text"; nomouse;
+         clip_to: "clip";
+         scale: 1;
+         desc { "default";
+            rel1.to_x: "elm.swallow.content";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: 6 6;
+            rel2.offset: -11 -7;
+            color_class: "/fg/normal/button";
+            text { font: FN; size: FONT_SIZE; min: 0 0; align: 0.5 0.5; text_class: "radio"; }
+            visible: 0;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            text.min: 1 1;
+            text.ellipsis: -1;
+            visible: 1;
+         }
+         desc { "disabled"; inherit: "visible";
+            color_class: "/fg/disabled/button";
+         }
+      }
+      rect { "event";
+         desc { "default";
+            color: 0 0 0 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 0;
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: ""; script { set_int(icmode, 0); update(); } }
+      program { signal: "mouse,in"; source: "event"; script { flag(BT_HOVER, 1); } }
+      program { signal: "mouse,out"; source: "event"; script { flag(BT_HOVER, 0); } }
+      program { signal: "mouse,down,1"; source: "event"; script { flag(BT_PRESSED, 1); } }
+      program { signal: "mouse,up,1"; source: "event"; script { flag(BT_PRESSED, 0); } }
+      program { signal: "mouse,clicked,1"; source: "event";
+         action: SIGNAL_EMIT "elm,action,radio,toggle" "elm";
+         after: "check_toggle";
+      }
+      program { name: "check_toggle";
+         action: SIGNAL_EMIT "elm,action,check,toggle" "elm";
+      }
+      program { signal: "elm,state,*,on"; source: "elm"; script { flag(CK_ON, 1); } }
+      program { signal: "elm,state,*,off"; source: "elm"; script { flag(CK_ON, 0); } }
+      program { signal: "elm,state,text,visible"; source: "elm"; script { flag(BT_LABEL, 1); } }
+      program { signal: "elm,state,text,hidden"; source: "elm"; script { flag(BT_LABEL, 0); } }
+      program { signal: "elm,state,icon,visible"; source: "elm"; script { flag(BT_ICON, 1); } }
+      program { signal: "elm,state,icon,hidden"; source: "elm"; script { flag(BT_ICON, 0); } }
+      program { signal: "elm,state,disabled"; source: "elm"; script { flag(BT_DISABLED, 1); } }
+      program { signal: "elm,state,enabled"; source: "elm"; script { flag(BT_DISABLED, 0); } }
+   }
+}

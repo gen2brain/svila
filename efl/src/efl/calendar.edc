@@ -1,0 +1,3834 @@
+group { name: "efl/calendar";
+   data.item: "version" "123";
+   data.item: "focus_highlight" "on";
+   images.image: "rounded-6.png" COMP;
+   images.image: "ring-6.png" COMP;
+   images.image: "arrow-l.png" COMP;
+   images.image: "arrow-r.png" COMP;
+   script {
+      public win_focus;
+      public last_focused;
+      public cl0, cl1, cl2, cl3, cl4, cl5, cl6, cl7, cl8, cl9, cl10, cl11, cl12, cl13, cl14, cl15, cl16, cl17, cl18, cl19, cl20, cl21, cl22, cl23, cl24, cl25, cl26, cl27, cl28, cl29, cl30, cl31, cl32, cl33, cl34, cl35, cl36, cl37, cl38, cl39, cl40, cl41;
+      public cell(i, f, on) {
+         new m = get_int(cl0 + i);
+         if (on) m = m | f; else m = m & ~f;
+         set_int(cl0 + i, m);
+         new nm[24];
+         snprintf(nm, 24, "efl.cit_%d.text", i);
+         new tx = get_part_id(nm);
+         snprintf(nm, 24, "cit_%d_bg", i);
+         new bg = get_part_id(nm);
+         snprintf(nm, 24, "cit_%d_focus", i);
+         new fc = get_part_id(nm);
+         if (m & CL_SEL) set_state(tx, "selected", 0.0);
+         else if (m & CL_DIS) set_state(tx, "disabled", 0.0);
+         else if (m & CL_TODAY) set_state(tx, "today", 0.0);
+         else set_state(tx, "default", 0.0);
+         if (m & CL_SEL) set_state(bg, "selected", 0.0);
+         else if ((m & CL_HOVER) && !(m & CL_DIS)) set_state(bg, "hover", 0.0);
+         else set_state(bg, "default", 0.0);
+         if ((m & CL_FOCUS) && get_int(win_focus)) set_state(fc, "visible", 0.0);
+         else set_state(fc, "default", 0.0);
+      }
+   }
+   styles {
+      style { name: "svila_cal_day"; base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/normal/calendar/day align=center text_class=calendar_day_text"; }
+      style { name: "svila_cal_today"; base: "font="FNBD" font_size="FONT_SIZE" color=cc:/fg/normal/calendar/day/today align=center text_class=calendar_day_text_today"; }
+      style { name: "svila_cal_disabled"; base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/normal/calendar/day/disabled align=center text_class=calendar_day_text_disabled"; }
+      style { name: "svila_cal_selected"; base: "font="FNBD" font_size="FONT_SIZE" color=cc:/fg/selected/calendar/day align=center text_class=calendar_day_text_selected"; }
+   }
+   parts {
+      spacer { "bg";
+         scale: 1;
+         desc { "default";
+            rel1.offset: 6 6;
+            rel2.offset: -7 -7;
+            offscale;
+         }
+      }
+      swallow { "efl.background";
+         desc { "default";
+            rel.to: "bg";
+         }
+      }
+      spacer { "title_row";
+         scale: 1;
+         desc { "default";
+            rel.to: "bg";
+            rel2.relative: 1.0 0.0;
+            align: 0.5 0.0;
+            min: 0 28;
+            fixed: 0 1;
+         }
+      }
+      spacer { "left_bt";
+         scale: 1;
+         desc { "default";
+            rel.to: "title_row";
+            align: 0.0 0.5;
+            min: 28 28;
+            max: 28 28;
+            fixed: 1 1;
+         }
+      }
+      spacer { "right_bt";
+         scale: 1;
+         desc { "default";
+            rel.to: "title_row";
+            align: 1.0 0.5;
+            min: 28 28;
+            max: 28 28;
+            fixed: 1 1;
+         }
+      }
+      swallow { "efl.calendar.button.left";
+         desc { "default";
+            rel.to: "left_bt";
+         }
+         desc { "rtl"; inherit;
+            rel.to: "right_bt";
+         }
+      }
+      swallow { "efl.calendar.button.right";
+         desc { "default";
+            rel.to: "right_bt";
+         }
+         desc { "rtl"; inherit;
+            rel.to: "left_bt";
+         }
+      }
+      text { "month_text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.to_x: "left_bt";
+            rel1.relative: 1.0 0.0;
+            rel1.to_y: "title_row";
+            rel2.to_x: "right_bt";
+            rel2.relative: 0.0 1.0;
+            rel2.to_y: "title_row";
+            color_class: "/fg/normal/calendar/text/title";
+            text { font: FNBD; size: FONT_SIZE; min: 0 1; text_class: "calendar_month_text"; }
+         }
+      }
+      spacer { "header";
+         scale: 1;
+         desc { "default";
+            rel.to: "bg";
+            rel1.to_y: "title_row";
+            rel1.relative: 0.0 1.0;
+            rel1.offset: 0 6;
+            rel2.to_y: "title_row";
+            rel2.relative: 1.0 1.0;
+            align: 0.5 0.0;
+            min: 0 20;
+            fixed: 0 1;
+            offscale;
+         }
+      }
+      spacer { "base";
+         desc { "default";
+            rel1.to_x: "bg";
+            rel1.to_y: "header";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "bg";
+         }
+      }
+      spacer { "ch_0_base";
+         desc { "default";
+            rel.to: "header";
+            rel1.relative: 0.000000 0.0;
+            rel2.relative: 0.142857 1.0;
+         }
+      }
+      text { "efl.ch_0.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "ch_0_base";
+            color_class: "/fg/normal/calendar/text/day";
+            text { font: FN; size: 9; min: 1 1; ellipsis: -1; text_class: "calendar_weekday_text"; }
+         }
+      }
+      spacer { "ch_1_base";
+         desc { "default";
+            rel.to: "header";
+            rel1.relative: 0.142857 0.0;
+            rel2.relative: 0.285714 1.0;
+         }
+      }
+      text { "efl.ch_1.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "ch_1_base";
+            color_class: "/fg/normal/calendar/text/day";
+            text { font: FN; size: 9; min: 1 1; ellipsis: -1; text_class: "calendar_weekday_text"; }
+         }
+      }
+      spacer { "ch_2_base";
+         desc { "default";
+            rel.to: "header";
+            rel1.relative: 0.285714 0.0;
+            rel2.relative: 0.428571 1.0;
+         }
+      }
+      text { "efl.ch_2.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "ch_2_base";
+            color_class: "/fg/normal/calendar/text/day";
+            text { font: FN; size: 9; min: 1 1; ellipsis: -1; text_class: "calendar_weekday_text"; }
+         }
+      }
+      spacer { "ch_3_base";
+         desc { "default";
+            rel.to: "header";
+            rel1.relative: 0.428571 0.0;
+            rel2.relative: 0.571429 1.0;
+         }
+      }
+      text { "efl.ch_3.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "ch_3_base";
+            color_class: "/fg/normal/calendar/text/day";
+            text { font: FN; size: 9; min: 1 1; ellipsis: -1; text_class: "calendar_weekday_text"; }
+         }
+      }
+      spacer { "ch_4_base";
+         desc { "default";
+            rel.to: "header";
+            rel1.relative: 0.571429 0.0;
+            rel2.relative: 0.714286 1.0;
+         }
+      }
+      text { "efl.ch_4.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "ch_4_base";
+            color_class: "/fg/normal/calendar/text/day";
+            text { font: FN; size: 9; min: 1 1; ellipsis: -1; text_class: "calendar_weekday_text"; }
+         }
+      }
+      spacer { "ch_5_base";
+         desc { "default";
+            rel.to: "header";
+            rel1.relative: 0.714286 0.0;
+            rel2.relative: 0.857143 1.0;
+         }
+      }
+      text { "efl.ch_5.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "ch_5_base";
+            color_class: "/fg/normal/calendar/text/day";
+            text { font: FN; size: 9; min: 1 1; ellipsis: -1; text_class: "calendar_weekday_text"; }
+         }
+      }
+      spacer { "ch_6_base";
+         desc { "default";
+            rel.to: "header";
+            rel1.relative: 0.857143 0.0;
+            rel2.relative: 1.000000 1.0;
+         }
+      }
+      text { "efl.ch_6.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "ch_6_base";
+            color_class: "/fg/normal/calendar/text/day";
+            text { font: FN; size: 9; min: 1 1; ellipsis: -1; text_class: "calendar_weekday_text"; }
+         }
+      }
+      spacer { "cit_0_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.000000 0.000000;
+            rel2.relative: 0.142857 0.166667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_0_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_0_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_0_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_0_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_0_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_0_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_0.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_0_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_0.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_0_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_1_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.142857 0.000000;
+            rel2.relative: 0.285714 0.166667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_1_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_1_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_1_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_1_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_1_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_1_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_1.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_1_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_1.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_1_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_2_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.285714 0.000000;
+            rel2.relative: 0.428571 0.166667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_2_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_2_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_2_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_2_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_2_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_2_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_2.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_2_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_2.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_2_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_3_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.428571 0.000000;
+            rel2.relative: 0.571429 0.166667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_3_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_3_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_3_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_3_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_3_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_3_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_3.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_3_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_3.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_3_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_4_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.571429 0.000000;
+            rel2.relative: 0.714286 0.166667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_4_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_4_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_4_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_4_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_4_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_4_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_4.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_4_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_4.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_4_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_5_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.714286 0.000000;
+            rel2.relative: 0.857143 0.166667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_5_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_5_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_5_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_5_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_5_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_5_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_5.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_5_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_5.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_5_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_6_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.857143 0.000000;
+            rel2.relative: 1.000000 0.166667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_6_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_6_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_6_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_6_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_6_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_6_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_6.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_6_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_6.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_6_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_7_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.000000 0.166667;
+            rel2.relative: 0.142857 0.333333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_7_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_7_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_7_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_7_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_7_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_7_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_7.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_7_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_7.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_7_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_8_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.142857 0.166667;
+            rel2.relative: 0.285714 0.333333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_8_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_8_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_8_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_8_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_8_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_8_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_8.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_8_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_8.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_8_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_9_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.285714 0.166667;
+            rel2.relative: 0.428571 0.333333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_9_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_9_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_9_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_9_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_9_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_9_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_9.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_9_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_9.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_9_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_10_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.428571 0.166667;
+            rel2.relative: 0.571429 0.333333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_10_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_10_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_10_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_10_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_10_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_10_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_10.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_10_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_10.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_10_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_11_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.571429 0.166667;
+            rel2.relative: 0.714286 0.333333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_11_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_11_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_11_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_11_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_11_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_11_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_11.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_11_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_11.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_11_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_12_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.714286 0.166667;
+            rel2.relative: 0.857143 0.333333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_12_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_12_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_12_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_12_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_12_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_12_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_12.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_12_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_12.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_12_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_13_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.857143 0.166667;
+            rel2.relative: 1.000000 0.333333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_13_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_13_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_13_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_13_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_13_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_13_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_13.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_13_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_13.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_13_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_14_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.000000 0.333333;
+            rel2.relative: 0.142857 0.500000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_14_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_14_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_14_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_14_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_14_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_14_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_14.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_14_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_14.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_14_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_15_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.142857 0.333333;
+            rel2.relative: 0.285714 0.500000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_15_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_15_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_15_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_15_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_15_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_15_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_15.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_15_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_15.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_15_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_16_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.285714 0.333333;
+            rel2.relative: 0.428571 0.500000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_16_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_16_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_16_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_16_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_16_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_16_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_16.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_16_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_16.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_16_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_17_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.428571 0.333333;
+            rel2.relative: 0.571429 0.500000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_17_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_17_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_17_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_17_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_17_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_17_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_17.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_17_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_17.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_17_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_18_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.571429 0.333333;
+            rel2.relative: 0.714286 0.500000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_18_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_18_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_18_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_18_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_18_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_18_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_18.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_18_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_18.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_18_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_19_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.714286 0.333333;
+            rel2.relative: 0.857143 0.500000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_19_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_19_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_19_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_19_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_19_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_19_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_19.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_19_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_19.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_19_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_20_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.857143 0.333333;
+            rel2.relative: 1.000000 0.500000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_20_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_20_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_20_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_20_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_20_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_20_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_20.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_20_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_20.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_20_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_21_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.000000 0.500000;
+            rel2.relative: 0.142857 0.666667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_21_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_21_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_21_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_21_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_21_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_21_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_21.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_21_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_21.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_21_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_22_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.142857 0.500000;
+            rel2.relative: 0.285714 0.666667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_22_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_22_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_22_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_22_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_22_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_22_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_22.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_22_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_22.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_22_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_23_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.285714 0.500000;
+            rel2.relative: 0.428571 0.666667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_23_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_23_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_23_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_23_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_23_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_23_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_23.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_23_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_23.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_23_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_24_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.428571 0.500000;
+            rel2.relative: 0.571429 0.666667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_24_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_24_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_24_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_24_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_24_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_24_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_24.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_24_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_24.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_24_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_25_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.571429 0.500000;
+            rel2.relative: 0.714286 0.666667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_25_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_25_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_25_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_25_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_25_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_25_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_25.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_25_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_25.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_25_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_26_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.714286 0.500000;
+            rel2.relative: 0.857143 0.666667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_26_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_26_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_26_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_26_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_26_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_26_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_26.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_26_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_26.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_26_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_27_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.857143 0.500000;
+            rel2.relative: 1.000000 0.666667;
+            min: 34 30;
+         }
+      }
+      rect { "cit_27_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_27_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_27_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_27_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_27_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_27_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_27.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_27_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_27.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_27_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_28_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.000000 0.666667;
+            rel2.relative: 0.142857 0.833333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_28_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_28_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_28_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_28_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_28_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_28_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_28.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_28_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_28.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_28_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_29_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.142857 0.666667;
+            rel2.relative: 0.285714 0.833333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_29_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_29_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_29_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_29_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_29_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_29_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_29.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_29_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_29.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_29_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_30_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.285714 0.666667;
+            rel2.relative: 0.428571 0.833333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_30_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_30_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_30_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_30_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_30_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_30_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_30.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_30_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_30.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_30_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_31_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.428571 0.666667;
+            rel2.relative: 0.571429 0.833333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_31_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_31_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_31_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_31_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_31_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_31_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_31.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_31_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_31.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_31_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_32_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.571429 0.666667;
+            rel2.relative: 0.714286 0.833333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_32_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_32_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_32_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_32_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_32_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_32_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_32.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_32_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_32.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_32_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_33_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.714286 0.666667;
+            rel2.relative: 0.857143 0.833333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_33_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_33_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_33_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_33_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_33_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_33_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_33.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_33_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_33.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_33_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_34_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.857143 0.666667;
+            rel2.relative: 1.000000 0.833333;
+            min: 34 30;
+         }
+      }
+      rect { "cit_34_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_34_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_34_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_34_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_34_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_34_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_34.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_34_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_34.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_34_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_35_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.000000 0.833333;
+            rel2.relative: 0.142857 1.000000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_35_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_35_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_35_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_35_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_35_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_35_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_35.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_35_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_35.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_35_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_36_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.142857 0.833333;
+            rel2.relative: 0.285714 1.000000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_36_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_36_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_36_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_36_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_36_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_36_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_36.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_36_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_36.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_36_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_37_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.285714 0.833333;
+            rel2.relative: 0.428571 1.000000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_37_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_37_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_37_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_37_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_37_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_37_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_37.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_37_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_37.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_37_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_38_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.428571 0.833333;
+            rel2.relative: 0.571429 1.000000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_38_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_38_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_38_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_38_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_38_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_38_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_38.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_38_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_38.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_38_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_39_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.571429 0.833333;
+            rel2.relative: 0.714286 1.000000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_39_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_39_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_39_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_39_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_39_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_39_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_39.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_39_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_39.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_39_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_40_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.714286 0.833333;
+            rel2.relative: 0.857143 1.000000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_40_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_40_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_40_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_40_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_40_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_40_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_40.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_40_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_40.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_40_event";
+            color: 0 0 0 0;
+         }
+      }
+      spacer { "cit_41_rect";
+         desc { "default";
+            rel.to: "base";
+            rel1.relative: 0.857143 0.833333;
+            rel2.relative: 1.000000 1.000000;
+            min: 34 30;
+         }
+      }
+      rect { "cit_41_event";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_41_rect";
+            color_class: "/bg/normal/calendar/day/normal";
+         }
+      }
+      image { "cit_41_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_41_rect";
+            max: 32 28;
+            ROUNDED("/bg/hover/calendar/day")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/calendar/day";
+            visible: 1;
+         }
+      }
+      image { "cit_41_focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_41_bg";
+            RING6("/border/focused/calendar/day")
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      textblock { "efl.cit_41.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "cit_41_bg";
+            text.style: "svila_cal_day";
+            text.min: 1 1;
+            text.ellipsis: -1;
+            text.align: 0.5 0.5;
+         }
+         desc { "today"; inherit;
+            text.style: "svila_cal_today";
+         }
+         desc { "disabled"; inherit;
+            text.style: "svila_cal_disabled";
+         }
+         desc { "selected"; inherit;
+            text.style: "svila_cal_selected";
+         }
+      }
+      rect { "efl.cit_41.access";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "cit_41_event";
+            color: 0 0 0 0;
+         }
+      }
+   }
+   programs {
+      program { signal: "efl,action,focus_highlight,show"; source: "efl";
+         script {
+            set_int(win_focus, 1);
+            cell(get_int(last_focused), 0, 0);
+         }
+      }
+      program { signal: "efl,action,focus_highlight,hide"; source: "efl";
+         script {
+            set_int(win_focus, 0);
+            cell(get_int(last_focused), 0, 0);
+         }
+      }
+      program { signal: "cit_0,selected"; source: "efl"; script { cell(0, 1, 1); } }
+      program { signal: "cit_0,unselected"; source: "efl"; script { cell(0, 1, 0); } }
+      program { signal: "cit_0,today"; source: "efl"; script { cell(0, 2, 1); } }
+      program { signal: "cit_0,not_today"; source: "efl"; script { cell(0, 2, 0); } }
+      program { signal: "cit_0,enable"; source: "efl"; script { cell(0, 4, 0); } }
+      program { signal: "cit_0,disable"; source: "efl"; script { cell(0, 4, 1); } }
+      program { signal: "cit_0,focused"; source: "efl"; script { set_int(last_focused, 0); cell(0, CL_FOCUS, 1); } }
+      program { signal: "cit_0,unfocused"; source: "efl"; script { cell(0, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_0_event"; script { cell(0, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_0_event"; script { cell(0, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_0_event";
+         action: SIGNAL_EMIT "efl,action,selected" "0";
+      }
+      program { signal: "cit_1,selected"; source: "efl"; script { cell(1, 1, 1); } }
+      program { signal: "cit_1,unselected"; source: "efl"; script { cell(1, 1, 0); } }
+      program { signal: "cit_1,today"; source: "efl"; script { cell(1, 2, 1); } }
+      program { signal: "cit_1,not_today"; source: "efl"; script { cell(1, 2, 0); } }
+      program { signal: "cit_1,enable"; source: "efl"; script { cell(1, 4, 0); } }
+      program { signal: "cit_1,disable"; source: "efl"; script { cell(1, 4, 1); } }
+      program { signal: "cit_1,focused"; source: "efl"; script { set_int(last_focused, 1); cell(1, CL_FOCUS, 1); } }
+      program { signal: "cit_1,unfocused"; source: "efl"; script { cell(1, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_1_event"; script { cell(1, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_1_event"; script { cell(1, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_1_event";
+         action: SIGNAL_EMIT "efl,action,selected" "1";
+      }
+      program { signal: "cit_2,selected"; source: "efl"; script { cell(2, 1, 1); } }
+      program { signal: "cit_2,unselected"; source: "efl"; script { cell(2, 1, 0); } }
+      program { signal: "cit_2,today"; source: "efl"; script { cell(2, 2, 1); } }
+      program { signal: "cit_2,not_today"; source: "efl"; script { cell(2, 2, 0); } }
+      program { signal: "cit_2,enable"; source: "efl"; script { cell(2, 4, 0); } }
+      program { signal: "cit_2,disable"; source: "efl"; script { cell(2, 4, 1); } }
+      program { signal: "cit_2,focused"; source: "efl"; script { set_int(last_focused, 2); cell(2, CL_FOCUS, 1); } }
+      program { signal: "cit_2,unfocused"; source: "efl"; script { cell(2, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_2_event"; script { cell(2, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_2_event"; script { cell(2, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_2_event";
+         action: SIGNAL_EMIT "efl,action,selected" "2";
+      }
+      program { signal: "cit_3,selected"; source: "efl"; script { cell(3, 1, 1); } }
+      program { signal: "cit_3,unselected"; source: "efl"; script { cell(3, 1, 0); } }
+      program { signal: "cit_3,today"; source: "efl"; script { cell(3, 2, 1); } }
+      program { signal: "cit_3,not_today"; source: "efl"; script { cell(3, 2, 0); } }
+      program { signal: "cit_3,enable"; source: "efl"; script { cell(3, 4, 0); } }
+      program { signal: "cit_3,disable"; source: "efl"; script { cell(3, 4, 1); } }
+      program { signal: "cit_3,focused"; source: "efl"; script { set_int(last_focused, 3); cell(3, CL_FOCUS, 1); } }
+      program { signal: "cit_3,unfocused"; source: "efl"; script { cell(3, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_3_event"; script { cell(3, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_3_event"; script { cell(3, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_3_event";
+         action: SIGNAL_EMIT "efl,action,selected" "3";
+      }
+      program { signal: "cit_4,selected"; source: "efl"; script { cell(4, 1, 1); } }
+      program { signal: "cit_4,unselected"; source: "efl"; script { cell(4, 1, 0); } }
+      program { signal: "cit_4,today"; source: "efl"; script { cell(4, 2, 1); } }
+      program { signal: "cit_4,not_today"; source: "efl"; script { cell(4, 2, 0); } }
+      program { signal: "cit_4,enable"; source: "efl"; script { cell(4, 4, 0); } }
+      program { signal: "cit_4,disable"; source: "efl"; script { cell(4, 4, 1); } }
+      program { signal: "cit_4,focused"; source: "efl"; script { set_int(last_focused, 4); cell(4, CL_FOCUS, 1); } }
+      program { signal: "cit_4,unfocused"; source: "efl"; script { cell(4, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_4_event"; script { cell(4, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_4_event"; script { cell(4, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_4_event";
+         action: SIGNAL_EMIT "efl,action,selected" "4";
+      }
+      program { signal: "cit_5,selected"; source: "efl"; script { cell(5, 1, 1); } }
+      program { signal: "cit_5,unselected"; source: "efl"; script { cell(5, 1, 0); } }
+      program { signal: "cit_5,today"; source: "efl"; script { cell(5, 2, 1); } }
+      program { signal: "cit_5,not_today"; source: "efl"; script { cell(5, 2, 0); } }
+      program { signal: "cit_5,enable"; source: "efl"; script { cell(5, 4, 0); } }
+      program { signal: "cit_5,disable"; source: "efl"; script { cell(5, 4, 1); } }
+      program { signal: "cit_5,focused"; source: "efl"; script { set_int(last_focused, 5); cell(5, CL_FOCUS, 1); } }
+      program { signal: "cit_5,unfocused"; source: "efl"; script { cell(5, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_5_event"; script { cell(5, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_5_event"; script { cell(5, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_5_event";
+         action: SIGNAL_EMIT "efl,action,selected" "5";
+      }
+      program { signal: "cit_6,selected"; source: "efl"; script { cell(6, 1, 1); } }
+      program { signal: "cit_6,unselected"; source: "efl"; script { cell(6, 1, 0); } }
+      program { signal: "cit_6,today"; source: "efl"; script { cell(6, 2, 1); } }
+      program { signal: "cit_6,not_today"; source: "efl"; script { cell(6, 2, 0); } }
+      program { signal: "cit_6,enable"; source: "efl"; script { cell(6, 4, 0); } }
+      program { signal: "cit_6,disable"; source: "efl"; script { cell(6, 4, 1); } }
+      program { signal: "cit_6,focused"; source: "efl"; script { set_int(last_focused, 6); cell(6, CL_FOCUS, 1); } }
+      program { signal: "cit_6,unfocused"; source: "efl"; script { cell(6, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_6_event"; script { cell(6, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_6_event"; script { cell(6, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_6_event";
+         action: SIGNAL_EMIT "efl,action,selected" "6";
+      }
+      program { signal: "cit_7,selected"; source: "efl"; script { cell(7, 1, 1); } }
+      program { signal: "cit_7,unselected"; source: "efl"; script { cell(7, 1, 0); } }
+      program { signal: "cit_7,today"; source: "efl"; script { cell(7, 2, 1); } }
+      program { signal: "cit_7,not_today"; source: "efl"; script { cell(7, 2, 0); } }
+      program { signal: "cit_7,enable"; source: "efl"; script { cell(7, 4, 0); } }
+      program { signal: "cit_7,disable"; source: "efl"; script { cell(7, 4, 1); } }
+      program { signal: "cit_7,focused"; source: "efl"; script { set_int(last_focused, 7); cell(7, CL_FOCUS, 1); } }
+      program { signal: "cit_7,unfocused"; source: "efl"; script { cell(7, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_7_event"; script { cell(7, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_7_event"; script { cell(7, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_7_event";
+         action: SIGNAL_EMIT "efl,action,selected" "7";
+      }
+      program { signal: "cit_8,selected"; source: "efl"; script { cell(8, 1, 1); } }
+      program { signal: "cit_8,unselected"; source: "efl"; script { cell(8, 1, 0); } }
+      program { signal: "cit_8,today"; source: "efl"; script { cell(8, 2, 1); } }
+      program { signal: "cit_8,not_today"; source: "efl"; script { cell(8, 2, 0); } }
+      program { signal: "cit_8,enable"; source: "efl"; script { cell(8, 4, 0); } }
+      program { signal: "cit_8,disable"; source: "efl"; script { cell(8, 4, 1); } }
+      program { signal: "cit_8,focused"; source: "efl"; script { set_int(last_focused, 8); cell(8, CL_FOCUS, 1); } }
+      program { signal: "cit_8,unfocused"; source: "efl"; script { cell(8, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_8_event"; script { cell(8, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_8_event"; script { cell(8, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_8_event";
+         action: SIGNAL_EMIT "efl,action,selected" "8";
+      }
+      program { signal: "cit_9,selected"; source: "efl"; script { cell(9, 1, 1); } }
+      program { signal: "cit_9,unselected"; source: "efl"; script { cell(9, 1, 0); } }
+      program { signal: "cit_9,today"; source: "efl"; script { cell(9, 2, 1); } }
+      program { signal: "cit_9,not_today"; source: "efl"; script { cell(9, 2, 0); } }
+      program { signal: "cit_9,enable"; source: "efl"; script { cell(9, 4, 0); } }
+      program { signal: "cit_9,disable"; source: "efl"; script { cell(9, 4, 1); } }
+      program { signal: "cit_9,focused"; source: "efl"; script { set_int(last_focused, 9); cell(9, CL_FOCUS, 1); } }
+      program { signal: "cit_9,unfocused"; source: "efl"; script { cell(9, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_9_event"; script { cell(9, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_9_event"; script { cell(9, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_9_event";
+         action: SIGNAL_EMIT "efl,action,selected" "9";
+      }
+      program { signal: "cit_10,selected"; source: "efl"; script { cell(10, 1, 1); } }
+      program { signal: "cit_10,unselected"; source: "efl"; script { cell(10, 1, 0); } }
+      program { signal: "cit_10,today"; source: "efl"; script { cell(10, 2, 1); } }
+      program { signal: "cit_10,not_today"; source: "efl"; script { cell(10, 2, 0); } }
+      program { signal: "cit_10,enable"; source: "efl"; script { cell(10, 4, 0); } }
+      program { signal: "cit_10,disable"; source: "efl"; script { cell(10, 4, 1); } }
+      program { signal: "cit_10,focused"; source: "efl"; script { set_int(last_focused, 10); cell(10, CL_FOCUS, 1); } }
+      program { signal: "cit_10,unfocused"; source: "efl"; script { cell(10, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_10_event"; script { cell(10, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_10_event"; script { cell(10, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_10_event";
+         action: SIGNAL_EMIT "efl,action,selected" "10";
+      }
+      program { signal: "cit_11,selected"; source: "efl"; script { cell(11, 1, 1); } }
+      program { signal: "cit_11,unselected"; source: "efl"; script { cell(11, 1, 0); } }
+      program { signal: "cit_11,today"; source: "efl"; script { cell(11, 2, 1); } }
+      program { signal: "cit_11,not_today"; source: "efl"; script { cell(11, 2, 0); } }
+      program { signal: "cit_11,enable"; source: "efl"; script { cell(11, 4, 0); } }
+      program { signal: "cit_11,disable"; source: "efl"; script { cell(11, 4, 1); } }
+      program { signal: "cit_11,focused"; source: "efl"; script { set_int(last_focused, 11); cell(11, CL_FOCUS, 1); } }
+      program { signal: "cit_11,unfocused"; source: "efl"; script { cell(11, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_11_event"; script { cell(11, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_11_event"; script { cell(11, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_11_event";
+         action: SIGNAL_EMIT "efl,action,selected" "11";
+      }
+      program { signal: "cit_12,selected"; source: "efl"; script { cell(12, 1, 1); } }
+      program { signal: "cit_12,unselected"; source: "efl"; script { cell(12, 1, 0); } }
+      program { signal: "cit_12,today"; source: "efl"; script { cell(12, 2, 1); } }
+      program { signal: "cit_12,not_today"; source: "efl"; script { cell(12, 2, 0); } }
+      program { signal: "cit_12,enable"; source: "efl"; script { cell(12, 4, 0); } }
+      program { signal: "cit_12,disable"; source: "efl"; script { cell(12, 4, 1); } }
+      program { signal: "cit_12,focused"; source: "efl"; script { set_int(last_focused, 12); cell(12, CL_FOCUS, 1); } }
+      program { signal: "cit_12,unfocused"; source: "efl"; script { cell(12, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_12_event"; script { cell(12, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_12_event"; script { cell(12, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_12_event";
+         action: SIGNAL_EMIT "efl,action,selected" "12";
+      }
+      program { signal: "cit_13,selected"; source: "efl"; script { cell(13, 1, 1); } }
+      program { signal: "cit_13,unselected"; source: "efl"; script { cell(13, 1, 0); } }
+      program { signal: "cit_13,today"; source: "efl"; script { cell(13, 2, 1); } }
+      program { signal: "cit_13,not_today"; source: "efl"; script { cell(13, 2, 0); } }
+      program { signal: "cit_13,enable"; source: "efl"; script { cell(13, 4, 0); } }
+      program { signal: "cit_13,disable"; source: "efl"; script { cell(13, 4, 1); } }
+      program { signal: "cit_13,focused"; source: "efl"; script { set_int(last_focused, 13); cell(13, CL_FOCUS, 1); } }
+      program { signal: "cit_13,unfocused"; source: "efl"; script { cell(13, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_13_event"; script { cell(13, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_13_event"; script { cell(13, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_13_event";
+         action: SIGNAL_EMIT "efl,action,selected" "13";
+      }
+      program { signal: "cit_14,selected"; source: "efl"; script { cell(14, 1, 1); } }
+      program { signal: "cit_14,unselected"; source: "efl"; script { cell(14, 1, 0); } }
+      program { signal: "cit_14,today"; source: "efl"; script { cell(14, 2, 1); } }
+      program { signal: "cit_14,not_today"; source: "efl"; script { cell(14, 2, 0); } }
+      program { signal: "cit_14,enable"; source: "efl"; script { cell(14, 4, 0); } }
+      program { signal: "cit_14,disable"; source: "efl"; script { cell(14, 4, 1); } }
+      program { signal: "cit_14,focused"; source: "efl"; script { set_int(last_focused, 14); cell(14, CL_FOCUS, 1); } }
+      program { signal: "cit_14,unfocused"; source: "efl"; script { cell(14, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_14_event"; script { cell(14, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_14_event"; script { cell(14, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_14_event";
+         action: SIGNAL_EMIT "efl,action,selected" "14";
+      }
+      program { signal: "cit_15,selected"; source: "efl"; script { cell(15, 1, 1); } }
+      program { signal: "cit_15,unselected"; source: "efl"; script { cell(15, 1, 0); } }
+      program { signal: "cit_15,today"; source: "efl"; script { cell(15, 2, 1); } }
+      program { signal: "cit_15,not_today"; source: "efl"; script { cell(15, 2, 0); } }
+      program { signal: "cit_15,enable"; source: "efl"; script { cell(15, 4, 0); } }
+      program { signal: "cit_15,disable"; source: "efl"; script { cell(15, 4, 1); } }
+      program { signal: "cit_15,focused"; source: "efl"; script { set_int(last_focused, 15); cell(15, CL_FOCUS, 1); } }
+      program { signal: "cit_15,unfocused"; source: "efl"; script { cell(15, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_15_event"; script { cell(15, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_15_event"; script { cell(15, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_15_event";
+         action: SIGNAL_EMIT "efl,action,selected" "15";
+      }
+      program { signal: "cit_16,selected"; source: "efl"; script { cell(16, 1, 1); } }
+      program { signal: "cit_16,unselected"; source: "efl"; script { cell(16, 1, 0); } }
+      program { signal: "cit_16,today"; source: "efl"; script { cell(16, 2, 1); } }
+      program { signal: "cit_16,not_today"; source: "efl"; script { cell(16, 2, 0); } }
+      program { signal: "cit_16,enable"; source: "efl"; script { cell(16, 4, 0); } }
+      program { signal: "cit_16,disable"; source: "efl"; script { cell(16, 4, 1); } }
+      program { signal: "cit_16,focused"; source: "efl"; script { set_int(last_focused, 16); cell(16, CL_FOCUS, 1); } }
+      program { signal: "cit_16,unfocused"; source: "efl"; script { cell(16, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_16_event"; script { cell(16, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_16_event"; script { cell(16, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_16_event";
+         action: SIGNAL_EMIT "efl,action,selected" "16";
+      }
+      program { signal: "cit_17,selected"; source: "efl"; script { cell(17, 1, 1); } }
+      program { signal: "cit_17,unselected"; source: "efl"; script { cell(17, 1, 0); } }
+      program { signal: "cit_17,today"; source: "efl"; script { cell(17, 2, 1); } }
+      program { signal: "cit_17,not_today"; source: "efl"; script { cell(17, 2, 0); } }
+      program { signal: "cit_17,enable"; source: "efl"; script { cell(17, 4, 0); } }
+      program { signal: "cit_17,disable"; source: "efl"; script { cell(17, 4, 1); } }
+      program { signal: "cit_17,focused"; source: "efl"; script { set_int(last_focused, 17); cell(17, CL_FOCUS, 1); } }
+      program { signal: "cit_17,unfocused"; source: "efl"; script { cell(17, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_17_event"; script { cell(17, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_17_event"; script { cell(17, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_17_event";
+         action: SIGNAL_EMIT "efl,action,selected" "17";
+      }
+      program { signal: "cit_18,selected"; source: "efl"; script { cell(18, 1, 1); } }
+      program { signal: "cit_18,unselected"; source: "efl"; script { cell(18, 1, 0); } }
+      program { signal: "cit_18,today"; source: "efl"; script { cell(18, 2, 1); } }
+      program { signal: "cit_18,not_today"; source: "efl"; script { cell(18, 2, 0); } }
+      program { signal: "cit_18,enable"; source: "efl"; script { cell(18, 4, 0); } }
+      program { signal: "cit_18,disable"; source: "efl"; script { cell(18, 4, 1); } }
+      program { signal: "cit_18,focused"; source: "efl"; script { set_int(last_focused, 18); cell(18, CL_FOCUS, 1); } }
+      program { signal: "cit_18,unfocused"; source: "efl"; script { cell(18, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_18_event"; script { cell(18, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_18_event"; script { cell(18, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_18_event";
+         action: SIGNAL_EMIT "efl,action,selected" "18";
+      }
+      program { signal: "cit_19,selected"; source: "efl"; script { cell(19, 1, 1); } }
+      program { signal: "cit_19,unselected"; source: "efl"; script { cell(19, 1, 0); } }
+      program { signal: "cit_19,today"; source: "efl"; script { cell(19, 2, 1); } }
+      program { signal: "cit_19,not_today"; source: "efl"; script { cell(19, 2, 0); } }
+      program { signal: "cit_19,enable"; source: "efl"; script { cell(19, 4, 0); } }
+      program { signal: "cit_19,disable"; source: "efl"; script { cell(19, 4, 1); } }
+      program { signal: "cit_19,focused"; source: "efl"; script { set_int(last_focused, 19); cell(19, CL_FOCUS, 1); } }
+      program { signal: "cit_19,unfocused"; source: "efl"; script { cell(19, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_19_event"; script { cell(19, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_19_event"; script { cell(19, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_19_event";
+         action: SIGNAL_EMIT "efl,action,selected" "19";
+      }
+      program { signal: "cit_20,selected"; source: "efl"; script { cell(20, 1, 1); } }
+      program { signal: "cit_20,unselected"; source: "efl"; script { cell(20, 1, 0); } }
+      program { signal: "cit_20,today"; source: "efl"; script { cell(20, 2, 1); } }
+      program { signal: "cit_20,not_today"; source: "efl"; script { cell(20, 2, 0); } }
+      program { signal: "cit_20,enable"; source: "efl"; script { cell(20, 4, 0); } }
+      program { signal: "cit_20,disable"; source: "efl"; script { cell(20, 4, 1); } }
+      program { signal: "cit_20,focused"; source: "efl"; script { set_int(last_focused, 20); cell(20, CL_FOCUS, 1); } }
+      program { signal: "cit_20,unfocused"; source: "efl"; script { cell(20, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_20_event"; script { cell(20, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_20_event"; script { cell(20, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_20_event";
+         action: SIGNAL_EMIT "efl,action,selected" "20";
+      }
+      program { signal: "cit_21,selected"; source: "efl"; script { cell(21, 1, 1); } }
+      program { signal: "cit_21,unselected"; source: "efl"; script { cell(21, 1, 0); } }
+      program { signal: "cit_21,today"; source: "efl"; script { cell(21, 2, 1); } }
+      program { signal: "cit_21,not_today"; source: "efl"; script { cell(21, 2, 0); } }
+      program { signal: "cit_21,enable"; source: "efl"; script { cell(21, 4, 0); } }
+      program { signal: "cit_21,disable"; source: "efl"; script { cell(21, 4, 1); } }
+      program { signal: "cit_21,focused"; source: "efl"; script { set_int(last_focused, 21); cell(21, CL_FOCUS, 1); } }
+      program { signal: "cit_21,unfocused"; source: "efl"; script { cell(21, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_21_event"; script { cell(21, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_21_event"; script { cell(21, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_21_event";
+         action: SIGNAL_EMIT "efl,action,selected" "21";
+      }
+      program { signal: "cit_22,selected"; source: "efl"; script { cell(22, 1, 1); } }
+      program { signal: "cit_22,unselected"; source: "efl"; script { cell(22, 1, 0); } }
+      program { signal: "cit_22,today"; source: "efl"; script { cell(22, 2, 1); } }
+      program { signal: "cit_22,not_today"; source: "efl"; script { cell(22, 2, 0); } }
+      program { signal: "cit_22,enable"; source: "efl"; script { cell(22, 4, 0); } }
+      program { signal: "cit_22,disable"; source: "efl"; script { cell(22, 4, 1); } }
+      program { signal: "cit_22,focused"; source: "efl"; script { set_int(last_focused, 22); cell(22, CL_FOCUS, 1); } }
+      program { signal: "cit_22,unfocused"; source: "efl"; script { cell(22, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_22_event"; script { cell(22, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_22_event"; script { cell(22, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_22_event";
+         action: SIGNAL_EMIT "efl,action,selected" "22";
+      }
+      program { signal: "cit_23,selected"; source: "efl"; script { cell(23, 1, 1); } }
+      program { signal: "cit_23,unselected"; source: "efl"; script { cell(23, 1, 0); } }
+      program { signal: "cit_23,today"; source: "efl"; script { cell(23, 2, 1); } }
+      program { signal: "cit_23,not_today"; source: "efl"; script { cell(23, 2, 0); } }
+      program { signal: "cit_23,enable"; source: "efl"; script { cell(23, 4, 0); } }
+      program { signal: "cit_23,disable"; source: "efl"; script { cell(23, 4, 1); } }
+      program { signal: "cit_23,focused"; source: "efl"; script { set_int(last_focused, 23); cell(23, CL_FOCUS, 1); } }
+      program { signal: "cit_23,unfocused"; source: "efl"; script { cell(23, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_23_event"; script { cell(23, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_23_event"; script { cell(23, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_23_event";
+         action: SIGNAL_EMIT "efl,action,selected" "23";
+      }
+      program { signal: "cit_24,selected"; source: "efl"; script { cell(24, 1, 1); } }
+      program { signal: "cit_24,unselected"; source: "efl"; script { cell(24, 1, 0); } }
+      program { signal: "cit_24,today"; source: "efl"; script { cell(24, 2, 1); } }
+      program { signal: "cit_24,not_today"; source: "efl"; script { cell(24, 2, 0); } }
+      program { signal: "cit_24,enable"; source: "efl"; script { cell(24, 4, 0); } }
+      program { signal: "cit_24,disable"; source: "efl"; script { cell(24, 4, 1); } }
+      program { signal: "cit_24,focused"; source: "efl"; script { set_int(last_focused, 24); cell(24, CL_FOCUS, 1); } }
+      program { signal: "cit_24,unfocused"; source: "efl"; script { cell(24, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_24_event"; script { cell(24, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_24_event"; script { cell(24, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_24_event";
+         action: SIGNAL_EMIT "efl,action,selected" "24";
+      }
+      program { signal: "cit_25,selected"; source: "efl"; script { cell(25, 1, 1); } }
+      program { signal: "cit_25,unselected"; source: "efl"; script { cell(25, 1, 0); } }
+      program { signal: "cit_25,today"; source: "efl"; script { cell(25, 2, 1); } }
+      program { signal: "cit_25,not_today"; source: "efl"; script { cell(25, 2, 0); } }
+      program { signal: "cit_25,enable"; source: "efl"; script { cell(25, 4, 0); } }
+      program { signal: "cit_25,disable"; source: "efl"; script { cell(25, 4, 1); } }
+      program { signal: "cit_25,focused"; source: "efl"; script { set_int(last_focused, 25); cell(25, CL_FOCUS, 1); } }
+      program { signal: "cit_25,unfocused"; source: "efl"; script { cell(25, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_25_event"; script { cell(25, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_25_event"; script { cell(25, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_25_event";
+         action: SIGNAL_EMIT "efl,action,selected" "25";
+      }
+      program { signal: "cit_26,selected"; source: "efl"; script { cell(26, 1, 1); } }
+      program { signal: "cit_26,unselected"; source: "efl"; script { cell(26, 1, 0); } }
+      program { signal: "cit_26,today"; source: "efl"; script { cell(26, 2, 1); } }
+      program { signal: "cit_26,not_today"; source: "efl"; script { cell(26, 2, 0); } }
+      program { signal: "cit_26,enable"; source: "efl"; script { cell(26, 4, 0); } }
+      program { signal: "cit_26,disable"; source: "efl"; script { cell(26, 4, 1); } }
+      program { signal: "cit_26,focused"; source: "efl"; script { set_int(last_focused, 26); cell(26, CL_FOCUS, 1); } }
+      program { signal: "cit_26,unfocused"; source: "efl"; script { cell(26, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_26_event"; script { cell(26, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_26_event"; script { cell(26, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_26_event";
+         action: SIGNAL_EMIT "efl,action,selected" "26";
+      }
+      program { signal: "cit_27,selected"; source: "efl"; script { cell(27, 1, 1); } }
+      program { signal: "cit_27,unselected"; source: "efl"; script { cell(27, 1, 0); } }
+      program { signal: "cit_27,today"; source: "efl"; script { cell(27, 2, 1); } }
+      program { signal: "cit_27,not_today"; source: "efl"; script { cell(27, 2, 0); } }
+      program { signal: "cit_27,enable"; source: "efl"; script { cell(27, 4, 0); } }
+      program { signal: "cit_27,disable"; source: "efl"; script { cell(27, 4, 1); } }
+      program { signal: "cit_27,focused"; source: "efl"; script { set_int(last_focused, 27); cell(27, CL_FOCUS, 1); } }
+      program { signal: "cit_27,unfocused"; source: "efl"; script { cell(27, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_27_event"; script { cell(27, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_27_event"; script { cell(27, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_27_event";
+         action: SIGNAL_EMIT "efl,action,selected" "27";
+      }
+      program { signal: "cit_28,selected"; source: "efl"; script { cell(28, 1, 1); } }
+      program { signal: "cit_28,unselected"; source: "efl"; script { cell(28, 1, 0); } }
+      program { signal: "cit_28,today"; source: "efl"; script { cell(28, 2, 1); } }
+      program { signal: "cit_28,not_today"; source: "efl"; script { cell(28, 2, 0); } }
+      program { signal: "cit_28,enable"; source: "efl"; script { cell(28, 4, 0); } }
+      program { signal: "cit_28,disable"; source: "efl"; script { cell(28, 4, 1); } }
+      program { signal: "cit_28,focused"; source: "efl"; script { set_int(last_focused, 28); cell(28, CL_FOCUS, 1); } }
+      program { signal: "cit_28,unfocused"; source: "efl"; script { cell(28, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_28_event"; script { cell(28, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_28_event"; script { cell(28, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_28_event";
+         action: SIGNAL_EMIT "efl,action,selected" "28";
+      }
+      program { signal: "cit_29,selected"; source: "efl"; script { cell(29, 1, 1); } }
+      program { signal: "cit_29,unselected"; source: "efl"; script { cell(29, 1, 0); } }
+      program { signal: "cit_29,today"; source: "efl"; script { cell(29, 2, 1); } }
+      program { signal: "cit_29,not_today"; source: "efl"; script { cell(29, 2, 0); } }
+      program { signal: "cit_29,enable"; source: "efl"; script { cell(29, 4, 0); } }
+      program { signal: "cit_29,disable"; source: "efl"; script { cell(29, 4, 1); } }
+      program { signal: "cit_29,focused"; source: "efl"; script { set_int(last_focused, 29); cell(29, CL_FOCUS, 1); } }
+      program { signal: "cit_29,unfocused"; source: "efl"; script { cell(29, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_29_event"; script { cell(29, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_29_event"; script { cell(29, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_29_event";
+         action: SIGNAL_EMIT "efl,action,selected" "29";
+      }
+      program { signal: "cit_30,selected"; source: "efl"; script { cell(30, 1, 1); } }
+      program { signal: "cit_30,unselected"; source: "efl"; script { cell(30, 1, 0); } }
+      program { signal: "cit_30,today"; source: "efl"; script { cell(30, 2, 1); } }
+      program { signal: "cit_30,not_today"; source: "efl"; script { cell(30, 2, 0); } }
+      program { signal: "cit_30,enable"; source: "efl"; script { cell(30, 4, 0); } }
+      program { signal: "cit_30,disable"; source: "efl"; script { cell(30, 4, 1); } }
+      program { signal: "cit_30,focused"; source: "efl"; script { set_int(last_focused, 30); cell(30, CL_FOCUS, 1); } }
+      program { signal: "cit_30,unfocused"; source: "efl"; script { cell(30, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_30_event"; script { cell(30, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_30_event"; script { cell(30, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_30_event";
+         action: SIGNAL_EMIT "efl,action,selected" "30";
+      }
+      program { signal: "cit_31,selected"; source: "efl"; script { cell(31, 1, 1); } }
+      program { signal: "cit_31,unselected"; source: "efl"; script { cell(31, 1, 0); } }
+      program { signal: "cit_31,today"; source: "efl"; script { cell(31, 2, 1); } }
+      program { signal: "cit_31,not_today"; source: "efl"; script { cell(31, 2, 0); } }
+      program { signal: "cit_31,enable"; source: "efl"; script { cell(31, 4, 0); } }
+      program { signal: "cit_31,disable"; source: "efl"; script { cell(31, 4, 1); } }
+      program { signal: "cit_31,focused"; source: "efl"; script { set_int(last_focused, 31); cell(31, CL_FOCUS, 1); } }
+      program { signal: "cit_31,unfocused"; source: "efl"; script { cell(31, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_31_event"; script { cell(31, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_31_event"; script { cell(31, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_31_event";
+         action: SIGNAL_EMIT "efl,action,selected" "31";
+      }
+      program { signal: "cit_32,selected"; source: "efl"; script { cell(32, 1, 1); } }
+      program { signal: "cit_32,unselected"; source: "efl"; script { cell(32, 1, 0); } }
+      program { signal: "cit_32,today"; source: "efl"; script { cell(32, 2, 1); } }
+      program { signal: "cit_32,not_today"; source: "efl"; script { cell(32, 2, 0); } }
+      program { signal: "cit_32,enable"; source: "efl"; script { cell(32, 4, 0); } }
+      program { signal: "cit_32,disable"; source: "efl"; script { cell(32, 4, 1); } }
+      program { signal: "cit_32,focused"; source: "efl"; script { set_int(last_focused, 32); cell(32, CL_FOCUS, 1); } }
+      program { signal: "cit_32,unfocused"; source: "efl"; script { cell(32, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_32_event"; script { cell(32, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_32_event"; script { cell(32, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_32_event";
+         action: SIGNAL_EMIT "efl,action,selected" "32";
+      }
+      program { signal: "cit_33,selected"; source: "efl"; script { cell(33, 1, 1); } }
+      program { signal: "cit_33,unselected"; source: "efl"; script { cell(33, 1, 0); } }
+      program { signal: "cit_33,today"; source: "efl"; script { cell(33, 2, 1); } }
+      program { signal: "cit_33,not_today"; source: "efl"; script { cell(33, 2, 0); } }
+      program { signal: "cit_33,enable"; source: "efl"; script { cell(33, 4, 0); } }
+      program { signal: "cit_33,disable"; source: "efl"; script { cell(33, 4, 1); } }
+      program { signal: "cit_33,focused"; source: "efl"; script { set_int(last_focused, 33); cell(33, CL_FOCUS, 1); } }
+      program { signal: "cit_33,unfocused"; source: "efl"; script { cell(33, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_33_event"; script { cell(33, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_33_event"; script { cell(33, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_33_event";
+         action: SIGNAL_EMIT "efl,action,selected" "33";
+      }
+      program { signal: "cit_34,selected"; source: "efl"; script { cell(34, 1, 1); } }
+      program { signal: "cit_34,unselected"; source: "efl"; script { cell(34, 1, 0); } }
+      program { signal: "cit_34,today"; source: "efl"; script { cell(34, 2, 1); } }
+      program { signal: "cit_34,not_today"; source: "efl"; script { cell(34, 2, 0); } }
+      program { signal: "cit_34,enable"; source: "efl"; script { cell(34, 4, 0); } }
+      program { signal: "cit_34,disable"; source: "efl"; script { cell(34, 4, 1); } }
+      program { signal: "cit_34,focused"; source: "efl"; script { set_int(last_focused, 34); cell(34, CL_FOCUS, 1); } }
+      program { signal: "cit_34,unfocused"; source: "efl"; script { cell(34, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_34_event"; script { cell(34, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_34_event"; script { cell(34, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_34_event";
+         action: SIGNAL_EMIT "efl,action,selected" "34";
+      }
+      program { signal: "cit_35,selected"; source: "efl"; script { cell(35, 1, 1); } }
+      program { signal: "cit_35,unselected"; source: "efl"; script { cell(35, 1, 0); } }
+      program { signal: "cit_35,today"; source: "efl"; script { cell(35, 2, 1); } }
+      program { signal: "cit_35,not_today"; source: "efl"; script { cell(35, 2, 0); } }
+      program { signal: "cit_35,enable"; source: "efl"; script { cell(35, 4, 0); } }
+      program { signal: "cit_35,disable"; source: "efl"; script { cell(35, 4, 1); } }
+      program { signal: "cit_35,focused"; source: "efl"; script { set_int(last_focused, 35); cell(35, CL_FOCUS, 1); } }
+      program { signal: "cit_35,unfocused"; source: "efl"; script { cell(35, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_35_event"; script { cell(35, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_35_event"; script { cell(35, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_35_event";
+         action: SIGNAL_EMIT "efl,action,selected" "35";
+      }
+      program { signal: "cit_36,selected"; source: "efl"; script { cell(36, 1, 1); } }
+      program { signal: "cit_36,unselected"; source: "efl"; script { cell(36, 1, 0); } }
+      program { signal: "cit_36,today"; source: "efl"; script { cell(36, 2, 1); } }
+      program { signal: "cit_36,not_today"; source: "efl"; script { cell(36, 2, 0); } }
+      program { signal: "cit_36,enable"; source: "efl"; script { cell(36, 4, 0); } }
+      program { signal: "cit_36,disable"; source: "efl"; script { cell(36, 4, 1); } }
+      program { signal: "cit_36,focused"; source: "efl"; script { set_int(last_focused, 36); cell(36, CL_FOCUS, 1); } }
+      program { signal: "cit_36,unfocused"; source: "efl"; script { cell(36, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_36_event"; script { cell(36, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_36_event"; script { cell(36, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_36_event";
+         action: SIGNAL_EMIT "efl,action,selected" "36";
+      }
+      program { signal: "cit_37,selected"; source: "efl"; script { cell(37, 1, 1); } }
+      program { signal: "cit_37,unselected"; source: "efl"; script { cell(37, 1, 0); } }
+      program { signal: "cit_37,today"; source: "efl"; script { cell(37, 2, 1); } }
+      program { signal: "cit_37,not_today"; source: "efl"; script { cell(37, 2, 0); } }
+      program { signal: "cit_37,enable"; source: "efl"; script { cell(37, 4, 0); } }
+      program { signal: "cit_37,disable"; source: "efl"; script { cell(37, 4, 1); } }
+      program { signal: "cit_37,focused"; source: "efl"; script { set_int(last_focused, 37); cell(37, CL_FOCUS, 1); } }
+      program { signal: "cit_37,unfocused"; source: "efl"; script { cell(37, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_37_event"; script { cell(37, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_37_event"; script { cell(37, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_37_event";
+         action: SIGNAL_EMIT "efl,action,selected" "37";
+      }
+      program { signal: "cit_38,selected"; source: "efl"; script { cell(38, 1, 1); } }
+      program { signal: "cit_38,unselected"; source: "efl"; script { cell(38, 1, 0); } }
+      program { signal: "cit_38,today"; source: "efl"; script { cell(38, 2, 1); } }
+      program { signal: "cit_38,not_today"; source: "efl"; script { cell(38, 2, 0); } }
+      program { signal: "cit_38,enable"; source: "efl"; script { cell(38, 4, 0); } }
+      program { signal: "cit_38,disable"; source: "efl"; script { cell(38, 4, 1); } }
+      program { signal: "cit_38,focused"; source: "efl"; script { set_int(last_focused, 38); cell(38, CL_FOCUS, 1); } }
+      program { signal: "cit_38,unfocused"; source: "efl"; script { cell(38, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_38_event"; script { cell(38, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_38_event"; script { cell(38, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_38_event";
+         action: SIGNAL_EMIT "efl,action,selected" "38";
+      }
+      program { signal: "cit_39,selected"; source: "efl"; script { cell(39, 1, 1); } }
+      program { signal: "cit_39,unselected"; source: "efl"; script { cell(39, 1, 0); } }
+      program { signal: "cit_39,today"; source: "efl"; script { cell(39, 2, 1); } }
+      program { signal: "cit_39,not_today"; source: "efl"; script { cell(39, 2, 0); } }
+      program { signal: "cit_39,enable"; source: "efl"; script { cell(39, 4, 0); } }
+      program { signal: "cit_39,disable"; source: "efl"; script { cell(39, 4, 1); } }
+      program { signal: "cit_39,focused"; source: "efl"; script { set_int(last_focused, 39); cell(39, CL_FOCUS, 1); } }
+      program { signal: "cit_39,unfocused"; source: "efl"; script { cell(39, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_39_event"; script { cell(39, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_39_event"; script { cell(39, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_39_event";
+         action: SIGNAL_EMIT "efl,action,selected" "39";
+      }
+      program { signal: "cit_40,selected"; source: "efl"; script { cell(40, 1, 1); } }
+      program { signal: "cit_40,unselected"; source: "efl"; script { cell(40, 1, 0); } }
+      program { signal: "cit_40,today"; source: "efl"; script { cell(40, 2, 1); } }
+      program { signal: "cit_40,not_today"; source: "efl"; script { cell(40, 2, 0); } }
+      program { signal: "cit_40,enable"; source: "efl"; script { cell(40, 4, 0); } }
+      program { signal: "cit_40,disable"; source: "efl"; script { cell(40, 4, 1); } }
+      program { signal: "cit_40,focused"; source: "efl"; script { set_int(last_focused, 40); cell(40, CL_FOCUS, 1); } }
+      program { signal: "cit_40,unfocused"; source: "efl"; script { cell(40, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_40_event"; script { cell(40, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_40_event"; script { cell(40, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_40_event";
+         action: SIGNAL_EMIT "efl,action,selected" "40";
+      }
+      program { signal: "cit_41,selected"; source: "efl"; script { cell(41, 1, 1); } }
+      program { signal: "cit_41,unselected"; source: "efl"; script { cell(41, 1, 0); } }
+      program { signal: "cit_41,today"; source: "efl"; script { cell(41, 2, 1); } }
+      program { signal: "cit_41,not_today"; source: "efl"; script { cell(41, 2, 0); } }
+      program { signal: "cit_41,enable"; source: "efl"; script { cell(41, 4, 0); } }
+      program { signal: "cit_41,disable"; source: "efl"; script { cell(41, 4, 1); } }
+      program { signal: "cit_41,focused"; source: "efl"; script { set_int(last_focused, 41); cell(41, CL_FOCUS, 1); } }
+      program { signal: "cit_41,unfocused"; source: "efl"; script { cell(41, 16, 0); } }
+      program { signal: "mouse,in"; source: "cit_41_event"; script { cell(41, 8, 1); } }
+      program { signal: "mouse,out"; source: "cit_41_event"; script { cell(41, 8, 0); } }
+      program { signal: "mouse,clicked,1"; source: "cit_41_event";
+         action: SIGNAL_EMIT "efl,action,selected" "41";
+      }
+   }
+}
+
+group { name: "efl/calendar/inc_button";
+   data.item: "version" "123";
+   images.image: "rounded-6.png" COMP;
+   images.image: "arrow-r.png" COMP;
+   parts {
+      image { "hover"; nomouse;
+         scale: 1;
+         desc { "default";
+            ROUNDED("/bg/hover/calendar/arrow")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/calendar/arrow";
+            visible: 1;
+         }
+      }
+      image { "arrow.image"; nomouse;
+         scale: 1;
+         desc { "default";
+            min: 16 16;
+            max: 16 16;
+            image.normal: "arrow-r.png";
+            color_class: "/fg/normal/spinner/arrow";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/spinner/arrow";
+         }
+      }
+      rect { "over";
+         repeat_events: 1;
+         desc { "default";
+            color: 0 0 0 0;
+         }
+      }
+      rect { "disabler";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "over";
+         action: STATE_SET "hover" 0.0;
+         target: "hover";
+      }
+      program { signal: "mouse,out"; source: "over";
+         action: STATE_SET "default" 0.0;
+         target: "hover";
+      }
+      program { signal: "mouse,down,1"; source: "over";
+         action: STATE_SET "pressed" 0.0;
+         target: "hover";
+         after: "press";
+      }
+      program { name: "press";
+         action: SIGNAL_EMIT "efl,action,press" "";
+      }
+      program { signal: "mouse,up,1"; source: "over";
+         action: STATE_SET "hover" 0.0;
+         target: "hover";
+         after: "unpress";
+      }
+      program { name: "unpress";
+         action: SIGNAL_EMIT "efl,action,unpress" "";
+      }
+      program { signal: "mouse,clicked,1"; source: "over";
+         action: SIGNAL_EMIT "efl,action,click" "";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         action: STATE_SET "disabled" 0.0;
+         target: "arrow.image";
+         target: "disabler";
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "arrow.image";
+         target: "disabler";
+      }
+   }
+}
+
+group { name: "efl/calendar/dec_button";
+   data.item: "version" "123";
+   images.image: "rounded-6.png" COMP;
+   images.image: "arrow-l.png" COMP;
+   parts {
+      image { "hover"; nomouse;
+         scale: 1;
+         desc { "default";
+            ROUNDED("/bg/hover/calendar/arrow")
+            visible: 0;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/calendar/arrow";
+            visible: 1;
+         }
+      }
+      image { "arrow.image"; nomouse;
+         scale: 1;
+         desc { "default";
+            min: 16 16;
+            max: 16 16;
+            image.normal: "arrow-l.png";
+            color_class: "/fg/normal/spinner/arrow";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/spinner/arrow";
+         }
+      }
+      rect { "over";
+         repeat_events: 1;
+         desc { "default";
+            color: 0 0 0 0;
+         }
+      }
+      rect { "disabler";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "over";
+         action: STATE_SET "hover" 0.0;
+         target: "hover";
+      }
+      program { signal: "mouse,out"; source: "over";
+         action: STATE_SET "default" 0.0;
+         target: "hover";
+      }
+      program { signal: "mouse,down,1"; source: "over";
+         action: STATE_SET "pressed" 0.0;
+         target: "hover";
+         after: "press";
+      }
+      program { name: "press";
+         action: SIGNAL_EMIT "efl,action,press" "";
+      }
+      program { signal: "mouse,up,1"; source: "over";
+         action: STATE_SET "hover" 0.0;
+         target: "hover";
+         after: "unpress";
+      }
+      program { name: "unpress";
+         action: SIGNAL_EMIT "efl,action,unpress" "";
+      }
+      program { signal: "mouse,clicked,1"; source: "over";
+         action: SIGNAL_EMIT "efl,action,click" "";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         action: STATE_SET "disabled" 0.0;
+         target: "arrow.image";
+         target: "disabler";
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "arrow.image";
+         target: "disabler";
+      }
+   }
+}

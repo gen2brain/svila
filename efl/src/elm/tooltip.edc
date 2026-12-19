@@ -1,0 +1,127 @@
+group { name: "elm/tooltip/base/default";
+   min: 30 30;
+   data.item: "pad_x" "10";
+   data.item: "pad_y" "10";
+   data.item: "pad_border_x" "1";
+   data.item: "pad_border_y" "1";
+   data.item: "hide_timeout" "0.25";
+   data.item: "transparent" "enabled";
+   images.image: "rounded-6.png" COMP;
+   images.image: "shadow-8.png" COMP;
+   parts {
+      rect { "clipper";
+         scale: 1;
+         desc { "default";
+            color: 255 255 255 0;
+            rel1.to: "pop";
+            rel1.offset: -500 -500;
+            rel2.to: "pop";
+            rel2.offset: 499 499;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            color: 255 255 255 255;
+         }
+      }
+      image { "shadow"; nomouse;
+         clip_to: "clipper";
+         scale: 1;
+         desc { "default";
+            rel.to: "pop";
+            rel1.offset: -8 -6;
+            rel2.offset: 7 10;
+            SHADOW8("/shadow/normal/tooltip")
+            offscale;
+         }
+      }
+      image { "pop"; nomouse;
+         clip_to: "clipper";
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.swallow.content";
+            rel1.offset: -8 -5;
+            rel2.offset: 7 4;
+            ROUNDED("/dim/normal/tooltip")
+            offscale;
+         }
+      }
+      rect { "clipper_content";
+         desc { "default";
+            color: 255 255 255 0;
+            rel.to: "elm.swallow.content";
+         }
+         desc { "visible"; inherit;
+            color: 255 255 255 255;
+         }
+      }
+      swallow { "elm.swallow.content";
+         clip_to: "clipper_content";
+         scale: 1;
+         desc { "default";
+            min: 16 16;
+            rel1.offset: 20 20;
+            rel2.offset: -21 -21;
+            offscale;
+         }
+      }
+   }
+   programs {
+      program { name: "show0";
+         signal: "elm,action,show"; source: "elm";
+         action: ACTION_STOP;
+         target: "hide1";
+         target: "hide2";
+         after: "show1";
+      }
+      program { name: "show1";
+         action: STATE_SET "visible" 0.0;
+         transition: LINEAR 0.12;
+         target: "clipper";
+         target: "clipper_content";
+      }
+      program { name: "hide0";
+         signal: "elm,action,hide"; source: "elm";
+         action: ACTION_STOP;
+         target: "show0";
+         target: "show1";
+         after: "hide1";
+      }
+      program { name: "hide1";
+         action: STATE_SET "default" 0.0;
+         transition: LINEAR 0.1;
+         target: "clipper_content";
+         after: "hide2";
+      }
+      program { name: "hide2";
+         action: STATE_SET "default" 0.0;
+         transition: LINEAR 0.1;
+         target: "clipper";
+      }
+   }
+}
+
+group { name: "elm/label/base/tooltip/default";
+   alias: "elm/label/base/tooltip";
+   alias: "elm/label/base/tooltip/transparent";
+   styles {
+      style { name: "tooltip_style";
+         base: "font="FN" font_size="FONT_SIZE" color=cc:/fg/normal/tooltip/text text_class=bubble align=0.0";
+         tag: "br" "\n";
+         tag: "hilight" "+ font="FNBD" text_class=bubble";
+         tag: "b" "+ font="FNBD" text_class=bubble";
+         tag: "tab" "\t";
+      }
+   }
+   parts {
+      textblock { "elm.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            text {
+               style: "tooltip_style";
+               min: 1 1;
+               ellipsis: -1;
+            }
+         }
+      }
+   }
+}

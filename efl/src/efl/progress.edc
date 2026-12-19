@@ -1,0 +1,585 @@
+group { "efl/progressbar/horizontal";
+   data.item: "version" "123";
+   images.image: "pill.png" COMP;
+   script {
+      public pgmode;
+      public update() {
+         new m = get_int(pgmode);
+         new d = m & BT_DISABLED;
+         if (m & BT_LABEL) set_state(PART:"efl.text", d ? "disabled" : "visible", 0.0);
+         else set_state(PART:"efl.text", "default", 0.0);
+         set_state(PART:"efl.content", (m & BT_ICON) ? "visible" : "default", 0.0);
+         set_state(PART:"dis_clip", d ? "disabled" : "default", 0.0);
+      }
+      public flag(f, v) {
+         new m = get_int(pgmode);
+         if (v) m = m | f; else m = m & ~f;
+         if (m != get_int(pgmode)) { set_int(pgmode, m); update(); }
+      }
+   }
+   parts {
+      rect { "dis_clip";
+         desc { "default"; }
+         desc { "disabled"; inherit;
+            color: 255 255 255 110;
+         }
+      }
+      rect { "pulse_clip";
+         clip_to: "dis_clip";
+         desc { "default";
+            rel.to: "track";
+            visible: 0;
+         }
+         desc { "pulse"; inherit;
+            visible: 1;
+         }
+      }
+      rect { "fract_clip";
+         clip_to: "dis_clip";
+         desc { "default";
+            rel.to: "track";
+         }
+         desc { "pulse"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "efl.content";
+         clip_to: "dis_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 0.0 0.5;
+            rel2.relative: 0.0 1.0;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            aspect: 1.0 1.0;
+            aspect_preference: VERTICAL;
+            min: 16 16;
+            rel1.offset: 2 2;
+            rel2.offset: 2 -3;
+            visible: 1;
+            offscale;
+         }
+      }
+      text { "efl.text"; nomouse;
+         clip_to: "dis_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            align: 0.0 0.5;
+            rel1.to_x: "efl.content";
+            rel1.relative: 1.0 0.0;
+            rel2.to_x: "efl.content";
+            rel2.relative: 1.0 1.0;
+            color_class: "/fg/normal/progress/text";
+            text { font: FN; size: FONT_SIZE; text_class: "progressbar"; min: 0 0; align: 0.0 0.5; }
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            fixed: 1 0;
+            rel1.offset: 6 0;
+            rel2.offset: 6 -1;
+            text.min: 1 1;
+            visible: 1;
+            offscale;
+         }
+         desc { "disabled"; inherit: "visible";
+            color_class: "/fg/disabled/progress/text";
+         }
+      }
+      text { "efl.text.status"; nomouse;
+         clip_to: "dis_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 1.0 0.5;
+            rel1.relative: 1.0 0.0;
+            rel2.offset: -3 -1;
+            color_class: "/fg/normal/progress/text/status";
+            text { font: FN; size: FONT_SIZE; text_class: "progress_status"; min: 1 1; align: 1.0 0.5; text: "100%"; }
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            text.min: 0 0;
+            visible: 0;
+         }
+      }
+      spacer { "area";
+         scale: 1;
+         desc { "default";
+            rel1.to_x: "efl.text";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: 6 2;
+            rel2.to_x: "efl.text.status";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: -9 -3;
+            min: 40 16;
+            offscale;
+         }
+      }
+      image { "track"; nomouse;
+         clip_to: "dis_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "area";
+            min: 16 6; max: 99999 6;
+            PILL("/bg/normal/progress/base")
+            image.border_scale_by: 0.375;
+         }
+      }
+      swallow { "efl.bar"; nomouse;
+         desc { "default";
+            rel.to: "track";
+         }
+      }
+      spacer { "efl.cur.progressbar"; nomouse;
+         dragable.confine: "efl.bar";
+         dragable.x: 1 1 1;
+         dragable.y: 0 0 0;
+         desc { "default";
+            fixed: 1 1;
+            min: 1 1;
+            max: 1 9999;
+            rel.to: "efl.bar";
+         }
+      }
+      spacer { "barend";
+         desc { "default";
+            fixed: 1 0;
+            max: 1 9999; rel1.to_x: "efl.cur.progressbar"; rel2.to_x: "efl.cur.progressbar"; align: 1.0 0.5;
+         }
+         desc { "inv"; inherit;
+            align: 0.0 0.5;
+         }
+      }
+      image { "bar"; nomouse;
+         clip_to: "fract_clip";
+         scale: 1;
+         desc { "default";
+            rel1.to: "track";
+            rel2.to_x: "barend"; rel2.to_y: "track";
+            min: 6 6;
+            PILL("/fg/normal/progress/bar")
+            image.border_scale_by: 0.375;
+         }
+         desc { "inv"; inherit;
+            rel1.to_x: "barend"; rel2.to_x: "track";
+         }
+      }
+      image { "pulse"; nomouse;
+         clip_to: "pulse_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            rel.to: "track";
+            min: 48 6; max: 48 6; align: 0.0 0.5;
+            PILL("/fg/normal/progress/pulse")
+            image.border_scale_by: 0.375;
+         }
+         desc { "end"; inherit;
+            align: 1.0 0.5;
+         }
+      }
+   }
+   programs {
+      program { signal: "efl,state,inverted,on"; source: "efl";
+         action: STATE_SET "inv" 0.0;
+         target: "bar";
+         target: "barend";
+      }
+      program { signal: "efl,state,inverted,off"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "bar";
+         target: "barend";
+      }
+      program { signal: "efl,state,pulse"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         target: "efl.text.status";
+         after: "pulse_mode";
+      }
+      program { name: "pulse_mode";
+         action: STATE_SET "pulse" 0.0;
+         target: "fract_clip";
+      }
+      program { signal: "efl,state,pulse,start"; source: "efl";
+         action: STATE_SET "pulse" 0.0;
+         target: "pulse_clip";
+         target: "fract_clip";
+         after: "pulse_fwd";
+      }
+      program { name: "pulse_fwd";
+         action: STATE_SET "end" 0.0;
+         transition: SINUSOIDAL 0.9;
+         target: "pulse";
+         after: "pulse_back";
+      }
+      program { name: "pulse_back";
+         action: STATE_SET "default" 0.0;
+         transition: SINUSOIDAL 0.9;
+         target: "pulse";
+         after: "pulse_fwd";
+      }
+      program { signal: "efl,state,pulse,stop"; source: "efl";
+         action: ACTION_STOP;
+         target: "pulse_fwd";
+         target: "pulse_back";
+         after: "pulse_off";
+      }
+      program { name: "pulse_off";
+         action: STATE_SET "default" 0.0;
+         target: "pulse_clip";
+      }
+      program { signal: "efl,state,fraction"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.text.status";
+         target: "fract_clip";
+         after: "pulse_off";
+      }
+      program { signal: "efl,state,units,visible"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.text.status";
+      }
+      program { signal: "efl,state,units,hidden"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         target: "efl.text.status";
+      }
+      program { signal: "efl,text,set"; source: "efl"; script { flag(BT_LABEL, 1); } }
+      program { signal: "efl,text,unset"; source: "efl"; script { flag(BT_LABEL, 0); } }
+      program { signal: "efl,content,set"; source: "efl"; script { flag(BT_ICON, 1); } }
+      program { signal: "efl,content,unset"; source: "efl"; script { flag(BT_ICON, 0); } }
+      program { signal: "efl,state,disabled"; source: "efl"; script { flag(BT_DISABLED, 1); } }
+      program { signal: "efl,state,enabled"; source: "efl"; script { flag(BT_DISABLED, 0); } }
+   }
+}
+
+group { "efl/progressbar/vertical";
+   data.item: "version" "123";
+   images.image: "pill.png" COMP;
+   script {
+      public pgmode;
+      public update() {
+         new m = get_int(pgmode);
+         new d = m & BT_DISABLED;
+         if (m & BT_LABEL) set_state(PART:"efl.text", d ? "disabled" : "visible", 0.0);
+         else set_state(PART:"efl.text", "default", 0.0);
+         set_state(PART:"efl.content", (m & BT_ICON) ? "visible" : "default", 0.0);
+         set_state(PART:"dis_clip", d ? "disabled" : "default", 0.0);
+      }
+      public flag(f, v) {
+         new m = get_int(pgmode);
+         if (v) m = m | f; else m = m & ~f;
+         if (m != get_int(pgmode)) { set_int(pgmode, m); update(); }
+      }
+   }
+   parts {
+      rect { "dis_clip";
+         desc { "default"; }
+         desc { "disabled"; inherit;
+            color: 255 255 255 110;
+         }
+      }
+      rect { "pulse_clip";
+         clip_to: "dis_clip";
+         desc { "default";
+            rel.to: "track";
+            visible: 0;
+         }
+         desc { "pulse"; inherit;
+            visible: 1;
+         }
+      }
+      rect { "fract_clip";
+         clip_to: "dis_clip";
+         desc { "default";
+            rel.to: "track";
+         }
+         desc { "pulse"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "efl.content";
+         clip_to: "dis_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 0.0 0.5;
+            rel2.relative: 0.0 1.0;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            aspect: 1.0 1.0;
+            aspect_preference: VERTICAL;
+            min: 16 16;
+            rel1.offset: 2 2;
+            rel2.offset: 2 -3;
+            visible: 1;
+            offscale;
+         }
+      }
+      text { "efl.text"; nomouse;
+         clip_to: "dis_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            align: 0.0 0.5;
+            rel1.to_x: "efl.content";
+            rel1.relative: 1.0 0.0;
+            rel2.to_x: "efl.content";
+            rel2.relative: 1.0 1.0;
+            color_class: "/fg/normal/progress/text";
+            text { font: FN; size: FONT_SIZE; text_class: "progressbar"; min: 0 0; align: 0.0 0.5; }
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            fixed: 1 0;
+            rel1.offset: 6 0;
+            rel2.offset: 6 -1;
+            text.min: 1 1;
+            visible: 1;
+            offscale;
+         }
+         desc { "disabled"; inherit: "visible";
+            color_class: "/fg/disabled/progress/text";
+         }
+      }
+      text { "efl.text.status"; nomouse;
+         clip_to: "dis_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 1.0 0.5;
+            rel1.relative: 1.0 0.0;
+            rel2.offset: -3 -1;
+            color_class: "/fg/normal/progress/text/status";
+            text { font: FN; size: FONT_SIZE; text_class: "progress_status"; min: 1 1; align: 1.0 0.5; text: "100%"; }
+            offscale;
+         }
+         desc { "hidden"; inherit;
+            text.min: 0 0;
+            visible: 0;
+         }
+      }
+      spacer { "area";
+         scale: 1;
+         desc { "default";
+            rel1.to_x: "efl.text";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: 6 2;
+            rel2.to_x: "efl.text.status";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: -9 -3;
+            min: 16 40;
+            offscale;
+         }
+      }
+      image { "track"; nomouse;
+         clip_to: "dis_clip";
+         scale: 1;
+         desc { "default";
+            rel.to: "area";
+            min: 6 16; max: 6 99999;
+            PILL("/bg/normal/progress/base")
+            image.border_scale_by: 0.375;
+         }
+      }
+      swallow { "efl.bar"; nomouse;
+         desc { "default";
+            rel.to: "track";
+         }
+      }
+      spacer { "efl.cur.progressbar"; nomouse;
+         dragable.confine: "efl.bar";
+         dragable.x: 0 0 0;
+         dragable.y: 1 1 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 1 1;
+            max: 9999 1;
+            rel.to: "efl.bar";
+         }
+      }
+      spacer { "barend";
+         desc { "default";
+            fixed: 0 1;
+            max: 9999 1; rel1.to_y: "efl.cur.progressbar"; rel2.to_y: "efl.cur.progressbar"; align: 0.5 1.0;
+         }
+         desc { "inv"; inherit;
+            align: 0.5 0.0;
+         }
+      }
+      image { "bar"; nomouse;
+         clip_to: "fract_clip";
+         scale: 1;
+         desc { "default";
+            rel1.to: "track";
+            rel2.to_y: "barend"; rel2.to_x: "track";
+            min: 6 6;
+            PILL("/fg/normal/progress/bar")
+            image.border_scale_by: 0.375;
+         }
+         desc { "inv"; inherit;
+            rel1.to_y: "barend"; rel2.to_y: "track";
+         }
+      }
+      image { "pulse"; nomouse;
+         clip_to: "pulse_clip";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            rel.to: "track";
+            min: 6 48; max: 6 48; align: 0.5 0.0;
+            PILL("/fg/normal/progress/pulse")
+            image.border_scale_by: 0.375;
+         }
+         desc { "end"; inherit;
+            align: 0.5 1.0;
+         }
+      }
+   }
+   programs {
+      program { signal: "efl,state,inverted,on"; source: "efl";
+         action: STATE_SET "inv" 0.0;
+         target: "bar";
+         target: "barend";
+      }
+      program { signal: "efl,state,inverted,off"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "bar";
+         target: "barend";
+      }
+      program { signal: "efl,state,pulse"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         target: "efl.text.status";
+         after: "pulse_mode";
+      }
+      program { name: "pulse_mode";
+         action: STATE_SET "pulse" 0.0;
+         target: "fract_clip";
+      }
+      program { signal: "efl,state,pulse,start"; source: "efl";
+         action: STATE_SET "pulse" 0.0;
+         target: "pulse_clip";
+         target: "fract_clip";
+         after: "pulse_fwd";
+      }
+      program { name: "pulse_fwd";
+         action: STATE_SET "end" 0.0;
+         transition: SINUSOIDAL 0.9;
+         target: "pulse";
+         after: "pulse_back";
+      }
+      program { name: "pulse_back";
+         action: STATE_SET "default" 0.0;
+         transition: SINUSOIDAL 0.9;
+         target: "pulse";
+         after: "pulse_fwd";
+      }
+      program { signal: "efl,state,pulse,stop"; source: "efl";
+         action: ACTION_STOP;
+         target: "pulse_fwd";
+         target: "pulse_back";
+         after: "pulse_off";
+      }
+      program { name: "pulse_off";
+         action: STATE_SET "default" 0.0;
+         target: "pulse_clip";
+      }
+      program { signal: "efl,state,fraction"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.text.status";
+         target: "fract_clip";
+         after: "pulse_off";
+      }
+      program { signal: "efl,state,units,visible"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.text.status";
+      }
+      program { signal: "efl,state,units,hidden"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         target: "efl.text.status";
+      }
+      program { signal: "efl,text,set"; source: "efl"; script { flag(BT_LABEL, 1); } }
+      program { signal: "efl,text,unset"; source: "efl"; script { flag(BT_LABEL, 0); } }
+      program { signal: "efl,content,set"; source: "efl"; script { flag(BT_ICON, 1); } }
+      program { signal: "efl,content,unset"; source: "efl"; script { flag(BT_ICON, 0); } }
+      program { signal: "efl,state,disabled"; source: "efl"; script { flag(BT_DISABLED, 1); } }
+      program { signal: "efl,state,enabled"; source: "efl"; script { flag(BT_DISABLED, 0); } }
+   }
+}
+
+group { name: "efl/progressbar/horizontal:wheel";
+   alias: "efl/progressbar/vertical:wheel";
+   data.item: "version" "123";
+   WHEEL_IMAGES
+   parts {
+      swallow { "efl.bar"; nomouse;
+         desc { "default";
+            fixed: 1 1;
+            max: 0 0;
+            visible: 0;
+         }
+      }
+      swallow { "efl.content";
+         desc { "default";
+            fixed: 1 1;
+            max: 0 0;
+            visible: 0;
+         }
+      }
+      spacer { "base";
+         scale: 1;
+         desc { "default";
+            rel1.offset: 4 4;
+            rel2.offset: -5 -5;
+            min: 24 24;
+            max: 24 24;
+            offscale;
+         }
+      }
+      image { "track"; nomouse;
+         desc { "default";
+            rel.to: "base";
+            image.normal: "spin-track.png";
+            color_class: "/bg/normal/progress/wheel";
+         }
+      }
+      image { "arc"; nomouse;
+         desc { "default";
+            rel.to: "base";
+            image.normal: "spin-arc-00.png";
+            color_class: "/fg/normal/progress/wheel";
+            visible: 0;
+         }
+         desc { "start"; inherit;
+            visible: 1;
+         }
+         desc { "end"; inherit: "start";
+            WHEEL_TWEENS
+         }
+      }
+   }
+   programs {
+      program { name: "spin"; signal: "efl,state,pulse,start"; source: "efl";
+         action: STATE_SET "start" 0.0;
+         target: "arc";
+         after: "spin_run";
+      }
+      program { name: "spin_run";
+         action: STATE_SET "end" 0.0;
+         transition: LINEAR 0.9;
+         target: "arc";
+         after: "spin";
+      }
+      program { signal: "efl,state,pulse,stop"; source: "efl";
+         action: ACTION_STOP;
+         target: "spin";
+         target: "spin_run";
+         after: "spin_stop";
+      }
+      program { name: "spin_stop";
+         action: STATE_SET "default" 0.0;
+         target: "arc";
+      }
+   }
+}

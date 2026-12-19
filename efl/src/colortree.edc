@@ -1,0 +1,76 @@
+color_tree {
+   ":bg" { "/bg/normal/background"; "/bg/normal/border"; }
+   ":fg" { "/fg/normal/button"; "/fg/pressed/button"; "/fg/normal/frame/title"; "/fg/normal/entry/text"; "/fg/normal/entry/cursor"; "/fg/normal/check/text"; "/fg/normal/radio/text"; "/fg/normal/progress/text"; "/fg/normal/progress/text/status"; "/fg/selected/tab/text"; "/fg/normal/spinner/text"; "/fg/normal/spinner/arrow"; "/fg/normal/list/item"; "/fg/normal/menu/item/text"; "/fg/selected/menu/item/text"; "/fg/selected/titlebar"; "/fg/normal/titlebar/button"; "/fg/normal/calendar/day"; "/fg/normal/calendar/text/title"; }
+   ":fg-dim" { "/fg/disabled/button"; "/fg/disabled/entry/text"; "/fg/disabled/check/text"; "/fg/disabled/radio/text"; "/fg/disabled/progress/text"; "/fg/disabled/tab/text"; "/fg/disabled/spinner/text"; "/fg/disabled/spinner/arrow"; "/fg/disabled/list/item"; "/fg/disabled/menu/item/text"; "/fg/normal/titlebar"; "/fg/normal/calendar/day/disabled"; "/fg/normal/fileselector/pathsep"; }
+   ":bg-light" { "/bg/normal/entry"; "/bg/normal/check"; "/bg/normal/radio"; "/bg/normal/spinner/base"; "/bg/normal/list/item"; "/bg/normal/fileselector/files"; }
+   ":selected" { "/border/focused/entry"; "/bg/selected/check"; "/bg/selected/radio"; "/bg/selected/switch"; "/fg/normal/slider/bar"; "/fg/normal/progress/bar"; "/fg/normal/progress/pulse"; "/bg/selected/list/item"; "/fg/normal/progress/wheel"; "/fg/normal/calendar/day/today"; "/bg/selected/calendar/day"; "/border/focused/calendar/day"; "/bg/selected/entry/preedit"; }
+   ":fg-light" { "/fg/selected/check"; "/fg/selected/radio"; "/fg/normal/switch/knob"; "/fg/selected/list/item"; "/fg/selected/calendar/day"; "/fg/selected/entry/preedit"; }
+   ":svila-transparent" { "/bg/normal/scroller/base"; "/bg/normal/button/flat"; "/bg/disabled/button/flat"; "/bg/normal/tab"; "/bg/normal/calendar/day/normal"; }
+   ":svila-button" { "/bg/normal/button"; }
+   ":svila-button-border" { "/border/normal/button"; }
+   ":svila-button-shade" { "/shadow/normal/button"; }
+   ":svila-button-highlight" { "/highlight/normal/button"; }
+   ":svila-button-hover" { "/bg/hover/button"; }
+   ":svila-button-pressed" { "/bg/pressed/button"; }
+   ":svila-button-disabled" { "/bg/disabled/button"; }
+   ":svila-flat-hover" { "/bg/hover/button/flat"; "/bg/hover/spinner/button"; "/bg/hover/titlebar/button"; "/bg/hover/calendar/arrow"; }
+   ":svila-flat-pressed" { "/bg/pressed/button/flat"; "/bg/pressed/spinner/button"; "/bg/pressed/titlebar/button"; "/bg/pressed/calendar/arrow"; }
+   ":svila-card" { "/bg/normal/frame"; }
+   ":svila-card-border" { "/border/normal/frame"; }
+   ":svila-field-disabled" { "/bg/disabled/entry"; "/bg/disabled/spinner/base"; }
+   ":svila-field-border" { "/border/normal/entry"; "/border/normal/spinner"; "/border/normal/fileselector/files"; }
+   ":svila-field-border-hover" { "/border/hover/entry"; }
+   ":svila-field-border-disabled" { "/border/disabled/entry"; "/border/disabled/spinner"; }
+   ":svila-placeholder" { "/fg/normal/entry/text/guide"; }
+   ":svila-text-selection" { "/bg/normal/entry/selection"; }
+   ":svila-link" { "/fg/normal/entry/anchor"; }
+   ":svila-scroll" { "/fg/normal/scroller/bar"; }
+   ":svila-scroll-hover" { "/fg/hover/scroller/bar"; }
+   ":svila-scroll-pressed" { "/fg/pressed/scroller/bar"; }
+   ":svila-scroll-disabled" { "/fg/disabled/scroller/bar"; }
+   ":svila-scroll-groove" { "/bg/normal/scroller/groove"; }
+   ":shadow" { "/shadow/normal/slider/knob"; }
+   ":svila-indicator-pressed" { "/bg/pressed/check"; "/bg/pressed/radio"; }
+   ":svila-indicator-border" { "/border/normal/check"; "/border/normal/radio"; }
+   ":svila-indicator-border-hover" { "/border/hover/check"; "/border/hover/radio"; }
+   ":svila-selected-pressed" { "/bg/selected/pressed/check"; "/bg/selected/pressed/radio"; }
+   ":svila-selected-hover" { "/bg/selected/hover/switch"; }
+   ":svila-switch" { "/bg/normal/switch"; }
+   ":svila-switch-hover" { "/bg/hover/switch"; }
+   ":svila-track" { "/bg/normal/slider/base"; "/bg/normal/progress/base"; "/bg/normal/progress/wheel"; }
+   ":svila-track-disabled" { "/bg/disabled/slider/base"; }
+   ":svila-accent-disabled" { "/fg/disabled/slider/bar"; }
+   ":svila-knob" { "/fg/normal/slider/knob"; }
+   ":svila-knob-hover" { "/fg/hover/slider/knob"; }
+   ":svila-knob-pressed" { "/fg/pressed/slider/knob"; }
+   ":svila-knob-disabled" { "/fg/disabled/slider/knob"; }
+   ":svila-tab-strip" { "/bg/normal/tab/strip"; }
+   ":svila-outline" { "/border/normal/tab"; }
+   ":svila-tab-card" { "/bg/selected/tab"; }
+   ":svila-tab-card-border" { "/border/selected/tab"; }
+   ":svila-tab-card-shadow" { "/shadow/normal/tab"; }
+   ":svila-tab-hover" { "/bg/hover/tab"; }
+   ":svila-tab-text" { "/fg/normal/tab/text"; "/fg/normal/calendar/text/day"; }
+   ":svila-row-alt" { "/bg-alt/normal/list/item"; }
+   ":svila-row-hover" { "/bg/hover/list/item"; "/bg/hover/calendar/day"; }
+   ":svila-arrow" { "/fg/normal/list/item/arrow"; "/fg/normal/menu/item/arrow"; "/fg/selected/menu/item/arrow"; }
+   ":svila-menu" { "/bg/normal/menu/base"; "/bg/normal/menu/bar"; }
+   ":svila-menu-border" { "/border/normal/menu"; }
+   ":svila-menu-hover" { "/bg/selected/menu/item/base"; }
+   ":svila-menubar-hover" { "/bg/hover/menu/bar/item"; }
+   ":svila-menu-separator" { "/fg/normal/separator/menu"; }
+   ":svila-separator" { "/fg/normal/separator/horizontal"; "/fg/normal/separator/vertical"; }
+   ":svila-popup-shadow" { "/shadow/normal/menu"; "/shadow/normal/tooltip"; }
+   ":svila-tooltip" { "/dim/normal/tooltip"; }
+   ":svila-tooltip-text" { "/fg/normal/tooltip/text"; }
+   ":svila-button-on" { "/bg/selected/button"; }
+   ":svila-button-on-hover" { "/bg/selected/hover/button"; }
+   ":svila-button-disabled-on" { "/bg/disabled/selected/button"; }
+   ":svila-knob-shadow" { "/shadow/normal/switch"; }
+   ":svila-titlebar" { "/bg/normal/titlebar"; }
+   ":svila-titlebar-border" { "/border/normal/titlebar"; }
+   ":svila-window-shadow" { "/shadow/normal/border"; }
+   ":svila-window-shadow-focused" { "/shadow/selected/border"; }
+   ":svila-modal-dim" { "/dim/normal/win/modal"; }
+   ":svila-focus-ring" { "/border/focused/highlight"; }
+}

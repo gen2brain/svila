@@ -1,0 +1,835 @@
+group { "efl/spin_button/horizontal";
+   data.item: "version" "123";
+   images.image: "rounded-6.png" COMP;
+   images.image: "outline-6.png" COMP;
+   parts {
+      image { "bg";
+         scale: 1;
+         desc { "default";
+            min: 96 30;
+            ROUNDED("/bg/normal/spinner/base")
+         }
+         desc { "disabled"; inherit;
+            color_class: "/bg/disabled/spinner/base";
+         }
+      }
+      image { "border"; nomouse;
+         scale: 1;
+         desc { "default";
+            OUTLINE6("/border/normal/spinner")
+         }
+         desc { "disabled"; inherit;
+            color_class: "/border/disabled/spinner";
+         }
+      }
+      rect { "clip";
+         desc { "default";
+            rel.to: "efl.text_button";
+         }
+      }
+      rect { "access";
+         repeat_events: 1;
+         desc { "default";
+            fixed: 1 1;
+            color: 0 0 0 0;
+            rel.to: "bg";
+            visible: 0;
+         }
+         desc { "active"; inherit;
+            visible: 1;
+         }
+      }
+      swallow { "efl.dec_button"; required;
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 30 30;
+            max: 30 30;
+            align: 0.0 0.5;
+         }
+      }
+      swallow { "efl.inc_button"; required;
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 30 30;
+            max: 30 30;
+            align: 1.0 0.5;
+         }
+      }
+      swallow { "efl.text_button"; required;
+         scale: 1;
+         desc { "default";
+            rel1.to_x: "efl.dec_button";
+            rel1.relative: 1.0 0.0;
+            rel2.to_x: "efl.inc_button";
+            rel2.relative: 0.0 1.0;
+            min: 24 0;
+         }
+         desc { "inactive"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "efl.entry"; required;
+         clip_to: "clip";
+         desc { "default";
+            fixed: 1 1;
+            rel.to: "efl.text_button";
+            visible: 0;
+         }
+         desc { "active"; inherit;
+            visible: 1;
+         }
+      }
+      rect { "disabler";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "efl,entry,visible,on"; source: "efl";
+         action: STATE_SET "active" 0.0;
+         target: "efl.entry";
+      }
+      program { signal: "efl,entry,visible,off"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.entry";
+      }
+      program { signal: "efl,button,visible,on"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.text_button";
+      }
+      program { signal: "efl,button,visible,off"; source: "efl";
+         action: STATE_SET "inactive" 0.0;
+         target: "efl.text_button";
+      }
+      program { signal: "efl,state,access,active"; source: "efl";
+         action: STATE_SET "active" 0.0;
+         target: "access";
+      }
+      program { signal: "efl,state,access,inactive"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "access";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         action: STATE_SET "disabled" 0.0;
+         target: "disabler";
+         target: "bg";
+         target: "border";
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "disabler";
+         target: "bg";
+         target: "border";
+      }
+   }
+}
+
+group { "efl/spin_button/vertical";
+   data.item: "version" "123";
+   images.image: "rounded-6.png" COMP;
+   images.image: "outline-6.png" COMP;
+   parts {
+      image { "bg";
+         scale: 1;
+         desc { "default";
+            min: 40 90;
+            ROUNDED("/bg/normal/spinner/base")
+         }
+         desc { "disabled"; inherit;
+            color_class: "/bg/disabled/spinner/base";
+         }
+      }
+      image { "border"; nomouse;
+         scale: 1;
+         desc { "default";
+            OUTLINE6("/border/normal/spinner")
+         }
+         desc { "disabled"; inherit;
+            color_class: "/border/disabled/spinner";
+         }
+      }
+      rect { "clip";
+         desc { "default";
+            rel.to: "efl.text_button";
+         }
+      }
+      rect { "access";
+         repeat_events: 1;
+         desc { "default";
+            fixed: 1 1;
+            color: 0 0 0 0;
+            rel.to: "bg";
+            visible: 0;
+         }
+         desc { "active"; inherit;
+            visible: 1;
+         }
+      }
+      swallow { "efl.dec_button"; required;
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 30 30;
+            max: 30 30;
+            align: 0.5 1.0;
+         }
+      }
+      swallow { "efl.inc_button"; required;
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 30 30;
+            max: 30 30;
+            align: 0.5 0.0;
+         }
+      }
+      swallow { "efl.text_button"; required;
+         scale: 1;
+         desc { "default";
+            rel1.to_y: "efl.inc_button";
+            rel1.relative: 0.0 1.0;
+            rel2.to_y: "efl.dec_button";
+            rel2.relative: 1.0 0.0;
+            min: 24 0;
+         }
+         desc { "inactive"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "efl.entry"; required;
+         clip_to: "clip";
+         desc { "default";
+            fixed: 1 1;
+            rel.to: "efl.text_button";
+            visible: 0;
+         }
+         desc { "active"; inherit;
+            visible: 1;
+         }
+      }
+      rect { "disabler";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "efl,entry,visible,on"; source: "efl";
+         action: STATE_SET "active" 0.0;
+         target: "efl.entry";
+      }
+      program { signal: "efl,entry,visible,off"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.entry";
+      }
+      program { signal: "efl,button,visible,on"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.text_button";
+      }
+      program { signal: "efl,button,visible,off"; source: "efl";
+         action: STATE_SET "inactive" 0.0;
+         target: "efl.text_button";
+      }
+      program { signal: "efl,state,access,active"; source: "efl";
+         action: STATE_SET "active" 0.0;
+         target: "access";
+      }
+      program { signal: "efl,state,access,inactive"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "access";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         action: STATE_SET "disabled" 0.0;
+         target: "disabler";
+         target: "bg";
+         target: "border";
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "disabler";
+         target: "bg";
+         target: "border";
+      }
+   }
+}
+
+group { "efl/spin_button/horizontal/dec_button";
+   data.item: "version" "123";
+   images.image: "arrow-l.png" COMP;
+   images.image: "rounded-6.png" COMP;
+   script {
+      public mouse_down = 0;
+      public multi_down = 0;
+   }
+   parts {
+      image { "hover"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.offset: 3 3;
+            rel2.offset: -4 -4;
+            ROUNDED("/bg/hover/spinner/button")
+            visible: 0;
+            offscale;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/spinner/button";
+            visible: 1;
+         }
+      }
+      image { "arrow.image"; nomouse;
+         scale: 1;
+         desc { "default";
+            min: 16 16;
+            max: 16 16;
+            image.normal: "arrow-l.png";
+            color_class: "/fg/normal/spinner/arrow";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/spinner/arrow";
+         }
+      }
+      rect { "over";
+         repeat_events: 1;
+         scale: 1;
+         desc { "default";
+            color: 0 0 0 0;
+            min: 30 30;
+         }
+      }
+      rect { "disabler";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "over";
+         action: STATE_SET "hover" 0.0;
+         target: "hover";
+      }
+      program { signal: "mouse,out"; source: "over";
+         action: STATE_SET "default" 0.0;
+         target: "hover";
+      }
+      program { signal: "mouse,down,1"; source: "over";
+         script {
+            if ((get_int(multi_down) == 0) && (get_int(mouse_down) == 0)) {
+               set_int(mouse_down, 1);
+               emit("efl,action,press", "");
+               set_state(PART:"hover", "pressed", 0.0);
+            }
+         }
+      }
+      program { signal: "mouse,up,1"; source: "over";
+         script {
+            if (get_int(mouse_down) == 1) {
+               set_int(mouse_down, 0);
+               emit("efl,action,unpress", "");
+               set_state(PART:"hover", "hover", 0.0);
+            }
+         }
+      }
+      program { signal: "mouse,clicked,1"; source: "over";
+         script {
+            if (get_int(multi_down) == 0) emit("efl,action,click", "");
+         }
+      }
+      program { signal: "efl,action,pressed"; source: "efl";
+         action: STATE_SET "pressed" 0.0;
+         target: "hover";
+      }
+      program { signal: "efl,action,unpressed"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "hover";
+      }
+      program { signal: "efl,state,animation,activated"; source: "efl";
+         action: STATE_SET "pressed" 0.0;
+         target: "hover";
+         after: "activated_done";
+      }
+      program { name: "activated_done";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.15;
+         target: "hover";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         action: STATE_SET "disabled" 0.0;
+         target: "arrow.image";
+         target: "disabler";
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "arrow.image";
+         target: "disabler";
+      }
+      program { signal: "efl,action,multi,down"; source: "efl";
+         script { set_int(multi_down, 1); }
+      }
+      program { signal: "efl,action,multi,up"; source: "efl";
+         script { set_int(multi_down, 0); }
+      }
+   }
+}
+
+group { "efl/spin_button/horizontal/inc_button";
+   data.item: "version" "123";
+   images.image: "arrow-r.png" COMP;
+   images.image: "rounded-6.png" COMP;
+   script {
+      public mouse_down = 0;
+      public multi_down = 0;
+   }
+   parts {
+      image { "hover"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.offset: 3 3;
+            rel2.offset: -4 -4;
+            ROUNDED("/bg/hover/spinner/button")
+            visible: 0;
+            offscale;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/spinner/button";
+            visible: 1;
+         }
+      }
+      image { "arrow.image"; nomouse;
+         scale: 1;
+         desc { "default";
+            min: 16 16;
+            max: 16 16;
+            image.normal: "arrow-r.png";
+            color_class: "/fg/normal/spinner/arrow";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/spinner/arrow";
+         }
+      }
+      rect { "over";
+         repeat_events: 1;
+         scale: 1;
+         desc { "default";
+            color: 0 0 0 0;
+            min: 30 30;
+         }
+      }
+      rect { "disabler";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "over";
+         action: STATE_SET "hover" 0.0;
+         target: "hover";
+      }
+      program { signal: "mouse,out"; source: "over";
+         action: STATE_SET "default" 0.0;
+         target: "hover";
+      }
+      program { signal: "mouse,down,1"; source: "over";
+         script {
+            if ((get_int(multi_down) == 0) && (get_int(mouse_down) == 0)) {
+               set_int(mouse_down, 1);
+               emit("efl,action,press", "");
+               set_state(PART:"hover", "pressed", 0.0);
+            }
+         }
+      }
+      program { signal: "mouse,up,1"; source: "over";
+         script {
+            if (get_int(mouse_down) == 1) {
+               set_int(mouse_down, 0);
+               emit("efl,action,unpress", "");
+               set_state(PART:"hover", "hover", 0.0);
+            }
+         }
+      }
+      program { signal: "mouse,clicked,1"; source: "over";
+         script {
+            if (get_int(multi_down) == 0) emit("efl,action,click", "");
+         }
+      }
+      program { signal: "efl,action,pressed"; source: "efl";
+         action: STATE_SET "pressed" 0.0;
+         target: "hover";
+      }
+      program { signal: "efl,action,unpressed"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "hover";
+      }
+      program { signal: "efl,state,animation,activated"; source: "efl";
+         action: STATE_SET "pressed" 0.0;
+         target: "hover";
+         after: "activated_done";
+      }
+      program { name: "activated_done";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.15;
+         target: "hover";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         action: STATE_SET "disabled" 0.0;
+         target: "arrow.image";
+         target: "disabler";
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "arrow.image";
+         target: "disabler";
+      }
+      program { signal: "efl,action,multi,down"; source: "efl";
+         script { set_int(multi_down, 1); }
+      }
+      program { signal: "efl,action,multi,up"; source: "efl";
+         script { set_int(multi_down, 0); }
+      }
+   }
+}
+
+group { "efl/spin_button/vertical/dec_button";
+   data.item: "version" "123";
+   images.image: "arrow-d.png" COMP;
+   images.image: "rounded-6.png" COMP;
+   script {
+      public mouse_down = 0;
+      public multi_down = 0;
+   }
+   parts {
+      image { "hover"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.offset: 3 3;
+            rel2.offset: -4 -4;
+            ROUNDED("/bg/hover/spinner/button")
+            visible: 0;
+            offscale;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/spinner/button";
+            visible: 1;
+         }
+      }
+      image { "arrow.image"; nomouse;
+         scale: 1;
+         desc { "default";
+            min: 16 16;
+            max: 16 16;
+            image.normal: "arrow-d.png";
+            color_class: "/fg/normal/spinner/arrow";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/spinner/arrow";
+         }
+      }
+      rect { "over";
+         repeat_events: 1;
+         scale: 1;
+         desc { "default";
+            color: 0 0 0 0;
+            min: 30 30;
+         }
+      }
+      rect { "disabler";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "over";
+         action: STATE_SET "hover" 0.0;
+         target: "hover";
+      }
+      program { signal: "mouse,out"; source: "over";
+         action: STATE_SET "default" 0.0;
+         target: "hover";
+      }
+      program { signal: "mouse,down,1"; source: "over";
+         script {
+            if ((get_int(multi_down) == 0) && (get_int(mouse_down) == 0)) {
+               set_int(mouse_down, 1);
+               emit("efl,action,press", "");
+               set_state(PART:"hover", "pressed", 0.0);
+            }
+         }
+      }
+      program { signal: "mouse,up,1"; source: "over";
+         script {
+            if (get_int(mouse_down) == 1) {
+               set_int(mouse_down, 0);
+               emit("efl,action,unpress", "");
+               set_state(PART:"hover", "hover", 0.0);
+            }
+         }
+      }
+      program { signal: "mouse,clicked,1"; source: "over";
+         script {
+            if (get_int(multi_down) == 0) emit("efl,action,click", "");
+         }
+      }
+      program { signal: "efl,action,pressed"; source: "efl";
+         action: STATE_SET "pressed" 0.0;
+         target: "hover";
+      }
+      program { signal: "efl,action,unpressed"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "hover";
+      }
+      program { signal: "efl,state,animation,activated"; source: "efl";
+         action: STATE_SET "pressed" 0.0;
+         target: "hover";
+         after: "activated_done";
+      }
+      program { name: "activated_done";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.15;
+         target: "hover";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         action: STATE_SET "disabled" 0.0;
+         target: "arrow.image";
+         target: "disabler";
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "arrow.image";
+         target: "disabler";
+      }
+      program { signal: "efl,action,multi,down"; source: "efl";
+         script { set_int(multi_down, 1); }
+      }
+      program { signal: "efl,action,multi,up"; source: "efl";
+         script { set_int(multi_down, 0); }
+      }
+   }
+}
+
+group { "efl/spin_button/vertical/inc_button";
+   data.item: "version" "123";
+   images.image: "arrow-u.png" COMP;
+   images.image: "rounded-6.png" COMP;
+   script {
+      public mouse_down = 0;
+      public multi_down = 0;
+   }
+   parts {
+      image { "hover"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.offset: 3 3;
+            rel2.offset: -4 -4;
+            ROUNDED("/bg/hover/spinner/button")
+            visible: 0;
+            offscale;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "pressed"; inherit;
+            color_class: "/bg/pressed/spinner/button";
+            visible: 1;
+         }
+      }
+      image { "arrow.image"; nomouse;
+         scale: 1;
+         desc { "default";
+            min: 16 16;
+            max: 16 16;
+            image.normal: "arrow-u.png";
+            color_class: "/fg/normal/spinner/arrow";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/spinner/arrow";
+         }
+      }
+      rect { "over";
+         repeat_events: 1;
+         scale: 1;
+         desc { "default";
+            color: 0 0 0 0;
+            min: 30 30;
+         }
+      }
+      rect { "disabler";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "over";
+         action: STATE_SET "hover" 0.0;
+         target: "hover";
+      }
+      program { signal: "mouse,out"; source: "over";
+         action: STATE_SET "default" 0.0;
+         target: "hover";
+      }
+      program { signal: "mouse,down,1"; source: "over";
+         script {
+            if ((get_int(multi_down) == 0) && (get_int(mouse_down) == 0)) {
+               set_int(mouse_down, 1);
+               emit("efl,action,press", "");
+               set_state(PART:"hover", "pressed", 0.0);
+            }
+         }
+      }
+      program { signal: "mouse,up,1"; source: "over";
+         script {
+            if (get_int(mouse_down) == 1) {
+               set_int(mouse_down, 0);
+               emit("efl,action,unpress", "");
+               set_state(PART:"hover", "hover", 0.0);
+            }
+         }
+      }
+      program { signal: "mouse,clicked,1"; source: "over";
+         script {
+            if (get_int(multi_down) == 0) emit("efl,action,click", "");
+         }
+      }
+      program { signal: "efl,action,pressed"; source: "efl";
+         action: STATE_SET "pressed" 0.0;
+         target: "hover";
+      }
+      program { signal: "efl,action,unpressed"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "hover";
+      }
+      program { signal: "efl,state,animation,activated"; source: "efl";
+         action: STATE_SET "pressed" 0.0;
+         target: "hover";
+         after: "activated_done";
+      }
+      program { name: "activated_done";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.15;
+         target: "hover";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         action: STATE_SET "disabled" 0.0;
+         target: "arrow.image";
+         target: "disabler";
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "arrow.image";
+         target: "disabler";
+      }
+      program { signal: "efl,action,multi,down"; source: "efl";
+         script { set_int(multi_down, 1); }
+      }
+      program { signal: "efl,action,multi,up"; source: "efl";
+         script { set_int(multi_down, 0); }
+      }
+   }
+}
+
+group { "efl/spin_button/horizontal/entry";
+   alias: "efl/spin_button/vertical/entry";
+   inherit: "efl/text";
+   data.item: "version" "123";
+   parts {
+      image { "focus";
+         desc { "default";
+            visible: 0;
+         }
+         desc { "focused"; inherit;
+            visible: 0;
+         }
+      }
+   }
+}
+
+group { "efl/spin_button/horizontal/text_button";
+   alias: "efl/spin_button/vertical/text_button";
+   data.item: "version" "123";
+   parts {
+      spacer { "bg";
+         desc { "default"; }
+      }
+      text { "efl.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "bg";
+            rel1.offset: 2 0;
+            rel2.offset: -3 -1;
+            color_class: "/fg/normal/spinner/text";
+            text { font: FN; size: FONT_SIZE; min: 1 1; ellipsis: -1; text_class: "spinner"; align: 0.5 0.5; }
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/spinner/text";
+         }
+      }
+      rect { "over";
+         repeat_events: 1;
+         desc { "default";
+            color: 0 0 0 0;
+         }
+      }
+      rect { "disabler";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,clicked,1"; source: "over";
+         action: SIGNAL_EMIT "efl,action,click" "";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         action: STATE_SET "disabled" 0.0;
+         target: "disabler";
+         target: "efl.text";
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "disabler";
+         target: "efl.text";
+      }
+   }
+}

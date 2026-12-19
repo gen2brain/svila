@@ -1,0 +1,216 @@
+group { name: "elm/fileselector/base/default";
+   data.item: "path_separator" "<item relsize=12x12 vsize=full href=path/separator></item>";
+   images.image: "rounded-6.png" COMP;
+   images.image: "outline-6.png" COMP;
+   parts {
+      swallow { "elm.swallow.up";
+         scale: 1;
+         desc { "default";
+            align: 0.0 0.0;
+            fixed: 1 1;
+            rel1.offset: 6 6;
+            rel2.relative: 0.0 0.0;
+            rel2.offset: 6 6;
+            offscale;
+         }
+      }
+      swallow { "elm.swallow.home";
+         scale: 1;
+         desc { "default";
+            align: 0.0 0.5;
+            fixed: 1 0;
+            rel1.to: "elm.swallow.up";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: 6 0;
+            rel2.to: "elm.swallow.up";
+            rel2.offset: 6 -1;
+            offscale;
+         }
+      }
+      spacer { "spinner_area";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 1.0 0.5;
+            min: 32 0;
+            rel1.to_y: "elm.swallow.up";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -7 0;
+            rel2.to_y: "elm.swallow.up";
+            rel2.offset: -7 -1;
+            offscale;
+         }
+      }
+      swallow { "elm.swallow.search";
+         scale: 1;
+         desc { "default";
+            fixed: 0 1;
+            min: 120 0;
+            rel1.to: "elm.swallow.home";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: 6 0;
+            rel2.to_x: "spinner_area";
+            rel2.to_y: "elm.swallow.home";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: -5 -1;
+            offscale;
+         }
+      }
+      swallow { "elm.swallow.spinner";
+         clip_to: "spinner_clip";
+         desc { "default";
+            fixed: 1 1;
+            rel.to: "spinner_area";
+         }
+      }
+      rect { "spinner_clip";
+         desc { "default";
+            rel.to: "spinner_area";
+            color: 255 255 255 0;
+         }
+         desc { "visible"; inherit;
+            color: 255 255 255 255;
+         }
+      }
+      image { "files_bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.swallow.files";
+            rel1.offset: -1 -1;
+            rel2.offset: 0 0;
+            ROUNDED("/bg/normal/fileselector/files")
+         }
+      }
+      swallow { "elm.swallow.files";
+         scale: 1;
+         desc { "default";
+            min: 320 200;
+            rel1.to_y: "elm.swallow.up";
+            rel1.relative: 0.0 1.0;
+            rel1.offset: 7 7;
+            rel2.to_y: "elm.swallow.path";
+            rel2.relative: 1.0 0.0;
+            rel2.offset: -8 -8;
+            offscale;
+         }
+      }
+      image { "files_border"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "files_bg";
+            OUTLINE6("/border/normal/fileselector/files")
+         }
+      }
+      swallow { "elm.swallow.path";
+         scale: 1;
+         desc { "default";
+            align: 0.5 1.0;
+            fixed: 0 1;
+            min: 160 0;
+            rel1.to_y: "elm.swallow.filename";
+            rel1.relative: 0.0 0.0;
+            rel1.offset: 6 -7;
+            rel2.to_y: "elm.swallow.filename";
+            rel2.relative: 1.0 0.0;
+            rel2.offset: -7 -7;
+            offscale;
+         }
+      }
+      swallow { "elm.swallow.filename";
+         scale: 1;
+         desc { "default";
+            align: 0.5 1.0;
+            fixed: 0 1;
+            min: 160 0;
+            rel1.to_y: "elm.swallow.ok";
+            rel1.relative: 0.0 0.0;
+            rel1.offset: 6 -7;
+            rel2.to_y: "elm.swallow.ok";
+            rel2.relative: 1.0 0.0;
+            rel2.offset: -7 -7;
+            offscale;
+         }
+      }
+      swallow { "elm.swallow.ok";
+         scale: 1;
+         desc { "default";
+            align: 1.0 1.0;
+            fixed: 1 1;
+            min: 90 0;
+            rel1.relative: 1.0 1.0;
+            rel1.offset: -7 -7;
+            rel2.offset: -7 -7;
+            offscale;
+         }
+      }
+      swallow { "elm.swallow.cancel";
+         scale: 1;
+         desc { "default";
+            align: 1.0 0.5;
+            fixed: 1 0;
+            min: 90 0;
+            rel1.to: "elm.swallow.ok";
+            rel1.relative: 0.0 0.0;
+            rel1.offset: -7 0;
+            rel2.to: "elm.swallow.ok";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: -7 -1;
+            offscale;
+         }
+      }
+      swallow { "elm.swallow.filters";
+         scale: 1;
+         desc { "default";
+            align: 0.0 0.5;
+            fixed: 1 0;
+            min: 90 0;
+            rel1.to_y: "elm.swallow.ok";
+            rel1.relative: 0.0 0.0;
+            rel1.offset: 6 0;
+            rel2.to_y: "elm.swallow.ok";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: 6 -1;
+            offscale;
+         }
+      }
+   }
+   programs {
+      program { signal: "elm,action,spinner,show"; source: "elm";
+         action: STATE_SET "visible" 0.0;
+         transition: LINEAR 0.2;
+         target: "spinner_clip";
+      }
+      program { signal: "elm,action,spinner,hide"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         transition: LINEAR 0.5 CURRENT;
+         target: "spinner_clip";
+      }
+   }
+}
+
+group { name: "elm/fileselector_entry/base/default";
+   parts {
+      swallow { "elm.swallow.button";
+         scale: 1;
+         desc { "default";
+            align: 1.0 0.5;
+            fixed: 1 0;
+            min: 40 0;
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -1 0;
+            offscale;
+         }
+      }
+      swallow { "elm.swallow.entry";
+         scale: 1;
+         desc { "default";
+            align: 0.0 0.5;
+            min: 80 0;
+            rel2.to_x: "elm.swallow.button";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: -7 -1;
+            offscale;
+         }
+      }
+   }
+}

@@ -1,0 +1,858 @@
+group { name: "elm/menu/item/default";
+   images.image: "rounded-6.png" COMP;
+   parts {
+      image { "base"; nomouse;
+         scale: 1;
+         desc { "default";
+            ROUNDED("/bg/selected/menu/item/base")
+            visible: 0;
+            offscale;
+         }
+         desc { "active"; inherit;
+            visible: 1;
+         }
+         desc { "disabled"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "disabler";
+         desc { "default"; }
+         desc { "disabled"; inherit;
+            color: 255 255 255 110;
+         }
+      }
+      swallow { "elm.swallow.content"; nomouse;
+         clip_to: "disabler";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 0.0 0.5;
+            min: 0 0;
+            max: 0 0;
+            rel1.offset: 8 0;
+            rel2.relative: 0.0 1.0;
+            rel2.offset: 3 -1;
+            visible: 0;
+            offscale;
+         }
+         desc { "icon"; inherit;
+            min: 16 16;
+            max: 16 16;
+            rel2.offset: 8 -1;
+            visible: 1;
+         }
+      }
+      spacer { "arrowspace";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 1.0 0.5;
+            min: 12 12;
+            max: 12 99999;
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -9 0;
+            rel2.offset: -9 -1;
+            offscale;
+         }
+      }
+      text { "elm.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.to_x: "elm.swallow.content";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: 6 5;
+            rel2.to_x: "arrowspace";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: -9 -6;
+            color_class: "/fg/normal/menu/item/text";
+            text { font: FN; size: FONT_SIZE; min: 1 1; ellipsis: -1; align: 0.0 0.5; text_class: "menu_item"; }
+            offscale;
+         }
+         desc { "active"; inherit;
+            color_class: "/fg/selected/menu/item/text";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/menu/item/text";
+         }
+      }
+      rect { "event";
+         ignore_flags: ON_HOLD;
+         desc { "default";
+            color: 0 0 0 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 0;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "event";
+         action: SIGNAL_EMIT "elm,action,activate" "elm";
+         after: "selected";
+      }
+      program { signal: "mouse,out"; source: "event";
+         after: "unselected";
+      }
+      program { signal: "mouse,down,1"; source: "event";
+         after: "selected";
+      }
+      program { signal: "mouse,up,1"; source: "event";
+         action: SIGNAL_EMIT "elm,action,click" "elm";
+      }
+      program { signal: "elm,state,icon,visible"; source: "elm";
+         action: STATE_SET "icon" 0.0;
+         target: "elm.swallow.content";
+      }
+      program { signal: "elm,state,icon,hidden"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.swallow.content";
+      }
+      program { name: "selected";
+         signal: "elm,state,selected"; source: "elm";
+         action: STATE_SET "active" 0.0;
+         target: "base";
+         target: "elm.text";
+      }
+      program { name: "unselected";
+         signal: "elm,state,unselected"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "base";
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "base";
+         target: "event";
+         target: "disabler";
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "base";
+         target: "event";
+         target: "disabler";
+         target: "elm.text";
+      }
+   }
+}
+
+group { name: "elm/menu/item_with_submenu/default";
+   images.image: "rounded-6.png" COMP;
+   images.image: "arrow-r.png" COMP;
+   parts {
+      image { "base"; nomouse;
+         scale: 1;
+         desc { "default";
+            ROUNDED("/bg/selected/menu/item/base")
+            visible: 0;
+            offscale;
+         }
+         desc { "active"; inherit;
+            visible: 1;
+         }
+         desc { "disabled"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "disabler";
+         desc { "default"; }
+         desc { "disabled"; inherit;
+            color: 255 255 255 110;
+         }
+      }
+      swallow { "elm.swallow.content"; nomouse;
+         clip_to: "disabler";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 0.0 0.5;
+            min: 0 0;
+            max: 0 0;
+            rel1.offset: 8 0;
+            rel2.relative: 0.0 1.0;
+            rel2.offset: 3 -1;
+            visible: 0;
+            offscale;
+         }
+         desc { "icon"; inherit;
+            min: 16 16;
+            max: 16 16;
+            rel2.offset: 8 -1;
+            visible: 1;
+         }
+      }
+      spacer { "arrowspace";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 1.0 0.5;
+            min: 12 12;
+            max: 12 99999;
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -9 0;
+            rel2.offset: -9 -1;
+            offscale;
+         }
+      }
+      image { "arrow"; nomouse;
+         clip_to: "disabler";
+         scale: 1;
+         desc { "default";
+            min: 12 12;
+            max: 12 12;
+            rel.to: "arrowspace";
+            image.normal: "arrow-r.png";
+            color_class: "/fg/normal/menu/item/arrow";
+         }
+         desc { "active"; inherit;
+            color_class: "/fg/selected/menu/item/arrow";
+         }
+      }
+      text { "elm.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.to_x: "elm.swallow.content";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: 6 5;
+            rel2.to_x: "arrowspace";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: -9 -6;
+            color_class: "/fg/normal/menu/item/text";
+            text { font: FN; size: FONT_SIZE; min: 1 1; ellipsis: -1; align: 0.0 0.5; text_class: "menu_item"; }
+            offscale;
+         }
+         desc { "active"; inherit;
+            color_class: "/fg/selected/menu/item/text";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/menu/item/text";
+         }
+      }
+      rect { "event";
+         ignore_flags: ON_HOLD;
+         desc { "default";
+            color: 0 0 0 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 0;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "event";
+         action: SIGNAL_EMIT "elm,action,activate" "elm";
+         after: "selected";
+      }
+      program { signal: "mouse,in"; source: "event";
+         action: SIGNAL_EMIT "elm,action,open" "elm";
+      }
+      program { signal: "mouse,out"; source: "event";
+         after: "unselected";
+      }
+      program { signal: "mouse,down,1"; source: "event";
+         after: "selected";
+      }
+      program { signal: "mouse,up,1"; source: "event";
+         action: SIGNAL_EMIT "elm,action,click" "elm";
+      }
+      program { signal: "elm,state,icon,visible"; source: "elm";
+         action: STATE_SET "icon" 0.0;
+         target: "elm.swallow.content";
+      }
+      program { signal: "elm,state,icon,hidden"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.swallow.content";
+      }
+      program { name: "selected";
+         signal: "elm,state,selected"; source: "elm";
+         action: STATE_SET "active" 0.0;
+         target: "base";
+         target: "elm.text";
+         target: "arrow";
+      }
+      program { name: "unselected";
+         signal: "elm,state,unselected"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "base";
+         target: "elm.text";
+         target: "arrow";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "base";
+         target: "event";
+         target: "disabler";
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "base";
+         target: "event";
+         target: "disabler";
+         target: "elm.text";
+      }
+   }
+}
+
+group { name: "elm/menu/separator/default";
+   parts {
+      rect { "separator";
+         scale: 1;
+         desc { "default";
+            min: 0 1;
+            rel1.offset: 6 4;
+            rel2.offset: -7 -5;
+            color_class: "/fg/normal/separator/menu";
+            offscale;
+         }
+      }
+   }
+}
+
+group { name: "elm/menu/main_menu_submenu/default";
+   images.image: "rounded-6.png" COMP;
+   parts {
+      image { "base"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.offset: 1 2;
+            rel2.offset: -2 -3;
+            ROUNDED("/bg/hover/menu/bar/item")
+            visible: 0;
+            offscale;
+         }
+         desc { "active"; inherit;
+            visible: 1;
+         }
+         desc { "disabled"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "disabler";
+         desc { "default"; }
+         desc { "disabled"; inherit;
+            color: 255 255 255 110;
+         }
+      }
+      swallow { "elm.swallow.content"; nomouse;
+         clip_to: "disabler";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 0.0 0.5;
+            min: 0 0;
+            max: 0 0;
+            rel1.offset: 8 0;
+            rel2.relative: 0.0 1.0;
+            rel2.offset: 3 -1;
+            visible: 0;
+            offscale;
+         }
+         desc { "icon"; inherit;
+            min: 16 16;
+            max: 16 16;
+            rel2.offset: 8 -1;
+            visible: 1;
+         }
+      }
+      spacer { "arrowspace";
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 1.0 0.5;
+            min: 0 0;
+            max: 0 99999;
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -4 0;
+            rel2.offset: -4 -1;
+            offscale;
+         }
+      }
+      text { "elm.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.to_x: "elm.swallow.content";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: 6 5;
+            rel2.to_x: "arrowspace";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: -7 -6;
+            color_class: "/fg/normal/menu/item/text";
+            text { font: FN; size: FONT_SIZE; min: 1 1; ellipsis: -1; align: 0.0 0.5; text_class: "menu_item"; }
+            offscale;
+         }
+         desc { "active"; inherit;
+            color_class: "/fg/selected/menu/item/text";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/menu/item/text";
+         }
+      }
+      rect { "event";
+         ignore_flags: ON_HOLD;
+         desc { "default";
+            color: 0 0 0 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 0;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "event";
+         action: SIGNAL_EMIT "elm,action,activate" "elm";
+         after: "selected";
+      }
+      program { signal: "mouse,out"; source: "event";
+         after: "unselected";
+      }
+      program { signal: "mouse,down,1"; source: "event";
+         after: "selected";
+      }
+      program { signal: "mouse,down,1"; source: "event";
+         action: SIGNAL_EMIT "elm,action,click" "elm";
+      }
+      program { signal: "elm,state,icon,visible"; source: "elm";
+         action: STATE_SET "icon" 0.0;
+         target: "elm.swallow.content";
+      }
+      program { signal: "elm,state,icon,hidden"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.swallow.content";
+      }
+      program { name: "selected";
+         signal: "elm,state,selected"; source: "elm";
+         action: STATE_SET "active" 0.0;
+         target: "base";
+         target: "elm.text";
+      }
+      program { name: "unselected";
+         signal: "elm,state,unselected"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "base";
+         target: "elm.text";
+      }
+      program { signal: "elm,state,enabled"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "base";
+         target: "event";
+         target: "disabler";
+         target: "elm.text";
+      }
+      program { signal: "elm,state,disabled"; source: "elm";
+         action: STATE_SET "disabled" 0.0;
+         target: "base";
+         target: "event";
+         target: "disabler";
+         target: "elm.text";
+      }
+   }
+}
+
+group { name: "elm/hover/base/menu/default";
+   images.image: "rounded-8.png" COMP;
+   images.image: "outline-8.png" COMP;
+   images.image: "shadow-8.png" COMP;
+   parts {
+      swallow { "elm.swallow.offset";
+         desc { "default";
+            align: 0.0 0.0;
+            fixed: 1 1;
+            rel2.relative: 0.0 0.0;
+         }
+      }
+      swallow { "elm.swallow.size";
+         desc { "default";
+            align: 0.0 0.0;
+            fixed: 1 1;
+            rel.to: "elm.swallow.offset";
+            rel1.relative: 1.0 1.0;
+         }
+      }
+      rect { "base";
+         repeat_events: 1;
+         desc { "default";
+            color: 0 0 0 0;
+         }
+      }
+      swallow { "elm.swallow.slot.left";
+         desc { "default"; }
+      }
+      swallow { "elm.swallow.slot.right";
+         desc { "default"; }
+      }
+      swallow { "elm.swallow.slot.top";
+         desc { "default"; }
+         desc { "visible"; inherit; }
+      }
+      rect { "bottomclip";
+         scale: 1;
+         desc { "default";
+            color: 255 255 255 0;
+            rel1.offset: -200 -200;
+            rel2.offset: 199 199;
+            fixed: 1 1;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            color: 255 255 255 255;
+         }
+      }
+      image { "shadow"; nomouse;
+         clip_to: "bottomclip";
+         scale: 1;
+         desc { "default";
+            rel.to: "bg";
+            rel1.offset: -8 -6;
+            rel2.offset: 7 10;
+            SHADOW8("/shadow/normal/menu")
+            offscale;
+         }
+      }
+      image { "bg"; nomouse;
+         clip_to: "bottomclip";
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.swallow.slot.bottom";
+            rel1.offset: -4 -4;
+            rel2.offset: 3 3;
+            ROUNDED8("/bg/normal/menu/base")
+            offscale;
+         }
+      }
+      image { "border"; nomouse;
+         clip_to: "bottomclip";
+         scale: 1;
+         desc { "default";
+            rel.to: "bg";
+            OUTLINE8("/border/normal/menu")
+         }
+      }
+      swallow { "elm.swallow.slot.bottom";
+         clip_to: "bottomclip";
+         scale: 1;
+         desc { "default";
+            align: 0.5 0.0;
+            fixed: 0 1;
+            rel1.to: "elm.swallow.slot.middle";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "elm.swallow.slot.middle";
+            rel2.relative: 1.0 1.0;
+            rel2.offset: -1 0;
+         }
+         desc { "visible"; inherit;
+         }
+      }
+      swallow { "elm.swallow.slot.middle";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "elm.swallow.size";
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,up,*"; source: "base";
+         action: SIGNAL_EMIT "elm,action,dismiss" "elm";
+      }
+      program { signal: "elm,action,slot,bottom,show"; source: "elm";
+         action: STATE_SET "visible" 0.0;
+         transition: DECELERATE 0.12;
+         target: "bottomclip";
+         target: "elm.swallow.slot.bottom";
+      }
+      program { signal: "elm,action,slot,bottom,hide"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.12;
+         target: "bottomclip";
+         target: "elm.swallow.slot.bottom";
+      }
+   }
+}
+
+group { name: "elm/hover/base/submenu/default";
+   images.image: "rounded-8.png" COMP;
+   images.image: "outline-8.png" COMP;
+   images.image: "shadow-8.png" COMP;
+   parts {
+      swallow { "elm.swallow.offset";
+         repeat_events: 1;
+         desc { "default";
+            align: 0.0 0.0;
+            fixed: 1 1;
+            rel2.relative: 0.0 0.0;
+         }
+      }
+      swallow { "elm.swallow.size";
+         desc { "default";
+            align: 0.0 0.0;
+            fixed: 1 1;
+            rel.to: "elm.swallow.offset";
+            rel1.relative: 1.0 1.0;
+         }
+      }
+      rect { "base";
+         repeat_events: 1;
+         desc { "default";
+            color: 0 0 0 0;
+         }
+      }
+      swallow { "elm.swallow.slot.left";
+         desc { "default"; }
+      }
+      swallow { "elm.swallow.slot.right";
+         desc { "default"; }
+      }
+      swallow { "elm.swallow.slot.top";
+         desc { "default"; }
+         desc { "visible"; inherit; }
+      }
+      rect { "bottomclip";
+         scale: 1;
+         desc { "default";
+            color: 255 255 255 0;
+            rel1.offset: -200 -200;
+            rel2.offset: 199 199;
+            fixed: 1 1;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            color: 255 255 255 255;
+         }
+      }
+      image { "shadow"; nomouse;
+         clip_to: "bottomclip";
+         scale: 1;
+         desc { "default";
+            rel.to: "bg";
+            rel1.offset: -8 -6;
+            rel2.offset: 7 10;
+            SHADOW8("/shadow/normal/menu")
+            offscale;
+         }
+      }
+      image { "bg"; nomouse;
+         clip_to: "bottomclip";
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.swallow.slot.bottom";
+            rel1.offset: -4 -4;
+            rel2.offset: 3 3;
+            ROUNDED8("/bg/normal/menu/base")
+            offscale;
+         }
+      }
+      image { "border"; nomouse;
+         clip_to: "bottomclip";
+         scale: 1;
+         desc { "default";
+            rel.to: "bg";
+            OUTLINE8("/border/normal/menu")
+         }
+      }
+      swallow { "elm.swallow.slot.bottom";
+         clip_to: "bottomclip";
+         scale: 1;
+         desc { "default";
+            align: 0.5 0.0;
+            fixed: 0 1;
+            rel1.to: "elm.swallow.slot.middle";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "elm.swallow.slot.middle";
+            rel2.relative: 1.0 1.0;
+            rel2.offset: -1 0;
+         }
+         desc { "visible"; inherit;
+         }
+      }
+      swallow { "elm.swallow.slot.middle";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "elm.swallow.size";
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,up,*"; source: "base";
+         action: SIGNAL_EMIT "elm,action,dismiss" "elm";
+      }
+      program { signal: "elm,action,slot,bottom,show"; source: "elm";
+         action: STATE_SET "visible" 0.0;
+         transition: DECELERATE 0.12;
+         target: "bottomclip";
+         target: "elm.swallow.slot.bottom";
+      }
+      program { signal: "elm,action,slot,bottom,hide"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.12;
+         target: "bottomclip";
+         target: "elm.swallow.slot.bottom";
+      }
+   }
+}
+
+group { name: "elm/hover/base/main_menu/default";
+   parts {
+      swallow { "elm.swallow.offset";
+         desc { "default";
+            visible: 0;
+            fixed: 1 1;
+         }
+      }
+      swallow { "elm.swallow.size";
+         desc { "default";
+            align: 0.0 0.0;
+            rel2.relative: 0.0 0.0;
+            fixed: 1 1;
+         }
+      }
+      rect { "bottomclip";
+         desc { "default";
+            rel1.offset: -1 -2;
+         }
+      }
+      rect { "base";
+         desc { "default";
+            rel1.to_y: "elm.swallow.slot.bottom";
+            rel2.to_y: "elm.swallow.slot.bottom";
+            color_class: "/bg/normal/menu/bar";
+         }
+      }
+      swallow { "elm.swallow.slot.bottom";
+         clip_to: "bottomclip";
+         desc { "default";
+            align: 0.5 0.0;
+            fixed: 0 1;
+            rel.to: "elm.swallow.size";
+            rel1.relative: 0.0 1.0;
+         }
+         desc { "visible"; inherit; }
+      }
+   }
+   programs {
+      program { signal: "elm,action,slot,bottom,show"; source: "elm";
+         action: STATE_SET "visible" 0.0;
+         target: "elm.swallow.slot.bottom";
+      }
+   }
+}
+
+group { name: "elm/hover/base/main_menu_submenu/default";
+   images.image: "rounded-8.png" COMP;
+   images.image: "outline-8.png" COMP;
+   images.image: "shadow-8.png" COMP;
+   parts {
+      swallow { "elm.swallow.offset";
+         repeat_events: 1;
+         desc { "default";
+            align: 0.0 0.0;
+            fixed: 1 1;
+            rel2.relative: 0.0 0.0;
+         }
+      }
+      swallow { "elm.swallow.size";
+         desc { "default";
+            align: 0.0 0.0;
+            fixed: 1 1;
+            rel.to: "elm.swallow.offset";
+            rel1.relative: 1.0 1.0;
+         }
+      }
+      rect { "base";
+         repeat_events: 1;
+         desc { "default";
+            color: 0 0 0 0;
+         }
+      }
+      rect { "bottomclip";
+         scale: 1;
+         desc { "default";
+            color: 255 255 255 0;
+            rel1.offset: -200 -200;
+            rel2.offset: 199 199;
+            fixed: 1 1;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            color: 255 255 255 255;
+         }
+      }
+      image { "shadow"; nomouse;
+         clip_to: "bottomclip";
+         scale: 1;
+         desc { "default";
+            rel.to: "bg";
+            rel1.offset: -8 -6;
+            rel2.offset: 7 10;
+            SHADOW8("/shadow/normal/menu")
+            offscale;
+         }
+      }
+      image { "bg"; nomouse;
+         clip_to: "bottomclip";
+         scale: 1;
+         desc { "default";
+            rel.to: "elm.swallow.slot.bottom";
+            rel1.offset: -4 -4;
+            rel2.offset: 3 3;
+            ROUNDED8("/bg/normal/menu/base")
+            offscale;
+         }
+      }
+      image { "border"; nomouse;
+         clip_to: "bottomclip";
+         scale: 1;
+         desc { "default";
+            rel.to: "bg";
+            OUTLINE8("/border/normal/menu")
+         }
+      }
+      swallow { "elm.swallow.slot.bottom";
+         clip_to: "bottomclip";
+         scale: 1;
+         desc { "default";
+            align: 0.5 1.0;
+            fixed: 0 1;
+            rel1.to: "elm.swallow.slot.middle";
+            rel1.relative: 0.0 1.0;
+            rel2.to: "elm.swallow.slot.middle";
+            rel2.relative: 1.0 1.0;
+            rel2.offset: -1 0;
+         }
+         desc { "visible"; inherit;
+            align: 0.5 0.0;
+            rel1.offset: 4 6;
+            rel2.offset: -1 6;
+            offscale;
+         }
+      }
+      swallow { "elm.swallow.slot.middle";
+         repeat_events: 1;
+         desc { "default";
+            rel.to: "elm.swallow.size";
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,up,*"; source: "base";
+         action: SIGNAL_EMIT "elm,action,dismiss" "elm";
+      }
+      program { signal: "elm,action,show"; source: "elm";
+         action: STATE_SET "visible" 0.0;
+         transition: DECELERATE 0.12;
+         target: "bottomclip";
+      }
+      program { signal: "elm,action,hide"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.12;
+         target: "bottomclip";
+      }
+      program { signal: "elm,action,slot,bottom,show"; source: "elm";
+         action: STATE_SET "visible" 0.0;
+         target: "elm.swallow.slot.bottom";
+      }
+      program { signal: "elm,action,slot,bottom,hide"; source: "elm";
+         action: STATE_SET "default" 0.0;
+         target: "elm.swallow.slot.bottom";
+      }
+   }
+}

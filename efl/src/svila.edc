@@ -1,0 +1,45 @@
+efl_version: 1 25;
+
+externals.external: "elm";
+
+data.item: "version" "125";
+#ifdef SVILA_DARK
+data.item: "efl_theme_base" "dark";
+#else
+data.item: "efl_theme_base" "light";
+#endif
+
+#include "macros.edc"
+
+collections {
+#include "colortree.edc"
+#include "efl/bg.edc"
+#include "efl/border.edc"
+#include "efl/button.edc"
+#include "efl/calendar.edc"
+#include "efl/check.edc"
+#include "efl/focus.edc"
+#include "efl/frame.edc"
+#include "efl/list.edc"
+#include "efl/progress.edc"
+#include "efl/scroller.edc"
+#include "efl/slider.edc"
+#include "efl/tab.edc"
+#include "efl/text.edc"
+#include "efl/tooltip.edc"
+#include "efl/spin.edc"
+#include "elm/border.edc"
+#include "elm/button.edc"
+#include "elm/check.edc"
+#include "elm/check-icon.edc"
+#include "elm/entry.edc"
+#include "elm/fileselector.edc"
+#include "elm/focus.edc"
+#include "elm/frame.edc"
+#include "elm/genlist.edc"
+#include "elm/menu.edc"
+#include "elm/progress.edc"
+#include "elm/scroller.edc"
+#include "elm/separator.edc"
+#include "elm/tooltip.edc"
+}

@@ -1,0 +1,273 @@
+group { "efl/slider/horizontal";
+   data.item: "version" "123";
+   images.image: "pill.png" COMP;
+   images.image: "circle.png" COMP;
+   images.image: "knob-shadow.png" COMP;
+   script {
+      public slmode;
+      public update() {
+         new m = get_int(slmode);
+         new d = m & BT_DISABLED;
+         set_state(PART:"track", d ? "disabled" : "default", 0.0);
+         if (m & SL_INVERTED) set_state(PART:"fill", d ? "disabled_inverted" : "inverted", 0.0);
+         else set_state(PART:"fill", d ? "disabled" : "default", 0.0);
+         if (d) set_state(PART:"knob", "disabled", 0.0);
+         else if (m & BT_PRESSED) set_state(PART:"knob", "pressed", 0.0);
+         else if (m & BT_HOVER) set_state(PART:"knob", "hover", 0.0);
+         else set_state(PART:"knob", "default", 0.0);
+         set_state(PART:"event", d ? "disabled" : "default", 0.0);
+      }
+      public flag(f, v) {
+         new m = get_int(slmode);
+         if (v) m = m | f; else m = m & ~f;
+         if (m != get_int(slmode)) { set_int(slmode, m); update(); }
+      }
+   }
+   parts {
+      swallow { "efl.bar";
+         scale: 1;
+         desc { "default";
+            min: 40 22; max: 99999 22;
+            align: 0.5 0.5;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            offscale;
+         }
+      }
+      image { "track"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "efl.bar";
+            rel1.offset: 9 0; rel2.offset: -10 -1; min: 8 4; max: 99999 4;
+            fixed: 0 1;
+            PILL("/bg/normal/slider/base")
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            color_class: "/bg/disabled/slider/base";
+         }
+      }
+      image { "fill"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.to: "track";
+            rel2.to_x: "efl.draggable.slider";
+            rel2.relative: 0.5 1.0;
+            rel2.to_y: "track";
+            PILL("/fg/normal/slider/bar")
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/slider/bar";
+         }
+         desc { "inverted"; inherit;
+            rel1.to_x: "efl.draggable.slider";
+            rel1.relative: 0.5 0.0;
+            rel2.to_x: "track";
+            rel2.relative: 1.0 1.0;
+         }
+         desc { "disabled_inverted"; inherit: "inverted";
+            color_class: "/fg/disabled/slider/bar";
+         }
+      }
+      rect { "efl.draggable.slider";
+         scale: 1;
+         dragable.x: 1 1 0;
+         dragable.y: 0 0 0;
+         dragable.confine: "efl.bar";
+         desc { "default";
+            color: 0 0 0 0;
+            min: 20 20;
+            max: 20 20;
+            fixed: 1 1;
+            rel1.relative: 0.5 0.0; rel1.to_x: "efl.bar"; rel2.relative: 0.5 1.0; rel2.to_x: "efl.bar";
+         }
+      }
+      image { "knob_shadow"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "knob";
+            rel1.offset: -5 -4;
+            rel2.offset: 4 5;
+            image.normal: "knob-shadow.png";
+            color_class: "/shadow/normal/slider/knob";
+            offscale;
+         }
+      }
+      image { "knob"; nomouse;
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            rel.to: "efl.draggable.slider";
+            min: 20 20;
+            max: 20 20;
+            image.normal: "circle.png";
+            color_class: "/fg/normal/slider/knob";
+         }
+         desc { "hover"; inherit;
+            color_class: "/fg/hover/slider/knob";
+         }
+         desc { "pressed"; inherit;
+            color_class: "/fg/pressed/slider/knob";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/slider/knob";
+         }
+      }
+      rect { "event";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,down,1"; source: "efl.draggable.slider"; script { flag(BT_PRESSED, 1); } }
+      program { signal: "mouse,up,1"; source: "efl.draggable.slider"; script { flag(BT_PRESSED, 0); } }
+      program { signal: "mouse,in"; source: "efl.draggable.slider"; script { flag(BT_HOVER, 1); } }
+      program { signal: "mouse,out"; source: "efl.draggable.slider"; script { flag(BT_HOVER, 0); } }
+      program { signal: "efl,state,inverted,on"; source: "efl"; script { flag(SL_INVERTED, 1); } }
+      program { signal: "efl,state,inverted,off"; source: "efl"; script { flag(SL_INVERTED, 0); } }
+      program { signal: "efl,state,disabled"; source: "efl"; script { flag(BT_DISABLED, 1); } }
+      program { signal: "efl,state,enabled"; source: "efl"; script { flag(BT_DISABLED, 0); } }
+   }
+}
+
+group { "efl/slider/vertical";
+   data.item: "version" "123";
+   images.image: "pill.png" COMP;
+   images.image: "circle.png" COMP;
+   images.image: "knob-shadow.png" COMP;
+   script {
+      public slmode;
+      public update() {
+         new m = get_int(slmode);
+         new d = m & BT_DISABLED;
+         set_state(PART:"track", d ? "disabled" : "default", 0.0);
+         if (m & SL_INVERTED) set_state(PART:"fill", d ? "disabled_inverted" : "inverted", 0.0);
+         else set_state(PART:"fill", d ? "disabled" : "default", 0.0);
+         if (d) set_state(PART:"knob", "disabled", 0.0);
+         else if (m & BT_PRESSED) set_state(PART:"knob", "pressed", 0.0);
+         else if (m & BT_HOVER) set_state(PART:"knob", "hover", 0.0);
+         else set_state(PART:"knob", "default", 0.0);
+         set_state(PART:"event", d ? "disabled" : "default", 0.0);
+      }
+      public flag(f, v) {
+         new m = get_int(slmode);
+         if (v) m = m | f; else m = m & ~f;
+         if (m != get_int(slmode)) { set_int(slmode, m); update(); }
+      }
+   }
+   parts {
+      swallow { "efl.bar";
+         scale: 1;
+         desc { "default";
+            min: 22 40; max: 22 99999;
+            align: 0.5 0.5;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            offscale;
+         }
+      }
+      image { "track"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "efl.bar";
+            rel1.offset: 0 9; rel2.offset: -1 -10; min: 4 8; max: 4 99999;
+            fixed: 1 0;
+            PILL("/bg/normal/slider/base")
+            offscale;
+         }
+         desc { "disabled"; inherit;
+            color_class: "/bg/disabled/slider/base";
+         }
+      }
+      image { "fill"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.to: "track";
+            rel2.to_y: "efl.draggable.slider";
+            rel2.relative: 1.0 0.5;
+            rel2.to_x: "track";
+            PILL("/fg/normal/slider/bar")
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/slider/bar";
+         }
+         desc { "inverted"; inherit;
+            rel1.to_y: "efl.draggable.slider";
+            rel1.relative: 0.0 0.5;
+            rel2.to_y: "track";
+            rel2.relative: 1.0 1.0;
+         }
+         desc { "disabled_inverted"; inherit: "inverted";
+            color_class: "/fg/disabled/slider/bar";
+         }
+      }
+      rect { "efl.draggable.slider";
+         scale: 1;
+         dragable.x: 0 0 0;
+         dragable.y: 1 1 0;
+         dragable.confine: "efl.bar";
+         desc { "default";
+            color: 0 0 0 0;
+            min: 20 20;
+            max: 20 20;
+            fixed: 1 1;
+            rel1.relative: 0.0 0.5; rel1.to_y: "efl.bar"; rel2.relative: 1.0 0.5; rel2.to_y: "efl.bar";
+         }
+      }
+      image { "knob_shadow"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "knob";
+            rel1.offset: -5 -4;
+            rel2.offset: 4 5;
+            image.normal: "knob-shadow.png";
+            color_class: "/shadow/normal/slider/knob";
+            offscale;
+         }
+      }
+      image { "knob"; nomouse;
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            rel.to: "efl.draggable.slider";
+            min: 20 20;
+            max: 20 20;
+            image.normal: "circle.png";
+            color_class: "/fg/normal/slider/knob";
+         }
+         desc { "hover"; inherit;
+            color_class: "/fg/hover/slider/knob";
+         }
+         desc { "pressed"; inherit;
+            color_class: "/fg/pressed/slider/knob";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/slider/knob";
+         }
+      }
+      rect { "event";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,down,1"; source: "efl.draggable.slider"; script { flag(BT_PRESSED, 1); } }
+      program { signal: "mouse,up,1"; source: "efl.draggable.slider"; script { flag(BT_PRESSED, 0); } }
+      program { signal: "mouse,in"; source: "efl.draggable.slider"; script { flag(BT_HOVER, 1); } }
+      program { signal: "mouse,out"; source: "efl.draggable.slider"; script { flag(BT_HOVER, 0); } }
+      program { signal: "efl,state,inverted,on"; source: "efl"; script { flag(SL_INVERTED, 1); } }
+      program { signal: "efl,state,inverted,off"; source: "efl"; script { flag(SL_INVERTED, 0); } }
+      program { signal: "efl,state,disabled"; source: "efl"; script { flag(BT_DISABLED, 1); } }
+      program { signal: "efl,state,enabled"; source: "efl"; script { flag(BT_DISABLED, 0); } }
+   }
+}

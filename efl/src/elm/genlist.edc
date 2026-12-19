@@ -1,0 +1,393 @@
+group { "elm/genlist/item/default/default";
+   data.item: "selectraise" "on";
+   data.item: "focusraise" "on";
+   data.item: "texts" "elm.text";
+   data.item: "contents" "elm.swallow.icon elm.swallow.end";
+   data.item: "treesize" "18";
+   data.item: "flips" "elm.text.flip";
+   images.image: "rounded-6.png" COMP;
+   script {
+      public rwmode;
+      public update() {
+         new m = get_int(rwmode);
+         new d = m & BT_DISABLED;
+         new sel = m & RW_SELECTED;
+         set_state(PART:"base", (m & RW_ODD) ? "odd" : "default", 0.0);
+         set_state(PART:"sel_base", sel ? "selected" : ((m & BT_HOVER) && !d ? "hover" : "default"), 0.0);
+         set_state(PART:"elm.text", d ? "disabled" : (sel ? "selected" : "default"), 0.0);
+         set_state(PART:"event", d ? "disabled" : "default", 0.0);
+         set_state(PART:"event_block", d ? "disabled" : "default", 0.0);
+         set_state(PART:"elm.text.flip", (m & RW_FLIP) ? "flip" : "default", 0.0);
+         set_state(PART:"elm.swallow.icon", (m & RW_FLIP) ? "flip" : ((m & RW_ICON) ? "visible" : "default"), 0.0);
+         set_state(PART:"elm.swallow.end", (m & RW_FLIP) ? "flip" : ((m & RW_END) ? "visible" : "default"), 0.0);
+         if (m & RW_FLIP) set_state(PART:"elm.text", "flip", 0.0);
+      }
+      public flag(f, v) {
+         new m = get_int(rwmode);
+         if (v) m = m | f; else m = m & ~f;
+         if (m != get_int(rwmode)) { set_int(rwmode, m); update(); }
+      }
+   }
+   parts {
+      rect { "event";
+         desc { "default";
+            color: 0 0 0 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "base"; nomouse;
+         desc { "default";
+            color_class: "/bg/normal/list/item";
+         }
+         desc { "odd"; inherit;
+            color_class: "/bg-alt/normal/list/item";
+         }
+      }
+      image { "sel_base"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.offset: 2 1;
+            rel2.offset: -3 -2;
+            ROUNDED("/bg/hover/list/item")
+            visible: 0;
+            offscale;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/list/item";
+            visible: 1;
+         }
+      }
+      swallow { "elm.swallow.pad"; mouse;
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 0.0 0.5;
+            rel1.offset: 6 0;
+            rel2.relative: 0.0 1.0;
+            rel2.offset: 6 -1;
+            offscale;
+         }
+      }
+      swallow { "elm.swallow.icon"; mouse; 
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 0.0 0.5;
+            rel1.to_x: "elm.swallow.pad";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: 0 3;
+            rel2.to_x: "elm.swallow.pad";
+            rel2.relative: 1.0 1.0;
+            rel2.offset: 0 -4;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            min: 16 16;
+         }
+         desc { "flip"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "elm.swallow.end"; mouse; 
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 1.0 0.5;
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -7 3;
+            rel2.offset: -7 -4;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            min: 16 16;
+         }
+         desc { "flip"; inherit;
+            visible: 0;
+         }
+      }
+      text { "elm.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.to_x: "elm.swallow.icon";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: 6 3;
+            rel2.to_x: "elm.swallow.end";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: -7 -4;
+            min: 0 16;
+            color_class: "/fg/normal/list/item";
+            text { font: FN; size: FONT_SIZE; min: 1 1; ellipsis: -1; align: 0.0 0.5; text_class: "list_item"; }
+            offscale;
+         }
+         desc { "selected"; inherit;
+            color_class: "/fg/selected/list/item";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/list/item";
+         }
+         desc { "flip"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "elm.text.flip"; mouse;
+         scale: 1;
+         desc { "default";
+            rel1.to_y: "elm.text";
+            rel2.to_y: "elm.text";
+            visible: 0;
+         }
+         desc { "flip"; inherit;
+            visible: 1;
+         }
+      }
+      rect { "event_block";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "event"; script { flag(BT_HOVER, 1); } }
+      program { signal: "mouse,out"; source: "event"; script { flag(BT_HOVER, 0); } }
+      program { signal: "elm,state,odd"; source: "elm"; script { flag(RW_ODD, 1); } }
+      program { signal: "elm,state,even"; source: "elm"; script { flag(RW_ODD, 0); } }
+      program { signal: "elm,state,selected"; source: "elm"; script { flag(RW_SELECTED, 1); } }
+      program { signal: "elm,state,unselected"; source: "elm"; script { flag(RW_SELECTED, 0); } }
+      program { signal: "elm,state,disabled"; source: "elm"; script { flag(BT_DISABLED, 1); } }
+      program { signal: "elm,state,enabled"; source: "elm"; script { flag(BT_DISABLED, 0); } }
+      program { signal: "elm,state,flip,enabled"; source: "elm"; script { flag(RW_FLIP, 1); } }
+      program { signal: "elm,state,flip,disabled"; source: "elm"; script { flag(RW_FLIP, 0); } }
+      program { signal: "elm,state,elm.swallow.icon,visible"; source: "elm"; script { flag(RW_ICON, 1); } }
+      program { signal: "elm,state,elm.swallow.end,visible"; source: "elm"; script { flag(RW_END, 1); } }
+   }
+}
+
+group { "elm/genlist/tree/default/default";
+   data.item: "selectraise" "on";
+   data.item: "focusraise" "on";
+   data.item: "texts" "elm.text";
+   data.item: "contents" "elm.swallow.icon elm.swallow.end";
+   data.item: "treesize" "18";
+   data.item: "flips" "elm.text.flip";
+   images.image: "rounded-6.png" COMP;
+   images.image: "arrow-r.png" COMP;
+   images.image: "arrow-d.png" COMP;
+   script {
+      public rwmode;
+      public update() {
+         new m = get_int(rwmode);
+         new d = m & BT_DISABLED;
+         new sel = m & RW_SELECTED;
+         set_state(PART:"base", (m & RW_ODD) ? "odd" : "default", 0.0);
+         set_state(PART:"sel_base", sel ? "selected" : ((m & BT_HOVER) && !d ? "hover" : "default"), 0.0);
+         set_state(PART:"elm.text", d ? "disabled" : (sel ? "selected" : "default"), 0.0);
+         set_state(PART:"event", d ? "disabled" : "default", 0.0);
+         set_state(PART:"event_block", d ? "disabled" : "default", 0.0);
+         new Float:ex = (m & RW_EXPANDED) ? 1.0 : 0.0;
+         set_state(PART:"arrow_img", d ? "disabled" : (sel ? "selected" : "default"), ex);
+         set_state(PART:"elm.text.flip", (m & RW_FLIP) ? "flip" : "default", 0.0);
+         set_state(PART:"elm.swallow.icon", (m & RW_FLIP) ? "flip" : ((m & RW_ICON) ? "visible" : "default"), 0.0);
+         set_state(PART:"elm.swallow.end", (m & RW_FLIP) ? "flip" : ((m & RW_END) ? "visible" : "default"), 0.0);
+         if (m & RW_FLIP) set_state(PART:"elm.text", "flip", 0.0);
+      }
+      public flag(f, v) {
+         new m = get_int(rwmode);
+         if (v) m = m | f; else m = m & ~f;
+         if (m != get_int(rwmode)) { set_int(rwmode, m); update(); }
+      }
+   }
+   parts {
+      rect { "event";
+         desc { "default";
+            color: 0 0 0 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 0;
+         }
+      }
+      rect { "base"; nomouse;
+         desc { "default";
+            color_class: "/bg/normal/list/item";
+         }
+         desc { "odd"; inherit;
+            color_class: "/bg-alt/normal/list/item";
+         }
+      }
+      image { "sel_base"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.offset: 2 1;
+            rel2.offset: -3 -2;
+            ROUNDED("/bg/hover/list/item")
+            visible: 0;
+            offscale;
+         }
+         desc { "hover"; inherit;
+            visible: 1;
+         }
+         desc { "selected"; inherit;
+            color_class: "/bg/selected/list/item";
+            visible: 1;
+         }
+      }
+      swallow { "elm.swallow.pad"; mouse;
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 0.0 0.5;
+            rel1.offset: 6 0;
+            rel2.relative: 0.0 1.0;
+            rel2.offset: 6 -1;
+            offscale;
+         }
+      }
+      rect { "arrow"; mouse;
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            min: 16 16;
+            align: 0.0 0.5;
+            rel1.to_x: "elm.swallow.pad";
+            rel1.relative: 1.0 0.0;
+            rel2.to_x: "elm.swallow.pad";
+            rel2.relative: 1.0 1.0;
+            color: 0 0 0 0;
+         }
+      }
+      image { "arrow_img"; nomouse;
+         scale: 1;
+         description { state: "default" 0.0;
+            fixed: 1 1;
+            min: 12 12;
+            max: 12 12;
+            rel.to: "arrow";
+            image.normal: "arrow-r.png";
+            color_class: "/fg/normal/list/item/arrow";
+         }
+         description { state: "selected" 0.0; inherit: "default" 0.0;
+            color_class: "/fg/selected/list/item";
+         }
+         description { state: "disabled" 0.0; inherit: "default" 0.0;
+            color_class: "/fg/disabled/list/item";
+         }
+         description { state: "default" 1.0; inherit: "default" 0.0;
+            image.normal: "arrow-d.png";
+         }
+         description { state: "selected" 1.0; inherit: "selected" 0.0;
+            image.normal: "arrow-d.png";
+         }
+         description { state: "disabled" 1.0; inherit: "disabled" 0.0;
+            image.normal: "arrow-d.png";
+         }
+      }
+      swallow { "elm.swallow.icon"; mouse; 
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 0.0 0.5;
+            rel1.to_x: "arrow";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: 4 3;
+            rel2.to_x: "arrow";
+            rel2.relative: 1.0 1.0;
+            rel2.offset: 4 -4;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            min: 16 16;
+         }
+         desc { "flip"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "elm.swallow.end"; mouse; 
+         scale: 1;
+         desc { "default";
+            fixed: 1 0;
+            align: 1.0 0.5;
+            rel1.relative: 1.0 0.0;
+            rel1.offset: -7 3;
+            rel2.offset: -7 -4;
+            offscale;
+         }
+         desc { "visible"; inherit;
+            min: 16 16;
+         }
+         desc { "flip"; inherit;
+            visible: 0;
+         }
+      }
+      text { "elm.text"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel1.to_x: "elm.swallow.icon";
+            rel1.relative: 1.0 0.0;
+            rel1.offset: 6 3;
+            rel2.to_x: "elm.swallow.end";
+            rel2.relative: 0.0 1.0;
+            rel2.offset: -7 -4;
+            min: 0 16;
+            color_class: "/fg/normal/list/item";
+            text { font: FN; size: FONT_SIZE; min: 1 1; ellipsis: -1; align: 0.0 0.5; text_class: "list_item"; }
+            offscale;
+         }
+         desc { "selected"; inherit;
+            color_class: "/fg/selected/list/item";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/list/item";
+         }
+         desc { "flip"; inherit;
+            visible: 0;
+         }
+      }
+      swallow { "elm.text.flip"; mouse;
+         scale: 1;
+         desc { "default";
+            rel1.to_y: "elm.text";
+            rel2.to_y: "elm.text";
+            visible: 0;
+         }
+         desc { "flip"; inherit;
+            visible: 1;
+         }
+      }
+      rect { "event_block";
+         desc { "default";
+            color: 0 0 0 0;
+            visible: 0;
+         }
+         desc { "disabled"; inherit;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "mouse,in"; source: "event"; script { flag(BT_HOVER, 1); } }
+      program { signal: "mouse,out"; source: "event"; script { flag(BT_HOVER, 0); } }
+      program { signal: "elm,state,odd"; source: "elm"; script { flag(RW_ODD, 1); } }
+      program { signal: "elm,state,even"; source: "elm"; script { flag(RW_ODD, 0); } }
+      program { signal: "elm,state,selected"; source: "elm"; script { flag(RW_SELECTED, 1); } }
+      program { signal: "elm,state,unselected"; source: "elm"; script { flag(RW_SELECTED, 0); } }
+      program { signal: "elm,state,disabled"; source: "elm"; script { flag(BT_DISABLED, 1); } }
+      program { signal: "elm,state,enabled"; source: "elm"; script { flag(BT_DISABLED, 0); } }
+      program { signal: "elm,state,flip,enabled"; source: "elm"; script { flag(RW_FLIP, 1); } }
+      program { signal: "elm,state,flip,disabled"; source: "elm"; script { flag(RW_FLIP, 0); } }
+      program { signal: "elm,state,elm.swallow.icon,visible"; source: "elm"; script { flag(RW_ICON, 1); } }
+      program { signal: "elm,state,elm.swallow.end,visible"; source: "elm"; script { flag(RW_END, 1); } }
+      program { signal: "mouse,up,1"; source: "arrow";
+         action: SIGNAL_EMIT "elm,action,expand,toggle" "elm";
+      }
+      program { signal: "elm,state,expanded"; source: "elm"; script { flag(RW_EXPANDED, 1); } }
+      program { signal: "elm,state,contracted"; source: "elm"; script { flag(RW_EXPANDED, 0); } }
+   }
+}

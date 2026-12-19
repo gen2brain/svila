@@ -1,0 +1,1245 @@
+group { "efl/text/scroller";
+   data.item: "version" "123";
+   data.item: "focus_highlight" "on";
+   images.image: "pill.png" COMP;
+   images.image: "rounded-6.png" COMP;
+   images.image: "outline-6.png" COMP;
+   parts {
+      image { "bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            min: 30 30;
+            ROUNDED("/bg/normal/entry")
+         }
+         desc { "disabled"; inherit;
+            color_class: "/bg/disabled/entry";
+         }
+      }
+      rect { "clipper";
+         desc { "default";
+            rel1.offset: 1 1;
+            rel2.offset: -2 -2;
+         }
+      }
+      swallow { "efl.background";
+         clip_to: "clipper";
+         desc { "default";
+            rel.to: "clipper";
+         }
+      }
+      swallow { "efl.icon";
+         clip_to: "clipper";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            rel.to: "clipper";
+            rel2.relative: 0.0 1.0; align: 0.0 0.5;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            rel1.offset: 6 2; rel2.offset: 6 -3;
+            min: 16 16;
+            aspect: 1.0 1.0;
+            aspect_preference: VERTICAL;
+            visible: 1;
+            offscale;
+         }
+      }
+      swallow { "efl.extra";
+         clip_to: "clipper";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            rel.to: "clipper";
+            rel1.relative: 1.0 0.0; align: 1.0 0.5;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            rel1.offset: -7 2; rel2.offset: -7 -3;
+            min: 16 16;
+            aspect: 1.0 1.0;
+            aspect_preference: VERTICAL;
+            visible: 1;
+            offscale;
+         }
+      }
+      swallow { "efl.content";
+         clip_to: "clipper";
+         scale: 1;
+         desc { "default";
+            rel.to: "clipper";
+            rel1.to_x: "efl.icon";
+            rel1.relative: 1.0 0.0;
+            rel2.to_x: "efl.extra";
+            rel2.relative: 0.0 1.0;
+            rel1.offset: 6 4;
+            rel2.offset: -7 -5;
+            offscale;
+         }
+      }
+      swallow { "efl.overlay";
+         clip_to: "clipper";
+         desc { "default";
+            rel.to: "efl.content";
+         }
+      }
+      image { "field_border";
+         repeat_events: 1;
+         scale: 1;
+         desc { "default";
+            OUTLINE6("/border/normal/entry")
+         }
+         desc { "hover"; inherit;
+            color_class: "/border/hover/entry";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/border/disabled/entry";
+         }
+      }
+
+      rect { "sb_vbar";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 14 1; align: 1.0 0.0; rel.to: "clipper"; rel1.relative: 1.0 0.0; rel2.to_y: "sb_hbar"; rel2.relative: 1.0 0.0;
+         }
+         desc { "hidden"; inherit;
+            min: 0 0; max: 0 99999;
+            visible: 0;
+         }
+      }
+      rect { "sb_vbar_p1";
+         clip_to: "sb_vbar";
+         desc { "default";
+            color: 0 0 0 0;
+            rel1.to: "sb_vbar";
+            rel2.relative: 1.0 0.0;
+            rel2.to: "efl.draggable.vertical_bar";
+         }
+      }
+      rect { "sb_vbar_p2";
+         clip_to: "sb_vbar";
+         desc { "default";
+            color: 0 0 0 0;
+            rel1.relative: 0.0 1.0;
+            rel1.to: "efl.draggable.vertical_bar";
+            rel2.to: "sb_vbar";
+         }
+      }
+      image { "vbar_groove"; nomouse;
+         clip_to: "sb_vbar";
+         scale: 1;
+         desc { "default";
+            rel.to: "sb_vbar";
+            rel1.offset: 0 2; rel2.offset: -1 -3;
+            min: 4 14; max: 4 99999;
+            align: 0.5 0.5;
+            PILL("/bg/normal/scroller/groove")
+            visible: 0;
+            offscale;
+         }
+         desc { "over"; inherit;
+            min: 8 14; max: 8 99999;
+            image.border_scale_by: 0.5;
+            visible: 1;
+         }
+         desc { "hidden"; inherit;
+            min: 0 0;
+            visible: 0;
+         }
+      }
+      rect { "efl.draggable.vertical_bar";
+         clip_to: "sb_vbar";
+         scale: 1;
+         dragable.x: 0 0 0;
+         dragable.y: 1 1 0;
+         dragable.confine: "sb_vbar";
+         desc { "default";
+            fixed: 1 1;
+            min: 14 14;
+            rel1.relative: 0.5 0.5;
+            rel2.relative: 0.5 0.5;
+            rel.to: "sb_vbar";
+            color: 0 0 0 0;
+         }
+         desc { "hidden"; inherit;
+            min: 0 0;
+         }
+      }
+      image { "vbar_thumb"; nomouse;
+         clip_to: "sb_vbar";
+         scale: 1;
+         desc { "default";
+            rel.to: "efl.draggable.vertical_bar";
+            rel1.offset: 0 2; rel2.offset: -1 -3;
+            min: 4 14; max: 4 99999;
+            align: 0.5 0.5;
+            PILL("/fg/normal/scroller/bar")
+            offscale;
+         }
+         desc { "over"; inherit;
+            min: 8 14; max: 8 99999;
+            image.border_scale_by: 0.5;
+            color_class: "/fg/hover/scroller/bar";
+         }
+         desc { "clicked"; inherit: "over";
+            color_class: "/fg/pressed/scroller/bar";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/scroller/bar";
+         }
+         desc { "hidden"; inherit;
+            min: 0 0;
+            visible: 0;
+         }
+      }
+      rect { "sb_vbar_over";
+         repeat_events: 1;
+         desc { "default";
+            color: 0 0 0 0;
+            rel.to: "sb_vbar";
+         }
+      }
+
+      rect { "sb_hbar";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            min: 1 14; align: 0.0 1.0; rel.to: "clipper"; rel1.relative: 0.0 1.0; rel2.to_x: "sb_vbar"; rel2.relative: 0.0 1.0;
+         }
+         desc { "hidden"; inherit;
+            min: 0 0; max: 99999 0;
+            visible: 0;
+         }
+      }
+      rect { "sb_hbar_p1";
+         clip_to: "sb_hbar";
+         desc { "default";
+            color: 0 0 0 0;
+            rel1.to: "sb_hbar";
+            rel2.relative: 0.0 1.0;
+            rel2.to: "efl.draggable.horizontal_bar";
+         }
+      }
+      rect { "sb_hbar_p2";
+         clip_to: "sb_hbar";
+         desc { "default";
+            color: 0 0 0 0;
+            rel1.relative: 1.0 0.0;
+            rel1.to: "efl.draggable.horizontal_bar";
+            rel2.to: "sb_hbar";
+         }
+      }
+      image { "hbar_groove"; nomouse;
+         clip_to: "sb_hbar";
+         scale: 1;
+         desc { "default";
+            rel.to: "sb_hbar";
+            rel1.offset: 2 0; rel2.offset: -3 -1;
+            min: 14 4; max: 99999 4;
+            align: 0.5 0.5;
+            PILL("/bg/normal/scroller/groove")
+            visible: 0;
+            offscale;
+         }
+         desc { "over"; inherit;
+            min: 14 8; max: 99999 8;
+            image.border_scale_by: 0.5;
+            visible: 1;
+         }
+         desc { "hidden"; inherit;
+            min: 0 0;
+            visible: 0;
+         }
+      }
+      rect { "efl.draggable.horizontal_bar";
+         clip_to: "sb_hbar";
+         scale: 1;
+         dragable.x: 1 1 0;
+         dragable.y: 0 0 0;
+         dragable.confine: "sb_hbar";
+         desc { "default";
+            fixed: 1 1;
+            min: 14 14;
+            rel1.relative: 0.5 0.5;
+            rel2.relative: 0.5 0.5;
+            rel.to: "sb_hbar";
+            color: 0 0 0 0;
+         }
+         desc { "hidden"; inherit;
+            min: 0 0;
+         }
+      }
+      image { "hbar_thumb"; nomouse;
+         clip_to: "sb_hbar";
+         scale: 1;
+         desc { "default";
+            rel.to: "efl.draggable.horizontal_bar";
+            rel1.offset: 2 0; rel2.offset: -3 -1;
+            min: 14 4; max: 99999 4;
+            align: 0.5 0.5;
+            PILL("/fg/normal/scroller/bar")
+            offscale;
+         }
+         desc { "over"; inherit;
+            min: 14 8; max: 99999 8;
+            image.border_scale_by: 0.5;
+            color_class: "/fg/hover/scroller/bar";
+         }
+         desc { "clicked"; inherit: "over";
+            color_class: "/fg/pressed/scroller/bar";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/scroller/bar";
+         }
+         desc { "hidden"; inherit;
+            min: 0 0;
+            visible: 0;
+         }
+      }
+      rect { "sb_hbar_over";
+         repeat_events: 1;
+         desc { "default";
+            color: 0 0 0 0;
+            rel.to: "sb_hbar";
+         }
+      }
+   }
+   programs {
+
+      program { signal: "efl,vertical_bar,visible,on"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "sb_vbar";
+         target: "efl.draggable.vertical_bar";
+         target: "vbar_thumb";
+         target: "vbar_groove";
+      }
+      program { signal: "efl,vertical_bar,visible,off"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         target: "sb_vbar";
+         target: "efl.draggable.vertical_bar";
+         target: "vbar_thumb";
+         target: "vbar_groove";
+      }
+      program { signal: "mouse,down,1*"; source: "sb_vbar_p1";
+         action: DRAG_VAL_PAGE 0.0 -1.0;
+         target: "efl.draggable.vertical_bar";
+      }
+      program { signal: "mouse,down,1*"; source: "sb_vbar_p2";
+         action: DRAG_VAL_PAGE 0.0 1.0;
+         target: "efl.draggable.vertical_bar";
+      }
+      program { signal: "mouse,in"; source: "sb_vbar_over";
+         action: STATE_SET "over" 0.0;
+         transition: DECELERATE 0.2;
+         target: "vbar_thumb";
+         target: "vbar_groove";
+      }
+      program { signal: "mouse,out"; source: "sb_vbar_over";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.2;
+         target: "vbar_thumb";
+         target: "vbar_groove";
+      }
+      program { signal: "mouse,down,1*"; source: "efl.draggable.vertical_bar";
+         action: STATE_SET "clicked" 0.0;
+         target: "vbar_thumb";
+      }
+      program { signal: "mouse,down,*"; source: "efl.draggable.vertical_bar";
+         action: SIGNAL_EMIT "efl,vertical_bar,press" "efl";
+      }
+      program { signal: "mouse,up,1"; source: "efl.draggable.vertical_bar";
+         action: STATE_SET "over" 0.0;
+         target: "vbar_thumb";
+      }
+      program { signal: "mouse,up,*"; source: "efl.draggable.vertical_bar";
+         action: SIGNAL_EMIT "efl,vertical_bar,unpress" "efl";
+      }
+
+      program { signal: "efl,horizontal_bar,visible,on"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "sb_hbar";
+         target: "efl.draggable.horizontal_bar";
+         target: "hbar_thumb";
+         target: "hbar_groove";
+      }
+      program { signal: "efl,horizontal_bar,visible,off"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         target: "sb_hbar";
+         target: "efl.draggable.horizontal_bar";
+         target: "hbar_thumb";
+         target: "hbar_groove";
+      }
+      program { signal: "mouse,down,1*"; source: "sb_hbar_p1";
+         action: DRAG_VAL_PAGE -1.0 0.0;
+         target: "efl.draggable.horizontal_bar";
+      }
+      program { signal: "mouse,down,1*"; source: "sb_hbar_p2";
+         action: DRAG_VAL_PAGE 1.0 0.0;
+         target: "efl.draggable.horizontal_bar";
+      }
+      program { signal: "mouse,in"; source: "sb_hbar_over";
+         action: STATE_SET "over" 0.0;
+         transition: DECELERATE 0.2;
+         target: "hbar_thumb";
+         target: "hbar_groove";
+      }
+      program { signal: "mouse,out"; source: "sb_hbar_over";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.2;
+         target: "hbar_thumb";
+         target: "hbar_groove";
+      }
+      program { signal: "mouse,down,1*"; source: "efl.draggable.horizontal_bar";
+         action: STATE_SET "clicked" 0.0;
+         target: "hbar_thumb";
+      }
+      program { signal: "mouse,down,*"; source: "efl.draggable.horizontal_bar";
+         action: SIGNAL_EMIT "efl,horizontal_bar,press" "efl";
+      }
+      program { signal: "mouse,up,1"; source: "efl.draggable.horizontal_bar";
+         action: STATE_SET "over" 0.0;
+         target: "hbar_thumb";
+      }
+      program { signal: "mouse,up,*"; source: "efl.draggable.horizontal_bar";
+         action: SIGNAL_EMIT "efl,horizontal_bar,unpress" "efl";
+      }
+      program { signal: "efl,action,show,icon"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         target: "efl.icon";
+      }
+      program { signal: "efl,action,hide,icon"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.icon";
+      }
+      program { signal: "efl,action,show,extra"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         target: "efl.extra";
+      }
+      program { signal: "efl,action,hide,extra"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.extra";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         action: STATE_SET "disabled" 0.0;
+         target: "vbar_thumb";
+         target: "hbar_thumb";
+         target: "bg";
+         target: "field_border";
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "vbar_thumb";
+         target: "hbar_thumb";
+         target: "bg";
+         target: "field_border";
+      }
+      program { signal: "mouse,in"; source: "field_border";
+         script {
+            new st[31];
+            new Float:vl;
+            get_state(PART:"field_border", st, 30, vl);
+            if (strcmp(st, "disabled")) set_state(PART:"field_border", "hover", 0.0);
+         }
+      }
+      program { signal: "mouse,out"; source: "field_border";
+         script {
+            new st[31];
+            new Float:vl;
+            get_state(PART:"field_border", st, 30, vl);
+            if (strcmp(st, "disabled")) set_state(PART:"field_border", "default", 0.0);
+         }
+      }
+
+      program { signal: "efl,action,looping,left"; source: "efl";
+         action: SIGNAL_EMIT "efl,looping,left,done" "efl";
+      }
+      program { signal: "efl,action,looping,right"; source: "efl";
+         action: SIGNAL_EMIT "efl,looping,right,done" "efl";
+      }
+      program { signal: "efl,action,looping,up"; source: "efl";
+         action: SIGNAL_EMIT "efl,looping,up,done" "efl";
+      }
+      program { signal: "efl,action,looping,down"; source: "efl";
+         action: SIGNAL_EMIT "efl,looping,down,done" "efl";
+      }
+   }
+}
+
+group { "efl/text/single/scroller";
+   data.item: "version" "123";
+   data.item: "focus_highlight" "on";
+   images.image: "pill.png" COMP;
+   images.image: "rounded-6.png" COMP;
+   images.image: "outline-6.png" COMP;
+   parts {
+      image { "bg"; nomouse;
+         scale: 1;
+         desc { "default";
+            min: 30 30;
+            ROUNDED("/bg/normal/entry")
+         }
+         desc { "disabled"; inherit;
+            color_class: "/bg/disabled/entry";
+         }
+      }
+      rect { "clipper";
+         desc { "default";
+            rel1.offset: 1 1;
+            rel2.offset: -2 -2;
+         }
+      }
+      swallow { "efl.background";
+         clip_to: "clipper";
+         desc { "default";
+            rel.to: "clipper";
+         }
+      }
+      swallow { "efl.icon";
+         clip_to: "clipper";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            rel.to: "clipper";
+            rel2.relative: 0.0 1.0; align: 0.0 0.5;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            rel1.offset: 6 2; rel2.offset: 6 -3;
+            min: 16 16;
+            aspect: 1.0 1.0;
+            aspect_preference: VERTICAL;
+            visible: 1;
+            offscale;
+         }
+      }
+      swallow { "efl.extra";
+         clip_to: "clipper";
+         scale: 1;
+         desc { "default";
+            fixed: 1 1;
+            rel.to: "clipper";
+            rel1.relative: 1.0 0.0; align: 1.0 0.5;
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            rel1.offset: -7 2; rel2.offset: -7 -3;
+            min: 16 16;
+            aspect: 1.0 1.0;
+            aspect_preference: VERTICAL;
+            visible: 1;
+            offscale;
+         }
+      }
+      swallow { "efl.content";
+         clip_to: "clipper";
+         scale: 1;
+         desc { "default";
+            rel.to: "clipper";
+            rel1.to_x: "efl.icon";
+            rel1.relative: 1.0 0.0;
+            rel2.to_x: "efl.extra";
+            rel2.relative: 0.0 1.0;
+            rel1.offset: 6 5;
+            rel2.offset: -7 -6;
+            offscale;
+         }
+      }
+      swallow { "efl.overlay";
+         clip_to: "clipper";
+         desc { "default";
+            rel.to: "efl.content";
+         }
+      }
+      image { "field_border";
+         repeat_events: 1;
+         scale: 1;
+         desc { "default";
+            OUTLINE6("/border/normal/entry")
+         }
+         desc { "hover"; inherit;
+            color_class: "/border/hover/entry";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/border/disabled/entry";
+         }
+      }
+
+      rect { "sb_vbar";
+         scale: 1;
+         desc { "default";
+            visible: 0;
+            fixed: 1 1;
+            min: 0 0; max: 0 99999; align: 1.0 0.0; rel.to: "clipper"; rel1.relative: 1.0 0.0; rel2.to_y: "sb_hbar"; rel2.relative: 1.0 0.0;
+         }
+         desc { "hidden"; inherit;
+            min: 0 0; max: 0 99999;
+            visible: 0;
+         }
+      }
+      rect { "sb_vbar_p1";
+         clip_to: "sb_vbar";
+         desc { "default";
+            color: 0 0 0 0;
+            rel1.to: "sb_vbar";
+            rel2.relative: 1.0 0.0;
+            rel2.to: "efl.draggable.vertical_bar";
+         }
+      }
+      rect { "sb_vbar_p2";
+         clip_to: "sb_vbar";
+         desc { "default";
+            color: 0 0 0 0;
+            rel1.relative: 0.0 1.0;
+            rel1.to: "efl.draggable.vertical_bar";
+            rel2.to: "sb_vbar";
+         }
+      }
+      image { "vbar_groove"; nomouse;
+         clip_to: "sb_vbar";
+         scale: 1;
+         desc { "default";
+            rel.to: "sb_vbar";
+            rel1.offset: 0 2; rel2.offset: -1 -3;
+            min: 4 14; max: 4 99999;
+            align: 0.5 0.5;
+            PILL("/bg/normal/scroller/groove")
+            visible: 0;
+            offscale;
+         }
+         desc { "over"; inherit;
+            min: 8 14; max: 8 99999;
+            image.border_scale_by: 0.5;
+            visible: 1;
+         }
+         desc { "hidden"; inherit;
+            min: 0 0;
+            visible: 0;
+         }
+      }
+      rect { "efl.draggable.vertical_bar";
+         clip_to: "sb_vbar";
+         scale: 1;
+         dragable.x: 0 0 0;
+         dragable.y: 1 1 0;
+         dragable.confine: "sb_vbar";
+         desc { "default";
+            fixed: 1 1;
+            min: 14 14;
+            rel1.relative: 0.5 0.5;
+            rel2.relative: 0.5 0.5;
+            rel.to: "sb_vbar";
+            color: 0 0 0 0;
+         }
+         desc { "hidden"; inherit;
+            min: 0 0;
+         }
+      }
+      image { "vbar_thumb"; nomouse;
+         clip_to: "sb_vbar";
+         scale: 1;
+         desc { "default";
+            rel.to: "efl.draggable.vertical_bar";
+            rel1.offset: 0 2; rel2.offset: -1 -3;
+            min: 4 14; max: 4 99999;
+            align: 0.5 0.5;
+            PILL("/fg/normal/scroller/bar")
+            offscale;
+         }
+         desc { "over"; inherit;
+            min: 8 14; max: 8 99999;
+            image.border_scale_by: 0.5;
+            color_class: "/fg/hover/scroller/bar";
+         }
+         desc { "clicked"; inherit: "over";
+            color_class: "/fg/pressed/scroller/bar";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/scroller/bar";
+         }
+         desc { "hidden"; inherit;
+            min: 0 0;
+            visible: 0;
+         }
+      }
+      rect { "sb_vbar_over";
+         repeat_events: 1;
+         desc { "default";
+            color: 0 0 0 0;
+            rel.to: "sb_vbar";
+         }
+      }
+
+      rect { "sb_hbar";
+         scale: 1;
+         desc { "default";
+            visible: 0;
+            fixed: 1 1;
+            min: 0 0; max: 99999 0; align: 0.0 1.0; rel.to: "clipper"; rel1.relative: 0.0 1.0; rel2.to_x: "sb_vbar"; rel2.relative: 0.0 1.0;
+         }
+         desc { "hidden"; inherit;
+            min: 0 0; max: 99999 0;
+            visible: 0;
+         }
+      }
+      rect { "sb_hbar_p1";
+         clip_to: "sb_hbar";
+         desc { "default";
+            color: 0 0 0 0;
+            rel1.to: "sb_hbar";
+            rel2.relative: 0.0 1.0;
+            rel2.to: "efl.draggable.horizontal_bar";
+         }
+      }
+      rect { "sb_hbar_p2";
+         clip_to: "sb_hbar";
+         desc { "default";
+            color: 0 0 0 0;
+            rel1.relative: 1.0 0.0;
+            rel1.to: "efl.draggable.horizontal_bar";
+            rel2.to: "sb_hbar";
+         }
+      }
+      image { "hbar_groove"; nomouse;
+         clip_to: "sb_hbar";
+         scale: 1;
+         desc { "default";
+            rel.to: "sb_hbar";
+            rel1.offset: 2 0; rel2.offset: -3 -1;
+            min: 14 4; max: 99999 4;
+            align: 0.5 0.5;
+            PILL("/bg/normal/scroller/groove")
+            visible: 0;
+            offscale;
+         }
+         desc { "over"; inherit;
+            min: 14 8; max: 99999 8;
+            image.border_scale_by: 0.5;
+            visible: 1;
+         }
+         desc { "hidden"; inherit;
+            min: 0 0;
+            visible: 0;
+         }
+      }
+      rect { "efl.draggable.horizontal_bar";
+         clip_to: "sb_hbar";
+         scale: 1;
+         dragable.x: 1 1 0;
+         dragable.y: 0 0 0;
+         dragable.confine: "sb_hbar";
+         desc { "default";
+            fixed: 1 1;
+            min: 14 14;
+            rel1.relative: 0.5 0.5;
+            rel2.relative: 0.5 0.5;
+            rel.to: "sb_hbar";
+            color: 0 0 0 0;
+         }
+         desc { "hidden"; inherit;
+            min: 0 0;
+         }
+      }
+      image { "hbar_thumb"; nomouse;
+         clip_to: "sb_hbar";
+         scale: 1;
+         desc { "default";
+            rel.to: "efl.draggable.horizontal_bar";
+            rel1.offset: 2 0; rel2.offset: -3 -1;
+            min: 14 4; max: 99999 4;
+            align: 0.5 0.5;
+            PILL("/fg/normal/scroller/bar")
+            offscale;
+         }
+         desc { "over"; inherit;
+            min: 14 8; max: 99999 8;
+            image.border_scale_by: 0.5;
+            color_class: "/fg/hover/scroller/bar";
+         }
+         desc { "clicked"; inherit: "over";
+            color_class: "/fg/pressed/scroller/bar";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/fg/disabled/scroller/bar";
+         }
+         desc { "hidden"; inherit;
+            min: 0 0;
+            visible: 0;
+         }
+      }
+      rect { "sb_hbar_over";
+         repeat_events: 1;
+         desc { "default";
+            color: 0 0 0 0;
+            rel.to: "sb_hbar";
+         }
+      }
+   }
+   programs {
+
+      program { signal: "efl,vertical_bar,visible,on"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         target: "sb_vbar";
+         target: "efl.draggable.vertical_bar";
+         target: "vbar_thumb";
+         target: "vbar_groove";
+      }
+      program { signal: "efl,vertical_bar,visible,off"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         target: "sb_vbar";
+         target: "efl.draggable.vertical_bar";
+      }
+      program { signal: "mouse,down,1*"; source: "sb_vbar_p1";
+         action: DRAG_VAL_PAGE 0.0 -1.0;
+         target: "efl.draggable.vertical_bar";
+      }
+      program { signal: "mouse,down,1*"; source: "sb_vbar_p2";
+         action: DRAG_VAL_PAGE 0.0 1.0;
+         target: "efl.draggable.vertical_bar";
+      }
+      program { signal: "mouse,in"; source: "sb_vbar_over";
+         action: STATE_SET "over" 0.0;
+         transition: DECELERATE 0.2;
+         target: "vbar_thumb";
+         target: "vbar_groove";
+      }
+      program { signal: "mouse,out"; source: "sb_vbar_over";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.2;
+         target: "vbar_thumb";
+         target: "vbar_groove";
+      }
+      program { signal: "mouse,down,1*"; source: "efl.draggable.vertical_bar";
+         action: STATE_SET "clicked" 0.0;
+         target: "vbar_thumb";
+      }
+      program { signal: "mouse,down,*"; source: "efl.draggable.vertical_bar";
+         action: SIGNAL_EMIT "efl,vertical_bar,press" "efl";
+      }
+      program { signal: "mouse,up,1"; source: "efl.draggable.vertical_bar";
+         action: STATE_SET "over" 0.0;
+         target: "vbar_thumb";
+      }
+      program { signal: "mouse,up,*"; source: "efl.draggable.vertical_bar";
+         action: SIGNAL_EMIT "efl,vertical_bar,unpress" "efl";
+      }
+
+      program { signal: "efl,horizontal_bar,visible,on"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         target: "sb_hbar";
+         target: "efl.draggable.horizontal_bar";
+         target: "hbar_thumb";
+         target: "hbar_groove";
+      }
+      program { signal: "efl,horizontal_bar,visible,off"; source: "efl";
+         action: STATE_SET "hidden" 0.0;
+         target: "sb_hbar";
+         target: "efl.draggable.horizontal_bar";
+      }
+      program { signal: "mouse,down,1*"; source: "sb_hbar_p1";
+         action: DRAG_VAL_PAGE -1.0 0.0;
+         target: "efl.draggable.horizontal_bar";
+      }
+      program { signal: "mouse,down,1*"; source: "sb_hbar_p2";
+         action: DRAG_VAL_PAGE 1.0 0.0;
+         target: "efl.draggable.horizontal_bar";
+      }
+      program { signal: "mouse,in"; source: "sb_hbar_over";
+         action: STATE_SET "over" 0.0;
+         transition: DECELERATE 0.2;
+         target: "hbar_thumb";
+         target: "hbar_groove";
+      }
+      program { signal: "mouse,out"; source: "sb_hbar_over";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.2;
+         target: "hbar_thumb";
+         target: "hbar_groove";
+      }
+      program { signal: "mouse,down,1*"; source: "efl.draggable.horizontal_bar";
+         action: STATE_SET "clicked" 0.0;
+         target: "hbar_thumb";
+      }
+      program { signal: "mouse,down,*"; source: "efl.draggable.horizontal_bar";
+         action: SIGNAL_EMIT "efl,horizontal_bar,press" "efl";
+      }
+      program { signal: "mouse,up,1"; source: "efl.draggable.horizontal_bar";
+         action: STATE_SET "over" 0.0;
+         target: "hbar_thumb";
+      }
+      program { signal: "mouse,up,*"; source: "efl.draggable.horizontal_bar";
+         action: SIGNAL_EMIT "efl,horizontal_bar,unpress" "efl";
+      }
+      program { signal: "efl,action,show,icon"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         target: "efl.icon";
+      }
+      program { signal: "efl,action,hide,icon"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.icon";
+      }
+      program { signal: "efl,action,show,extra"; source: "efl";
+         action: STATE_SET "visible" 0.0;
+         target: "efl.extra";
+      }
+      program { signal: "efl,action,hide,extra"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.extra";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         action: STATE_SET "disabled" 0.0;
+         target: "vbar_thumb";
+         target: "hbar_thumb";
+         target: "bg";
+         target: "field_border";
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "vbar_thumb";
+         target: "hbar_thumb";
+         target: "bg";
+         target: "field_border";
+      }
+      program { signal: "mouse,in"; source: "field_border";
+         script {
+            new st[31];
+            new Float:vl;
+            get_state(PART:"field_border", st, 30, vl);
+            if (strcmp(st, "disabled")) set_state(PART:"field_border", "hover", 0.0);
+         }
+      }
+      program { signal: "mouse,out"; source: "field_border";
+         script {
+            new st[31];
+            new Float:vl;
+            get_state(PART:"field_border", st, 30, vl);
+            if (strcmp(st, "disabled")) set_state(PART:"field_border", "default", 0.0);
+         }
+      }
+
+      program { signal: "efl,action,looping,left"; source: "efl";
+         action: SIGNAL_EMIT "efl,looping,left,done" "efl";
+      }
+      program { signal: "efl,action,looping,right"; source: "efl";
+         action: SIGNAL_EMIT "efl,looping,right,done" "efl";
+      }
+      program { signal: "efl,action,looping,up"; source: "efl";
+         action: SIGNAL_EMIT "efl,looping,up,done" "efl";
+      }
+      program { signal: "efl,action,looping,down"; source: "efl";
+         action: SIGNAL_EMIT "efl,looping,down,done" "efl";
+      }
+   }
+}
+
+group { "efl/text";
+   data.item: "version" "123";
+   data {
+      item: "font.name" "Sans";
+      item: "font.size" "10";
+      item: "style.color" "cc:/fg/normal/entry/text";
+      item: "style.color_disabled" "cc:/fg/disabled/entry/text";
+      item: "guide.font.name" "Sans";
+      item: "guide.font.size" "10";
+      item: "guide.style.color" "cc:/fg/normal/entry/text/guide";
+   }
+   images.image: "ring-6.png" COMP;
+   parts {
+      swallow { "efl.background";
+         desc { "default"; }
+      }
+      swallow { "efl.text";
+         scale: 1;
+         desc { "default";
+            fixed: 0 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            offscale;
+         }
+         desc { "disabled"; inherit; }
+      }
+      swallow { "efl.text_guide";
+         scale: 1;
+         desc { "default";
+            fixed: 0 0;
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+            offscale;
+         }
+         desc { "disabled"; inherit; }
+      }
+      image { "focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            rel.to: "efl.text";
+            RING6("/border/focused/entry")
+            color: 255 255 255 0;
+            visible: 0;
+         }
+         desc { "focused"; inherit;
+            color: 255 255 255 255;
+            visible: 1;
+         }
+      }
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "efl.text";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         action: STATE_SET "disabled" 0.0;
+         target: "efl.text";
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         target: "efl.text";
+      }
+      program { signal: "efl,action,focus"; source: "efl";
+         action: STATE_SET "focused" 0.0;
+         transition: DECELERATE 0.15;
+         target: "focus";
+      }
+      program { signal: "efl,action,unfocus"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.15;
+         target: "focus";
+      }
+   }
+}
+
+group { "efl/text:field";
+   data.item: "version" "123";
+   data {
+      item: "font.name" "Sans";
+      item: "font.size" "10";
+      item: "style.color" "cc:/fg/normal/entry/text";
+      item: "style.color_disabled" "cc:/fg/disabled/entry/text";
+      item: "guide.font.name" "Sans";
+      item: "guide.font.size" "10";
+      item: "guide.style.color" "cc:/fg/normal/entry/text/guide";
+   }
+   images.image: "ring-6.png" COMP;
+   images.image: "rounded-6.png" COMP;
+   images.image: "outline-6.png" COMP;
+   parts {
+      image { "base"; nomouse;
+         scale: 1;
+         desc { "default";
+            ROUNDED("/bg/normal/entry")
+         }
+         desc { "disabled"; inherit;
+            color_class: "/bg/disabled/entry";
+         }
+      }
+      swallow { "efl.background";
+         scale: 1;
+         desc { "default";
+            rel1.offset: 2 2;
+            rel2.offset: -3 -3;
+         }
+      }
+      image { "border"; nomouse;
+         scale: 1;
+         desc { "default";
+            OUTLINE6("/border/normal/entry")
+         }
+         desc { "hover"; inherit;
+            color_class: "/border/hover/entry";
+         }
+         desc { "disabled"; inherit;
+            color_class: "/border/disabled/entry";
+         }
+      }
+      swallow { "efl.text";
+         scale: 1;
+         desc { "default";
+            fixed: 0 0;
+            rel1.offset: 6 4;
+            rel2.offset: -7 -5;
+            offscale;
+         }
+         desc { "disabled"; inherit; }
+      }
+      swallow { "efl.text_guide";
+         scale: 1;
+         desc { "default";
+            fixed: 0 0;
+            rel.to: "efl.text";
+            offscale;
+         }
+         desc { "disabled"; inherit; }
+      }
+      image { "focus"; nomouse;
+         scale: 1;
+         desc { "default";
+            RING6("/border/focused/entry")
+            color: 255 255 255 0;
+            visible: 0;
+         }
+         desc { "focused"; inherit;
+            color: 255 255 255 255;
+            visible: 1;
+         }
+      }
+      rect { "over";
+         repeat_events: 1;
+         desc { "default";
+            color: 0 0 0 0;
+         }
+      }
+   }
+   script {
+      public disabled;
+   }
+   programs {
+      program { signal: "load"; source: "";
+         action: FOCUS_SET;
+         target: "efl.text";
+      }
+      program { signal: "efl,state,disabled"; source: "efl";
+         script {
+            set_int(disabled, 1);
+            set_state(PART:"base", "disabled", 0.0);
+            set_state(PART:"efl.text", "disabled", 0.0);
+            set_state(PART:"border", "disabled", 0.0);
+         }
+      }
+      program { signal: "efl,state,enabled"; source: "efl";
+         script {
+            set_int(disabled, 0);
+            set_state(PART:"base", "default", 0.0);
+            set_state(PART:"efl.text", "default", 0.0);
+            set_state(PART:"border", "default", 0.0);
+         }
+      }
+      program { signal: "mouse,in"; source: "over";
+         script {
+            if (!get_int(disabled)) set_state(PART:"border", "hover", 0.0);
+         }
+      }
+      program { signal: "mouse,out"; source: "over";
+         script {
+            if (!get_int(disabled)) set_state(PART:"border", "default", 0.0);
+         }
+      }
+      program { signal: "efl,action,focus"; source: "efl";
+         action: STATE_SET "focused" 0.0;
+         transition: DECELERATE 0.15;
+         target: "focus";
+      }
+      program { signal: "efl,action,unfocus"; source: "efl";
+         action: STATE_SET "default" 0.0;
+         transition: DECELERATE 0.15;
+         target: "focus";
+      }
+   }
+}
+
+group { "efl/text/cursor";
+   data.item: "version" "123";
+   min: 1 0;
+   parts {
+      rect { "cursor"; nomouse;
+         scale: 1;
+         clip_to: "clipper";
+         desc { "default";
+            min: 1 10;
+            color_class: "/fg/normal/entry/cursor";
+            visible: 0;
+         }
+         desc { "visible"; inherit;
+            visible: 1;
+         }
+      }
+      rect { "clipper";
+         desc { "default";
+            rel.to: "cursor";
+            fixed: 1 1;
+         }
+         desc { "hidden"; inherit;
+            visible: 0;
+         }
+      }
+   }
+   programs {
+      program { signal: "selection,changed"; source: "efl.text";
+         action: STATE_SET "hidden" 0.0;
+         target: "clipper";
+      }
+      program { signal: "selection,cleared"; source: "efl.text";
+         action: STATE_SET "default" 0.0;
+         target: "clipper";
+      }
+      program { signal: "selection,reset"; source: "efl.text";
+         action: STATE_SET "default" 0.0;
+         target: "clipper";
+      }
+      program { signal: "efl,action,focus"; source: "efl";
+         action: ACTION_STOP;
+         target: "blink_on";
+         target: "blink_off";
+         after: "blink_on";
+      }
+      program { signal: "efl,action,show,cursor"; source: "efl";
+         action: ACTION_STOP;
+         target: "blink_on";
+         target: "blink_off";
+         after: "blink_on";
+      }
+      program { signal: "efl,action,unfocus"; source: "efl";
+         action: ACTION_STOP;
+         target: "blink_on";
+         target: "blink_off";
+         after: "cursor_off";
+      }
+      program { name: "cursor_off";
+         action: STATE_SET "default" 0.0;
+         target: "cursor";
+      }
+      program { name: "blink_on";
+         action: STATE_SET "visible" 0.0;
+         target: "cursor";
+         after: "blink_off";
+      }
+      program { name: "blink_off";
+         in: 0.6 0.0;
+         action: STATE_SET "default" 0.0;
+         target: "cursor";
+         after: "blink_wait";
+      }
+      program { name: "blink_wait";
+         in: 0.6 0.0;
+         after: "blink_on";
+      }
+   }
+}
+
+group { "efl/text/selection";
+   data.item: "version" "123";
+   parts {
+      rect { "base";
+         desc { "default";
+            color_class: "/bg/normal/entry/selection";
+         }
+      }
+   }
+}
+
+group { "efl/text/anchor";
+   alias: "elm/entry/anchor/default";
+   data.item: "version" "123";
+   parts {
+      rect { "bar";
+         scale: 1;
+         desc { "default";
+            color_class: "/fg/normal/entry/anchor";
+            fixed: 0 1;
+            rel1.relative: 0.0 1.0;
+            rel1.offset: -1 -1;
+            rel2.offset: 0 -1;
+            offscale;
+         }
+      }
+   }
+}
