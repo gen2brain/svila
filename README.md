@@ -1,10 +1,8 @@
 # svila
 
-A Qt 6 Widgets style, between libadwaita and Breeze. It depends on Qt 6 Widgets only, with optional libxcb for
-compositing detection on X11.
+A Qt 6 style and GTK 3, GTK 4 and EFL themes with one look, between libadwaita and Breeze. No KDE Frameworks.
 
-![Light](gallery/svila-light.png)
-![Dark](gallery/svila-dark.png)
+<a href="screenshots/svila.gif"><img src="screenshots/svila.gif" alt="svila" width="880"></a>
 
 ## Build
 
@@ -14,17 +12,21 @@ cmake --build build
 cmake --install build
 ```
 
-Options: `SVILA_WITH_XCB` (ON on Linux and BSD), `SVILA_BUILD_GALLERY` (OFF), `SVILA_QT_PLUGIN_DIR` (Qt's plugin
-directory by default).
+Options:
+
+- `SVILA_QT` (ON): Qt 6 style; `SVILA_WITH_XCB` (ON), `SVILA_QT_PLUGIN_DIR`.
+- `SVILA_GTK` (OFF): GTK themes, needs `sassc` or `sass`; `SVILA_GTK_THEME_DIR`.
+- `SVILA_EFL` (OFF): EFL themes, needs `edje_cc`; `SVILA_EFL_THEME_DIR`.
 
 ## Use
 
-Pick svila in LXQt Appearance or qt6ct, or run an application with `-style svila` or `QT_STYLE_OVERRIDE=svila`.
-`svila-light` and `svila-dark` force a scheme.
+- Qt: pick svila in LXQt Appearance or qt6ct, or `-style svila`, `svila-light`, `svila-dark`.
+- GTK: `GTK_THEME=svila`, `svila:dark` or `svila-dark`.
+- EFL: `ELM_THEME=svila` or `svila-dark`.
 
 ## Configuration
 
-`~/.config/svila/svila.conf`, applied live:
+Qt reads `~/.config/svila/svila.conf`, applied live:
 
 ```ini
 [General]
@@ -33,8 +35,6 @@ AccentColor=#3584e4
 Palette=system
 Animations=false
 ```
-
-`ColorScheme` is `auto`, `light` or `dark`. `Palette=system` keeps the platform theme's colors instead of svila's.
 
 ## License
 
